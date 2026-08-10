@@ -25,7 +25,7 @@ export default function ChildTimelineTab({
   child,
   onChildUpdate,
 }: ChildTimelineTabProps) {
-  const { isManager } = useAuthContext();
+  const { isManager, isSocialWorker } = useAuthContext();
   const {
     events,
     loading,
@@ -41,6 +41,7 @@ export default function ChildTimelineTab({
   const [readmitModalOpen, setReadmitModalOpen] = useState(false);
 
   const isDischarged = child.status === "discharged";
+  const canAddTimeline = isManager || isSocialWorker;
 
   const handleDelete = async (event: TimelineEvent) => {
     if (confirm(`Delete timeline event "${event.title}"?`)) {
@@ -84,33 +85,35 @@ export default function ChildTimelineTab({
             Print Timeline
           </Button>
 
+          {!isDischarged && canAddTimeline && (
+            <Button
+              size="sm"
+              onClick={() => setAddModalOpen(true)}
+              className="bg-brand-600 hover:bg-brand-700 text-white text-xs h-9"
+            >
+              <Plus className="w-3.5 h-3.5 mr-1.5" />
+              Add Event
+            </Button>
+          )}
+
           {isManager && (
             <>
               {!isDischarged ? (
-                <>
-                  <Button
-                    size="sm"
-                    onClick={() => setAddModalOpen(true)}
-                    className="bg-brand-600 hover:bg-brand-700 text-white text-xs h-9"
-                  >
-                    <Plus className="w-3.5 h-3.5 mr-1.5" />
-                    Add Event
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setDischargeModalOpen(true)}
-                    className="text-xs text-red-600 border-red-200 hover:bg-red-50 h-9"
-                  >
-                    <LogOut className="w-3.5 h-3.5 mr-1.5" />
-                    Discharge Child
-                  </Button>
-                </>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setDischargeModalOpen(true)}
+                  className="text-xs text-red-600 border-red-200 hover:bg-red-50 h-9"
+                >
+                  <LogOut className="w-3.5 h-3.5 mr-1.5" />
+                  Discharge Child
+                </Button>
               ) : (
                 <Button
                   size="sm"
+                  variant="outline"
                   onClick={() => setReadmitModalOpen(true)}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-9"
+                  className="text-xs text-emerald-700 border-emerald-200 hover:bg-emerald-50 h-9"
                 >
                   <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
                   Re-Admit Child

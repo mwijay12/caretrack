@@ -11,10 +11,10 @@ import { ROUTES } from "@/constants";
 
 export default function NewChildPage() {
   const router = useRouter();
-  const { isManager, loading } = useAuthContext();
+  const { isManager, isSocialWorker, loading } = useAuthContext();
 
-  // Role Guard — Assistant cannot access this page
-  if (!loading && !isManager) {
+  // Role Guard — Assistant cannot access this page, Social Worker and Manager CAN
+  if (!loading && !isManager && !isSocialWorker) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center px-4">
         <div className="w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center">
@@ -25,7 +25,7 @@ export default function NewChildPage() {
             Access Restricted
           </h2>
           <p className="text-sm text-muted-foreground max-w-sm mb-4">
-            Only managers have permission to add new child profiles.
+            Only managers and social workers have permission to add new child profiles.
           </p>
           <Button
             variant="outline"

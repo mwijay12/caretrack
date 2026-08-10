@@ -302,8 +302,8 @@ export default function ProfileCardModal({
         </div>
 
         {/* Preview area */}
-        <ScrollArea className="flex-1 bg-gray-100">
-          <div className="p-6 flex items-start justify-center min-h-full">
+        <ScrollArea className="flex-1 bg-gray-100 max-w-full overflow-hidden">
+          <div className="p-3 sm:p-6 flex items-start justify-center min-h-full max-w-full overflow-x-auto">
             {loading ? (
               <div className="bg-white rounded-xl shadow-md w-full max-w-[794px]">
                 <ProfileCardSkeleton />
@@ -327,11 +327,11 @@ export default function ProfileCardModal({
                 </Button>
               </div>
             ) : cardData ? (
-              <>
+              <div className="w-full max-w-full overflow-x-auto flex justify-center">
                 {/* A4 preview */}
                 <div
                   className={cn(
-                    "shadow-xl rounded-sm overflow-hidden bg-white",
+                    "shadow-xl rounded-sm overflow-hidden bg-white max-w-full overflow-x-auto",
                     activeFormat !== "a4" && "hidden"
                   )}
                 >
@@ -341,7 +341,7 @@ export default function ProfileCardModal({
                 {/* Compact ID card preview */}
                 <div
                   className={cn(
-                    "shadow-xl rounded-lg overflow-hidden bg-white my-8",
+                    "shadow-xl rounded-lg overflow-hidden bg-white my-4 sm:my-8 max-w-full overflow-x-auto",
                     activeFormat !== "id-card" && "hidden"
                   )}
                 >
@@ -351,7 +351,7 @@ export default function ProfileCardModal({
                 {/* Physical ID — Front */}
                 <div
                   className={cn(
-                    "flex flex-col items-center gap-4",
+                    "flex flex-col items-center gap-4 max-w-full overflow-x-auto p-1",
                     (activeFormat !== "physical-id" || physicalView !== "front") && "hidden"
                   )}
                 >
@@ -399,7 +399,7 @@ export default function ProfileCardModal({
                     <IDCardPrintSheet ref={printSheetRef} data={cardData} showFronts={true} />
                   </div>
                 </div>
-              </>
+              </div>
             ) : null}
           </div>
         </ScrollArea>

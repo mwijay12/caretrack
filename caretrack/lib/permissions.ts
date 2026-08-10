@@ -59,6 +59,21 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "settings:view_own",
     "settings:edit_center",
   ],
+  social_worker: [
+    // Children — view, add, edit, upload_docs (no delete)
+    "children:view",
+    "children:add",
+    "children:edit",
+    "children:upload_docs",
+    // Staff — read only
+    "staff:view",
+    // Reports — fill and export
+    "reports:view",
+    "reports:fill",
+    "reports:export",
+    // Settings — own profile only
+    "settings:view_own",
+  ],
   assistant: [
     // Children — read only
     "children:view",
@@ -93,7 +108,6 @@ export function getRolePermissions(role: UserRole): Permission[] {
 
 export const MANAGER_ONLY_ROUTES = [
   "/dashboard/accounts",
-  "/dashboard/children/new",
   "/dashboard/staff/new",
 ];
 

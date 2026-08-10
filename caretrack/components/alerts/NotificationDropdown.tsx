@@ -25,7 +25,7 @@ export default function NotificationDropdown({
   onClose,
 }: NotificationDropdownProps) {
   return (
-    <div className="w-80 bg-white rounded-xl border border-gray-200 shadow-xl overflow-hidden">
+    <div className="w-full sm:w-80 max-w-md bg-white rounded-xl border border-gray-200 shadow-2xl overflow-hidden mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/80">
         <div>

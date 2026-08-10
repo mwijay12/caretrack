@@ -81,7 +81,7 @@ interface MobileSidebarProps {
 
 export default function MobileSidebar({ open, onClose }: MobileSidebarProps) {
   const pathname = usePathname();
-  const { isManager, profile } = useAuthContext();
+  const { isManager, isSocialWorker, profile } = useAuthContext();
 
   const visibleNavItems = navItems.filter(
     (item) => !item.managerOnly || isManager
@@ -107,7 +107,11 @@ export default function MobileSidebar({ open, onClose }: MobileSidebarProps) {
           </div>
           <div className="mt-1">
             <p className="text-xs text-brand-400 font-medium uppercase tracking-wider">
-              {isManager ? "Manager Portal" : "Assistant Portal"}
+              {isManager
+                ? "Manager Portal"
+                : isSocialWorker
+                ? "Social Worker Portal"
+                : "Assistant Portal"}
             </p>
           </div>
         </SheetHeader>
@@ -160,7 +164,7 @@ export default function MobileSidebar({ open, onClose }: MobileSidebarProps) {
                 {profile?.name || "Loading..."}
               </p>
               <p className="text-[10px] text-brand-400">
-                {isManager ? "Manager" : "Assistant"}
+                {isManager ? "Manager" : isSocialWorker ? "Social Worker" : "Assistant"}
               </p>
             </div>
           </div>

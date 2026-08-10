@@ -54,7 +54,7 @@ const createAccountSchema = z.object({
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
       "Password must contain uppercase, lowercase, and a number"
     ),
-  role: z.enum(["assistant", "manager"], {
+  role: z.enum(["assistant", "social_worker", "manager"], {
     message: "Please select a role",
   }),
   phone: z.string().optional(),
@@ -344,6 +344,12 @@ export default function CreateAccountDialog({
                         Assistant — Read + Report fill only
                       </div>
                     </SelectItem>
+                    <SelectItem value="social_worker">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-teal-600" />
+                        Social Worker — Manage children, timeline & case reports
+                      </div>
+                    </SelectItem>
                     <SelectItem value="manager">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-violet-600" />
@@ -359,15 +365,20 @@ export default function CreateAccountDialog({
             <div
               className={cn(
                 "sm:col-span-2 p-3.5 rounded-xl border text-xs leading-relaxed",
-                selectedRole === "manager"
-                  ? "bg-violet-50 border-violet-200 text-violet-800"
-                  : "bg-gray-50 border-gray-200 text-gray-600"
+                selectedRole === "manager" && "bg-violet-50 border-violet-200 text-violet-800",
+                selectedRole === "social_worker" && "bg-teal-50 border-teal-200 text-teal-800",
+                selectedRole === "assistant" && "bg-gray-50 border-gray-200 text-gray-600"
               )}
             >
               {selectedRole === "manager" ? (
                 <span>
                   <strong>Manager access:</strong> Full administrative control over
                   children, staff, accounts, and reports. Use with caution.
+                </span>
+              ) : selectedRole === "social_worker" ? (
+                <span>
+                  <strong>Social Worker access:</strong> Can register & edit children
+                  profiles, add timeline case notes, update education & health records, and fill reports. Cannot delete records or manage accounts.
                 </span>
               ) : (
                 <span>

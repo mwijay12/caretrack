@@ -23,6 +23,7 @@ interface AuthContextType {
   role: UserRole | null;
   loading: boolean;
   isManager: boolean;
+  isSocialWorker: boolean;
   isAssistant: boolean;
   isAuthenticated: boolean;
   refreshRole: () => Promise<void>;
@@ -36,6 +37,7 @@ const AuthContext = createContext<AuthContextType>({
   role: null,
   loading: true,
   isManager: false,
+  isSocialWorker: false,
   isAssistant: false,
   isAuthenticated: false,
   refreshRole: async () => {},
@@ -102,7 +104,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile,
     role,
     loading,
-    isManager: role !== "assistant",
+    isManager: role === "manager",
+    isSocialWorker: role === "social_worker",
     isAssistant: role === "assistant",
     isAuthenticated: !!user,
     refreshRole,

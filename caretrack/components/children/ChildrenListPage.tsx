@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Baby, Plus, Calendar, GraduationCap, ArrowRight, WifiOff } from "lucide-react";
 
 export default function ChildrenListPage() {
-  const { isManager } = useAuthContext();
+  const { isManager, isSocialWorker } = useAuthContext();
   const {
     filteredChildren,
     initialLoad,
@@ -32,7 +32,7 @@ export default function ChildrenListPage() {
         description="Manage profiles, education, health records, and legal documents for all children in real time."
         icon={Baby}
         action={
-          isManager ? (
+          isManager || isSocialWorker ? (
             <Link href={`${ROUTES.CHILDREN}/new`}>
               <Button className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold h-10 px-4">
                 <Plus className="w-4 h-4 mr-2" />

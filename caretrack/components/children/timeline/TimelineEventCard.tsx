@@ -47,15 +47,15 @@ export default function TimelineEventCard({
   })();
 
   return (
-    <div className="relative bg-white border border-gray-200 rounded-xl p-4 transition-shadow duration-200 hover:shadow-sm">
+    <div className="relative bg-white border border-gray-200 rounded-xl p-4 transition-shadow duration-200 hover:shadow-sm min-w-0 max-w-full overflow-hidden">
       <div className="flex items-start justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className={cn("text-xs font-semibold gap-1", config.badgeClass)}>
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
+          <Badge variant="outline" className={cn("text-xs font-semibold gap-1 shrink-0", config.badgeClass)}>
             <span>{config.emoji}</span>
             {config.label}
           </Badge>
 
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
             <Calendar className="w-3 h-3" />
             <span>{formattedDate}</span>
           </div>
@@ -83,54 +83,54 @@ export default function TimelineEventCard({
         )}
       </div>
 
-      <h4 className="text-sm font-semibold text-gray-900 mb-1">
+      <h4 className="text-sm font-semibold text-gray-900 mb-1 break-words min-w-0">
         {event.title}
       </h4>
 
       {event.description && (
-        <p className="text-xs text-gray-600 leading-relaxed mb-3">
+        <p className="text-xs text-gray-600 leading-relaxed mb-3 break-words min-w-0 whitespace-pre-wrap">
           {event.description}
         </p>
       )}
 
       {event.metadata && (
-        <div className="space-y-1 mb-3">
+        <div className="space-y-1 mb-3 min-w-0">
           {event.metadata.dischargeDestination && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0 break-words">
               <MapPin className="w-3 h-3 shrink-0" />
-              <span>
+              <span className="truncate">
                 <span className="font-medium">Destination:</span> {event.metadata.dischargeDestination}
               </span>
             </div>
           )}
           {event.metadata.dischargeReason && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0 break-words">
               <FileText className="w-3 h-3 shrink-0" />
-              <span>
+              <span className="truncate">
                 <span className="font-medium">Reason:</span> {event.metadata.dischargeReason}
               </span>
             </div>
           )}
           {event.metadata.transferDestination && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0 break-words">
               <MapPin className="w-3 h-3 shrink-0" />
-              <span>
+              <span className="truncate">
                 <span className="font-medium">Transferred to:</span> {event.metadata.transferDestination}
               </span>
             </div>
           )}
           {event.metadata.medicalProvider && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0 break-words">
               <User className="w-3 h-3 shrink-0" />
-              <span>
+              <span className="truncate">
                 <span className="font-medium">Provider:</span> {event.metadata.medicalProvider}
               </span>
             </div>
           )}
           {event.metadata.educationInstitution && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0 break-words">
               <FileText className="w-3 h-3 shrink-0" />
-              <span>
+              <span className="truncate">
                 <span className="font-medium">Institution:</span> {event.metadata.educationInstitution}
               </span>
             </div>
@@ -138,9 +138,9 @@ export default function TimelineEventCard({
         </div>
       )}
 
-      <div className="flex items-center gap-1.5 text-[10px] text-gray-400 pt-2 border-t border-gray-50">
-        <User className="w-3 h-3" />
-        <span>
+      <div className="flex items-center gap-1.5 text-[10px] text-gray-400 pt-2 border-t border-gray-50 min-w-0">
+        <User className="w-3 h-3 shrink-0" />
+        <span className="truncate">
           Added by {event.createdByName}
           {event.updatedAt && " · Edited"}
         </span>

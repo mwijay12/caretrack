@@ -79,7 +79,7 @@ const navItems = [
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { isManager, profile } = useAuthContext();
+  const { isManager, isSocialWorker, profile } = useAuthContext();
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
@@ -139,7 +139,11 @@ export default function Sidebar() {
       {!collapsed && (
         <div className="px-4 py-2.5 border-b border-brand-800/80 bg-brand-950/40">
           <p className="text-[10px] text-brand-400 font-semibold uppercase tracking-wider">
-            {isManager ? "Manager Portal" : "Assistant Portal"}
+            {isManager
+              ? "Manager Portal"
+              : isSocialWorker
+              ? "Social Worker Portal"
+              : "Assistant Portal"}
           </p>
         </div>
       )}
@@ -211,7 +215,7 @@ export default function Sidebar() {
                 {profile?.name || "Loading..."}
               </p>
               <p className="text-[10px] text-brand-400 truncate">
-                {isManager ? "Manager" : "Assistant"}
+                {isManager ? "Manager" : isSocialWorker ? "Social Worker" : "Assistant"}
               </p>
             </div>
           )}

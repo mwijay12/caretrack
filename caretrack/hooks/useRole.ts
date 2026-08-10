@@ -10,6 +10,7 @@ import {
 interface UseRoleReturn {
   role: UserRole | null;
   isManager: boolean;
+  isSocialWorker: boolean;
   isAssistant: boolean;
   loading: boolean;
   can: (permission: Permission) => boolean;
@@ -17,7 +18,7 @@ interface UseRoleReturn {
 }
 
 export function useRole(): UseRoleReturn {
-  const { role, isManager, isAssistant, loading } =
+  const { role, isManager, isSocialWorker, isAssistant, loading } =
     useAuthContext();
 
   const can = (permission: Permission): boolean => {
@@ -26,7 +27,10 @@ export function useRole(): UseRoleReturn {
 
   const hasAccess = (requiredRole: UserRole): boolean => {
     if (requiredRole === "assistant") {
-      return isManager || isAssistant;
+      return isManager || isSocialWorker || isAssistant;
+    }
+    if (requiredRole === "social_worker") {
+      return isManager || isSocialWorker;
     }
     if (requiredRole === "manager") {
       return isManager;
@@ -37,6 +41,7 @@ export function useRole(): UseRoleReturn {
   return {
     role,
     isManager,
+    isSocialWorker,
     isAssistant,
     loading,
     can,

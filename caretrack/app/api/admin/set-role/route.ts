@@ -36,9 +36,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!["manager", "assistant"].includes(role)) {
+    if (!["manager", "assistant", "social_worker"].includes(role)) {
       return NextResponse.json(
-        { error: "Invalid role. Must be manager or assistant." },
+        { error: "Invalid role. Must be manager, assistant, or social_worker." },
         { status: 400 }
       );
     }

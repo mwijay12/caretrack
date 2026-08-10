@@ -196,22 +196,24 @@ export default function ChildProfile({
       />
 
       {/* Tabs section */}
-      <Tabs defaultValue="details" className="space-y-6">
-        <TabsList className="bg-gray-100 p-1 rounded-xl">
-          <TabsTrigger value="details" className="px-5 py-2 text-xs font-bold rounded-lg">
-            Profile Details
-          </TabsTrigger>
-          <TabsTrigger value="education" className="px-5 py-2 text-xs font-bold rounded-lg">
-            Education Profile & Results
-          </TabsTrigger>
-          <TabsTrigger value="timeline" className="px-5 py-2 text-xs font-bold rounded-lg">
-            Admission & Event Timeline
-          </TabsTrigger>
-          <TabsTrigger value="ai-summary" className="px-5 py-2 text-xs font-bold rounded-lg flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-            AI Summary
-          </TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="details" className="space-y-6 max-w-full overflow-hidden">
+        <div className="w-full overflow-x-auto no-scrollbar pb-1">
+          <TabsList className="bg-gray-100 p-1 rounded-xl flex w-max min-w-full justify-start sm:justify-center">
+            <TabsTrigger value="details" className="px-3.5 sm:px-5 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
+              Profile Details
+            </TabsTrigger>
+            <TabsTrigger value="education" className="px-3.5 sm:px-5 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
+              Education Profile & Results
+            </TabsTrigger>
+            <TabsTrigger value="timeline" className="px-3.5 sm:px-5 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
+              Admission & Event Timeline
+            </TabsTrigger>
+            <TabsTrigger value="ai-summary" className="px-3.5 sm:px-5 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-brand-600" />
+              AI Summary
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="details" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

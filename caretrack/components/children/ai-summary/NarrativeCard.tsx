@@ -39,9 +39,9 @@ export default function NarrativeCard({
   })();
 
   return (
-    <div className="bg-white border border-gray-100 rounded-xl p-4 hover:border-gray-200 transition-all shadow-2xs">
-      <div className="flex items-start justify-between gap-2 mb-2 flex-wrap">
-        <div className="flex items-center gap-2 flex-wrap">
+    <div className="bg-white border border-gray-100 rounded-xl p-4 hover:border-gray-200 transition-all shadow-2xs min-w-0 max-w-full overflow-hidden">
+      <div className="flex items-start justify-between gap-2 mb-2 flex-wrap min-w-0">
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
           <AIProviderBadge
             provider={summary.provider}
             model={summary.model}
@@ -51,7 +51,7 @@ export default function NarrativeCard({
           {summary.wasEdited && (
             <Badge
               variant="outline"
-              className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 gap-0.5"
+              className="text-[9px] bg-amber-50 text-amber-700 border-amber-200 gap-0.5 shrink-0"
             >
               <Pencil className="w-2.5 h-2.5" />
               Edited
@@ -71,7 +71,7 @@ export default function NarrativeCard({
         )}
       </div>
 
-      <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-wrap">
+      <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-wrap break-words min-w-0">
         {displayText}
       </p>
 
@@ -94,21 +94,21 @@ export default function NarrativeCard({
         </button>
       )}
 
-      <div className="mt-3 pt-2.5 border-t border-gray-100 space-y-1">
-        <div className="flex items-center justify-between flex-wrap gap-2 text-[10px] text-muted-foreground">
-          <div className="flex items-center gap-1.5">
+      <div className="mt-3 pt-2.5 border-t border-gray-100 space-y-1 min-w-0">
+        <div className="flex items-center justify-between flex-wrap gap-2 text-[10px] text-muted-foreground min-w-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <Calendar className="w-3 h-3 text-gray-400" />
             <span>{formattedDate}</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <User className="w-3 h-3 text-gray-400" />
-            <span>Saved by {summary.generatedByName}</span>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <User className="w-3 h-3 text-gray-400 shrink-0" />
+            <span className="truncate">Saved by {summary.generatedByName}</span>
           </div>
         </div>
         {summary.contextSummary && (
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <FileText className="w-3 h-3 text-gray-400" />
-            <span>{summary.contextSummary}</span>
+          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground min-w-0">
+            <FileText className="w-3 h-3 text-gray-400 shrink-0" />
+            <span className="break-words min-w-0 truncate">{summary.contextSummary}</span>
           </div>
         )}
       </div>
