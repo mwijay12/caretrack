@@ -1,0 +1,40 @@
+"use client";
+
+import { useState } from "react";
+import Sidebar from "./Sidebar";
+import Navbar from "./Navbar";
+import MobileSidebar from "./MobileSidebar";
+
+import OfflineQueueStatus from "@/components/offline/OfflineQueueStatus";
+
+interface DashboardShellProps {
+  children: React.ReactNode;
+}
+
+export default function DashboardShell({ children }: DashboardShellProps) {
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      {/* Desktop Sidebar */}
+      <Sidebar />
+
+      {/* Mobile Sidebar Drawer */}
+      <MobileSidebar
+        open={mobileSidebarOpen}
+        onClose={() => setMobileSidebarOpen(false)}
+      />
+
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <Navbar onMenuClick={() => setMobileSidebarOpen(true)} />
+        <main className="flex-1 p-4 md:p-6 max-w-7xl mx-auto w-full">
+          {children}
+        </main>
+      </div>
+
+      {/* Global Offline Queue Status Floating Panel */}
+      <OfflineQueueStatus />
+    </div>
+  );
+}

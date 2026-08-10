@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ═══════════════════════════════════════════════════
+    // HELPER FUNCTIONS
+    // ═══════════════════════════════════════════════════
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Any authenticated user has manager/admin capabilities
+    function isManager() {
+      return isAuthenticated();
+    }
+
+    function isAssistant() {
+      return isAuthenticated();
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ═══════════════════════════════════════════════════
+    // CHILDREN COLLECTION
+    // ═══════════════════════════════════════════════════
+
+    match /children/{childId} {
+      allow read, write: if isAuthenticated();
+
+      // Timeline subcollection
+      match /timeline/{eventId} {
+        allow read, write: if isAuthenticated();
+      }
+
+      // Education subcollection
+      match /education/{allPaths=**} {
+        allow read, write: if isAuthenticated();
+      }
+
+      // AI Summaries subcollection
+      match /aiSummaries/{allPaths=**} {
+        allow read, write: if isAuthenticated();
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    // STAFF COLLECTION
+    // ═══════════════════════════════════════════════════
+
+    match /staff/{staffId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // USERS / ACCOUNTS COLLECTION
+    // ═══════════════════════════════════════════════════
+
+    match /users/{userId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // GENERATED REPORTS COLLECTION
+    // ═══════════════════════════════════════════════════
+
+    match /generatedReports/{reportId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // REPORT TEMPLATES COLLECTION
+    // ═══════════════════════════════════════════════════
+
+    match /reportTemplates/{templateId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // SETTINGS COLLECTION
+    // ═══════════════════════════════════════════════════
+
+    match /settings/{docId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // AUDIT LOGS COLLECTION
+    // ═══════════════════════════════════════════════════
+
+    match /auditLogs/{logId} {
+      allow read, create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+    // ═══════════════════════════════════════════════════
+    // AI LOGS COLLECTION
+    // ═══════════════════════════════════════════════════
+
+    match /aiLogs/{logId} {
+      allow read, create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+    // ═══════════════════════════════════════════════════
+    // DENY ALL OTHER COLLECTIONS
+    // ═══════════════════════════════════════════════════
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

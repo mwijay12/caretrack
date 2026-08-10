@@ -1,0 +1,292 @@
+"use client";
+
+import { useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import {
+  User,
+  Heart,
+  GraduationCap,
+  Pencil,
+  Printer,
+  Sparkles,
+} from "lucide-react";
+import { Child, LegalDocument } from "@/types";
+import { getInitials, formatDate } from "@/lib/utils";
+import { calculateAge } from "@/lib/firebase/children";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ChildTimelineTab from "./timeline/ChildTimelineTab";
+import StatusBadge from "@/components/shared/StatusBadge";
+import DeleteChildDialog from "./DeleteChildDialog";
+import EditChildForm from "./EditChildForm";
+import LegalDocuments from "./LegalDocuments";
+import { useRole } from "@/hooks/useRole";
+import ProfileCardModal from "./profile-card/ProfileCardModal";
+import EducationTab from "./education/EducationTab";
+import AIProgressTab from "./ai-summary/AIProgressTab";
+
+interface ChildProfileProps {
+  child: Child;
+  onChildUpdated: (updatedChild: Child) => void;
+}
+
+function InfoRow({
+  label,
+  value,
+  multiline = false,
+}: {
+  label: string;
+  value: string | undefined | null;
+  multiline?: boolean;
+}) {
+  return (
+    <div className="space-y-1">
+      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+        {label}
+      </p>
+      {multiline ? (
+        <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
+          {value || "—"}
+        </p>
+      ) : (
+        <p className="text-sm font-medium text-gray-900">{value || "—"}</p>
+      )}
+    </div>
+  );
+}
+
+const genderBadgeClass: Record<string, string> = {
+  male: "bg-blue-50 text-blue-700 border-blue-200",
+  female: "bg-pink-50 text-pink-700 border-pink-200",
+  other: "bg-purple-50 text-purple-700 border-purple-200",
+};
+
+export default function ChildProfile({
+  child: initialChild,
+  onChildUpdated,
+}: ChildProfileProps) {
+  const { can } = useRole();
+  const [child, setChild] = useState<Child>(initialChild);
+  const [isEditing, setIsEditing] = useState(false);
+  const [printModalOpen, setPrintModalOpen] = useState(false);
+
+  const age = calculateAge(child.dob);
+
+  const handleSave = (updatedChild: Child) => {
+    setChild(updatedChild);
+    setIsEditing(false);
+    onChildUpdated(updatedChild);
+  };
+
+  const handleDocumentsChange = (documents: LegalDocument[]) => {
+    const updatedChild = { ...child, legalDocuments: documents };
+    setChild(updatedChild);
+    onChildUpdated(updatedChild);
+  };
+
+  if (isEditing) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center">
+            <Pencil className="w-4 h-4 text-amber-600" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Edit Profile</h2>
+            <p className="text-sm text-muted-foreground">
+              Editing — {child.name}
+            </p>
+          </div>
+        </div>
+        <EditChildForm
+          child={child}
+          onSave={handleSave}
+          onCancel={() => setIsEditing(false)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header card */}
+      <Card className="border shadow-sm">
+        <CardContent className="p-6">
+          <div className="flex flex-col sm:flex-row items-start justify-between gap-6">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+              <Avatar className="w-24 h-24 border-2 border-brand-100 shadow-sm shrink-0">
+                <AvatarImage src={child.photoURL || ""} alt={child.name} />
+                <AvatarFallback className="bg-brand-600 text-white text-2xl font-bold">
+                  {getInitials(child.name)}
+                </AvatarFallback>
+              </Avatar>
+
+              <div className="space-y-2">
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    {child.name}
+                  </h1>
+                  <p className="text-sm text-muted-foreground mt-0.5">
+                    Admitted {formatDate(child.admissionDate)}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <StatusBadge status={child.status} />
+
+                  <Badge
+                    variant="outline"
+                    className={`capitalize font-medium text-xs ${
+                      genderBadgeClass[child.gender] || "border-gray-200"
+                    }`}
+                  >
+                    {child.gender}
+                  </Badge>
+
+                  <Badge
+                    variant="secondary"
+                    className="bg-gray-100 text-gray-700 text-xs"
+                  >
+                    {age} years old
+                  </Badge>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end flex-wrap">
+              {/* Print Profile Card button — accessible to both roles */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPrintModalOpen(true)}
+                className="border-brand-200 text-brand-700 hover:bg-brand-50"
+              >
+                <Printer className="w-4 h-4 mr-2" />
+                Print Profile Card
+              </Button>
+
+              {can("children:edit") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsEditing(true)}
+                  className="border-gray-200 text-gray-700 hover:bg-gray-50"
+                >
+                  <Pencil className="w-4 h-4 mr-2" />
+                  Edit Profile
+                </Button>
+              )}
+
+              {can("children:delete") && (
+                <DeleteChildDialog child={child} />
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Printable Profile Card Modal */}
+      <ProfileCardModal
+        open={printModalOpen}
+        onClose={() => setPrintModalOpen(false)}
+        child={child}
+      />
+
+      {/* Tabs section */}
+      <Tabs defaultValue="details" className="space-y-6">
+        <TabsList className="bg-gray-100 p-1 rounded-xl">
+          <TabsTrigger value="details" className="px-5 py-2 text-xs font-bold rounded-lg">
+            Profile Details
+          </TabsTrigger>
+          <TabsTrigger value="education" className="px-5 py-2 text-xs font-bold rounded-lg">
+            Education Profile & Results
+          </TabsTrigger>
+          <TabsTrigger value="timeline" className="px-5 py-2 text-xs font-bold rounded-lg">
+            Admission & Event Timeline
+          </TabsTrigger>
+          <TabsTrigger value="ai-summary" className="px-5 py-2 text-xs font-bold rounded-lg flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-brand-600" />
+            AI Summary
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="details" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <Card className="border shadow-sm">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                    <User className="w-4 h-4 text-brand-500" />
+                    Personal Details
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <InfoRow label="Full Name" value={child.name} />
+                    <InfoRow label="Gender" value={child.gender} />
+                    <InfoRow label="Date of Birth" value={formatDate(child.dob)} />
+                    <InfoRow label="Age" value={`${age} years old`} />
+                    <InfoRow label="Admission Date" value={formatDate(child.admissionDate)} />
+                    <InfoRow label="Status" value={child.status} />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border shadow-sm">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                    <Heart className="w-4 h-4 text-rose-500" />
+                    Health Information
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <InfoRow label="Health Overview" value={child.healthInfo} multiline />
+                </CardContent>
+              </Card>
+
+              <Card className="border shadow-sm">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-amber-500" />
+                    Education & Notes
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0 space-y-4">
+                  <InfoRow label="Education Level" value={child.educationLevel} />
+                  <Separator />
+                  <InfoRow label="Additional Notes" value={child.notes} multiline />
+                </CardContent>
+              </Card>
+            </div>
+
+            <div>
+              <LegalDocuments
+                childId={child.id}
+                documents={child.legalDocuments || []}
+                onDocumentsChange={handleDocumentsChange}
+              />
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="education">
+          <EducationTab child={child} />
+        </TabsContent>
+
+        <TabsContent value="timeline">
+          <ChildTimelineTab
+            child={child}
+            onChildUpdate={() => onChildUpdated(child)}
+          />
+        </TabsContent>
+
+        <TabsContent value="ai-summary">
+          <AIProgressTab child={child} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

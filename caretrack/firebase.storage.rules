@@ -1,0 +1,98 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ── Helper functions ──────────────────────────────────────────────────────
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isManager() {
+      return isAuthenticated() &&
+        request.auth.token.role == 'manager';
+    }
+
+    function isManagerOrAssistant() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'manager' ||
+        request.auth.token.role == 'assistant'
+      );
+    }
+
+    function isValidImageType() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    function isValidDocType() {
+      return request.resource.contentType.matches('image/.*')
+        || request.resource.contentType == 'application/pdf'
+        || request.resource.contentType == 'application/msword'
+        || request.resource.contentType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    }
+
+    function isUnder5MB() {
+      return request.resource.size < 5 * 1024 * 1024;
+    }
+
+    function isUnder10MB() {
+      return request.resource.size < 10 * 1024 * 1024;
+    }
+
+    // ── Children photos ───────────────────────────────────────────────────────
+
+    match /children/photos/{fileName} {
+      allow read: if isManagerOrAssistant();
+      allow write: if isManager()
+        && isValidImageType()
+        && isUnder5MB();
+      allow delete: if isManager();
+    }
+
+    // ── Children legal documents ──────────────────────────────────────────────
+
+    match /children/documents/{childId}/{fileName} {
+      allow read: if isManagerOrAssistant();
+      allow write: if isManager()
+        && isValidDocType()
+        && isUnder10MB();
+      allow delete: if isManager();
+    }
+
+    // ── Staff photos ──────────────────────────────────────────────────────────
+
+    match /staff/photos/{fileName} {
+      allow read: if isManagerOrAssistant();
+      allow write: if isManager()
+        && isValidImageType()
+        && isUnder5MB();
+      allow delete: if isManager();
+    }
+
+    // ── Report templates ──────────────────────────────────────────────────────
+
+    match /reports/templates/{fileName} {
+      allow read: if isManagerOrAssistant();
+      allow write: if isManager()
+        && isValidDocType()
+        && isUnder10MB();
+      allow delete: if isManager();
+    }
+
+    // ── Generated reports ─────────────────────────────────────────────────────
+
+    match /reports/generated/{fileName} {
+      allow read: if isManagerOrAssistant();
+      // Both roles can write generated reports
+      allow write: if isManagerOrAssistant()
+        && isUnder10MB();
+      allow delete: if isManager();
+    }
+
+    // ── Deny everything else ──────────────────────────────────────────────────
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

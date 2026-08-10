@@ -1,0 +1,159 @@
+"use client";
+
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { getDocs, collection, query, limit } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import { COLLECTIONS } from "@/constants";
+import { Child, StaffProfile, CenterSettings } from "@/types";
+import { getCenterSettings } from "@/lib/firebase/settings";
+import { useAuthContext } from "@/context/AuthContext";
+import { PDFReportData } from "@/components/reports/pdf-builder/CareTrackReportPDF";
+import { format } from "date-fns";
+
+export interface PDFFormState {
+  reportTitle: string;
+  dateFrom: string;
+  dateTo: string;
+  preparedBy: string;
+  notes: string;
+  childrenStatusFilter: "all" | "active" | "discharged";
+  includeStats: boolean;
+  includeChildren: boolean;
+  includeStaff: boolean;
+  includeNotes: boolean;
+}
+
+export interface UsePDFReportReturn {
+  children: Child[];
+  staff: StaffProfile[];
+  centerSettings: CenterSettings | null;
+  loading: boolean;
+  error: string | null;
+
+  formState: PDFFormState;
+  updateForm: <K extends keyof PDFFormState>(
+    key: K,
+    value: PDFFormState[K]
+  ) => void;
+
+  pdfData: PDFReportData;
+  refresh: () => void;
+}
+
+export function usePDFReport(): UsePDFReportReturn {
+  const { user, profile } = useAuthContext();
+
+  const [children, setChildren] = useState<Child[]>([]);
+  const [staff, setStaff] = useState<StaffProfile[]>([]);
+  const [centerSettings, setCenterSettings] = useState<CenterSettings | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  const today = format(new Date(), "yyyy-MM-dd");
+  const firstOfMonth = format(
+    new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    "yyyy-MM-dd"
+  );
+
+  const [formState, setFormState] = useState<PDFFormState>({
+    reportTitle: `Monthly Progress Report — ${format(new Date(), "MMMM yyyy")}`,
+    dateFrom: firstOfMonth,
+    dateTo: today,
+    preparedBy: profile?.name || user?.displayName || user?.email || "",
+    notes: "",
+    childrenStatusFilter: "all",
+    includeStats: true,
+    includeChildren: true,
+    includeStaff: true,
+    includeNotes: true,
+  });
+
+  useEffect(() => {
+    if (profile?.name || user?.displayName || user?.email) {
+      setFormState((prev) => ({
+        ...prev,
+        preparedBy:
+          prev.preparedBy || profile?.name || user?.displayName || user?.email || "",
+      }));
+    }
+  }, [user, profile]);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const [childrenSnap, staffSnap, settingsData] = await Promise.all([
+        getDocs(query(collection(db, COLLECTIONS.CHILDREN), limit(100))),
+        getDocs(query(collection(db, COLLECTIONS.STAFF), limit(50))),
+        getCenterSettings(),
+      ]);
+
+      const childrenData = childrenSnap.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      })) as Child[];
+
+      const staffData = staffSnap.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      })) as StaffProfile[];
+
+      setChildren(childrenData);
+      setStaff(staffData);
+      setCenterSettings(settingsData);
+    } catch (err: unknown) {
+      const errorObj = err as Error;
+      console.error("usePDFReport fetch error:", errorObj);
+      setError("Failed to load data for report generation.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData, refreshTrigger]);
+
+  const refresh = useCallback(() => {
+    setRefreshTrigger((n) => n + 1);
+  }, []);
+
+  const updateForm = useCallback(
+    <K extends keyof PDFFormState>(key: K, value: PDFFormState[K]) => {
+      setFormState((prev) => ({ ...prev, [key]: value }));
+    },
+    []
+  );
+
+  const pdfData = useMemo<PDFReportData>(() => {
+    return {
+      reportTitle: formState.reportTitle,
+      dateFrom: formState.dateFrom,
+      dateTo: formState.dateTo,
+      preparedBy: formState.preparedBy,
+      notes: formState.notes,
+      childrenStatusFilter: formState.childrenStatusFilter,
+      includeStats: formState.includeStats,
+      includeChildren: formState.includeChildren,
+      includeStaff: formState.includeStaff,
+      includeNotes: formState.includeNotes,
+      children,
+      staff,
+      centerSettings,
+    };
+  }, [formState, children, staff, centerSettings]);
+
+  return {
+    children,
+    staff,
+    centerSettings,
+    loading,
+    error,
+    formState,
+    updateForm,
+    pdfData,
+    refresh,
+  };
+}

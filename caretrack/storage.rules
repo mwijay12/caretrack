@@ -1,0 +1,71 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isManager() {
+      return isAuthenticated();
+    }
+
+    function isValidImage() {
+      return request.resource.contentType.matches('image/.*') &&
+        request.resource.size < 5 * 1024 * 1024; // 5MB
+    }
+
+    function isValidDocument() {
+      return (
+        request.resource.contentType.matches('application/pdf') ||
+        request.resource.contentType.matches('application/vnd.openxmlformats.*') ||
+        request.resource.contentType.matches('application/msword') ||
+        request.resource.contentType.matches('image/.*')
+      ) && request.resource.size < 10 * 1024 * 1024; // 10MB
+    }
+
+    function isValidExportFile() {
+      return (
+        request.resource.contentType.matches('application/vnd.openxmlformats.*') ||
+        request.resource.contentType.matches('application/pdf') ||
+        request.resource.contentType.matches('text/csv')
+      ) && request.resource.size < 20 * 1024 * 1024; // 20MB
+    }
+
+    // Children photos
+    match /children/photos/{allPaths=**} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Children documents
+    match /children/documents/{allPaths=**} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Staff photos
+    match /staff/photos/{allPaths=**} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Report templates
+    match /reports/templates/{allPaths=**} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Generated reports
+    match /reports/generated/{allPaths=**} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Settings logo
+    match /settings/logo/{allPaths=**} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Default catch-all deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
