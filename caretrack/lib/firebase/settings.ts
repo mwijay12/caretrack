@@ -18,6 +18,7 @@ import {
 } from "@/constants";
 import { CenterSettings } from "@/types";
 import { uploadCenterLogoCloudinary } from "@/lib/cloudinary";
+import { DEFAULT_SIDEBAR_SETTINGS } from "@/lib/sidebarConfig";
 
 // ─── Default center settings ──────────────────────────────────────────────────
 
@@ -29,6 +30,7 @@ export const DEFAULT_CENTER_SETTINGS: CenterSettings = {
   logoURL: "/logo1.png",
   logoStoragePath: "",
   dateFormat: "DD/MM/YYYY",
+  sidebarSettings: DEFAULT_SIDEBAR_SETTINGS,
   updatedAt: new Date().toISOString(),
   updatedBy: "",
 };

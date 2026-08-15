@@ -7,6 +7,7 @@ import {
   Sliders,
   AlertTriangle,
   Sparkles,
+  SlidersHorizontal,
   Settings as SettingsIcon,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,6 +17,7 @@ import CenterSettingsTab from "./CenterSettingsTab";
 import SystemPreferencesTab from "./SystemPreferencesTab";
 import DangerZoneTab from "./DangerZoneTab";
 import DemoManagementTab from "./DemoManagementTab";
+import SidebarCustomizationTab from "./SidebarCustomizationTab";
 import { useAuthContext } from "@/context/AuthContext";
 
 export default function SettingsPage() {
@@ -27,7 +29,7 @@ export default function SettingsPage() {
       {/* Header */}
       <PageHeader
         title="Settings & Preferences"
-        description="Manage your user profile, center details, system preferences, and demo suite."
+        description="Manage your user profile, center details, sidebar navigation modules, and demo suite."
         icon={SettingsIcon}
       />
 
@@ -48,18 +50,29 @@ export default function SettingsPage() {
             My Profile
           </TabsTrigger>
 
-          {/* Tab 2: Demo & Presentation — manager only */}
+          {/* Tab 2: Sidebar & Modules — manager only */}
+          {isManager && (
+            <TabsTrigger
+              value="sidebar"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-violet-700 data-[state=active]:text-violet-800"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-violet-600" />
+              Sidebar &amp; Modules
+            </TabsTrigger>
+          )}
+
+          {/* Tab 3: Demo & Presentation — manager only */}
           {isManager && (
             <TabsTrigger
               value="demo"
               className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-indigo-700 data-[state=active]:text-indigo-800"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              Demo & Presentation Suite
+              Demo &amp; Presentation Suite
             </TabsTrigger>
           )}
 
-          {/* Tab 3: Center Settings — manager only */}
+          {/* Tab 4: Center Settings — manager only */}
           {isManager && (
             <TabsTrigger
               value="center"
@@ -70,7 +83,7 @@ export default function SettingsPage() {
             </TabsTrigger>
           )}
 
-          {/* Tab 4: System Preferences — manager only */}
+          {/* Tab 5: System Preferences — manager only */}
           {isManager && (
             <TabsTrigger
               value="system"
@@ -81,7 +94,7 @@ export default function SettingsPage() {
             </TabsTrigger>
           )}
 
-          {/* Tab 5: Danger Zone — manager only */}
+          {/* Tab 6: Danger Zone — manager only */}
           {isManager && (
             <TabsTrigger
               value="danger"
@@ -97,6 +110,12 @@ export default function SettingsPage() {
         <TabsContent value="profile" className="focus-visible:outline-none">
           <ProfileTab />
         </TabsContent>
+
+        {isManager && (
+          <TabsContent value="sidebar" className="focus-visible:outline-none">
+            <SidebarCustomizationTab />
+          </TabsContent>
+        )}
 
         {isManager && (
           <TabsContent value="demo" className="focus-visible:outline-none">

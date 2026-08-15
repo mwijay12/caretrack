@@ -235,7 +235,16 @@ export interface Alert {
   daysUntil?: number;
 }
 
-// ─── Settings Types ───────────────────────────────────────────────────────────
+export interface SidebarModuleSetting {
+  enabled: boolean;
+  allowedRoles: UserRole[];
+  badgeText?: string;
+}
+
+export interface SidebarSettings {
+  modules?: Record<string, SidebarModuleSetting>;
+  preset?: "all" | "minimal" | "field_season" | "custom";
+}
 
 export interface CenterSettings {
   centerName: string;
@@ -245,6 +254,7 @@ export interface CenterSettings {
   logoURL: string;
   logoStoragePath: string;
   dateFormat: "DD/MM/YYYY" | "MM/DD/YYYY";
+  sidebarSettings?: SidebarSettings;
   updatedAt: string;
   updatedBy: string;
 }

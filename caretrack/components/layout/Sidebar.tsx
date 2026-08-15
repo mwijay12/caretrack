@@ -4,124 +4,20 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  Users,
-  UserCircle,
-  FileText,
-  Settings,
-  ShieldCheck,
-  History,
-  Download,
   ChevronLeft,
   ChevronRight,
-  RefreshCw,
-  Target,
-  Heart,
-  Package,
-  Presentation,
-  HeartHandshake,
-  Home,
+  ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { APP_NAME, ROUTES } from "@/constants";
 import { useAuthContext } from "@/context/AuthContext";
-
-const navItems = [
-  {
-    label: "Dashboard",
-    href: ROUTES.DASHBOARD,
-    icon: LayoutDashboard,
-    managerOnly: false,
-  },
-  {
-    label: "Presentation Analytics",
-    href: ROUTES.ANALYTICS,
-    icon: Presentation,
-    managerOnly: false,
-  },
-  {
-    label: "Children",
-    href: ROUTES.CHILDREN,
-    icon: Users,
-    managerOnly: false,
-  },
-  {
-    label: "Care Plans",
-    href: ROUTES.CARE_PLANS,
-    icon: Target,
-    managerOnly: false,
-  },
-  {
-    label: "Healthcare & Clinic",
-    href: ROUTES.HEALTHCARE,
-    icon: Heart,
-    managerOnly: false,
-  },
-  {
-    label: "Social Work & Visitors",
-    href: ROUTES.SOCIAL_WORK,
-    icon: HeartHandshake,
-    managerOnly: false,
-  },
-  {
-    label: "Field Work",
-    href: ROUTES.FIELD_WORK,
-    icon: Home,
-    managerOnly: false,
-  },
-  {
-    label: "Consumables Stock",
-    href: ROUTES.STOCK,
-    icon: Package,
-    managerOnly: false,
-  },
-  {
-    label: "Staff & Contracts",
-    href: ROUTES.STAFF,
-    icon: UserCircle,
-    managerOnly: false,
-  },
-  {
-    label: "Accounts",
-    href: ROUTES.ACCOUNTS,
-    icon: ShieldCheck,
-    managerOnly: true,
-  },
-  {
-    label: "Reports",
-    href: ROUTES.REPORTS,
-    icon: FileText,
-    managerOnly: false,
-  },
-  {
-    label: "Audit Log",
-    href: ROUTES.AUDIT,
-    icon: History,
-    managerOnly: true,
-  },
-  {
-    label: "Export Data",
-    href: ROUTES.EXPORT,
-    icon: Download,
-    managerOnly: true,
-  },
-  {
-    label: "Sync Status",
-    href: ROUTES.SYNC,
-    icon: RefreshCw,
-    managerOnly: false,
-  },
-  {
-    label: "Settings",
-    href: ROUTES.SETTINGS,
-    icon: Settings,
-    managerOnly: false,
-  },
-];
+import { useCenterSettings } from "@/hooks/useCenterSettings";
+import { resolveVisibleNavItems } from "@/lib/sidebarConfig";
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { isManager, isSocialWorker, profile } = useAuthContext();
+  const { role, isManager, isSocialWorker, profile } = useAuthContext();
+  const { settings } = useCenterSettings();
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
@@ -139,8 +35,9 @@ export default function Sidebar() {
     });
   };
 
-  const visibleNavItems = navItems.filter(
-    (item) => !item.managerOnly || isManager
+  const visibleNavItems = resolveVisibleNavItems(
+    role,
+    settings?.sidebarSettings
   );
 
   return (
@@ -159,7 +56,6 @@ export default function Sidebar() {
               alt="Jerusalem Logo"
               className="w-full h-full object-contain"
               onError={(e) => {
-                // If image fails, replace with Shield icon
                 (e.target as HTMLElement).style.display = "none";
               }}
             />
@@ -170,8 +66,8 @@ export default function Sidebar() {
               <span className="text-base font-bold tracking-tight whitespace-nowrap opacity-100 transition-opacity duration-200 text-white">
                 {APP_NAME}
               </span>
-              <span className="text-[10px] text-brand-300 font-medium truncate">
-                Jerusalem Home
+              <span className="text-[10px] text-brand-300 truncate -mt-0.5">
+                Children&apos;s Center
               </span>
             </div>
           )}
@@ -232,11 +128,18 @@ export default function Sidebar() {
               />
 
               {!collapsed && (
-                <span className="truncate flex-1">{item.label}</span>
+                <div className="flex-1 flex items-center justify-between min-w-0">
+                  <span className="truncate">{item.label}</span>
+                  {item.badgeText && (
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-brand-700/80 text-brand-200 border border-brand-600 truncate ml-1.5">
+                      {item.badgeText}
+                    </span>
+                  )}
+                </div>
               )}
 
               {/* Active Indicator dot */}
-              {isActive && !collapsed && (
+              {isActive && !collapsed && !item.badgeText && (
                 <div className="w-1.5 h-1.5 rounded-full bg-brand-300 shrink-0" />
               )}
 
@@ -244,6 +147,7 @@ export default function Sidebar() {
               {collapsed && (
                 <div className="absolute left-full ml-3 px-2.5 py-1 bg-gray-900 text-white text-xs font-semibold rounded-md shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap z-50">
                   {item.label}
+                  {item.badgeText ? ` (${item.badgeText})` : ""}
                 </div>
               )}
             </Link>
@@ -259,20 +163,17 @@ export default function Sidebar() {
             collapsed ? "justify-center" : "gap-3"
           )}
         >
-          <div className="w-7 h-7 rounded-full bg-brand-500 flex items-center justify-center shrink-0 shadow-inner">
-            <span className="text-xs font-bold text-white">
-              {profile?.name ? profile.name.charAt(0).toUpperCase() : "?"}
-            </span>
+          <div className="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center font-bold text-xs text-white uppercase shrink-0 shadow-inner">
+            {profile?.name ? profile.name.slice(0, 2) : "CT"}
           </div>
-
           {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-white truncate">
-                {profile?.name || "Loading..."}
-              </p>
-              <p className="text-[10px] text-brand-400 truncate">
-                {isManager ? "Manager" : isSocialWorker ? "Social Worker" : "Assistant"}
-              </p>
+            <div className="flex flex-col min-w-0 flex-1">
+              <span className="text-xs font-semibold truncate text-white">
+                {profile?.name || "CareTrack User"}
+              </span>
+              <span className="text-[10px] text-brand-300 truncate">
+                {profile?.email || "user@carecentre.org"}
+              </span>
             </div>
           )}
         </div>
