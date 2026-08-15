@@ -109,7 +109,7 @@ export default function DashboardPage() {
 
       {/* Database Empty Banner */}
       {isDatabaseEmpty && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 animate-fade-in-down">
+        <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 rounded-xl p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 animate-fade-in-down">
           <div className="flex items-start gap-3.5">
             <div className="p-3 bg-blue-600 text-white rounded-xl shadow-sm">
               <Database className="w-6 h-6" />
@@ -117,7 +117,7 @@ export default function DashboardPage() {
             <div>
               <h3 className="font-semibold text-gray-900 text-base">Your Cloud Firestore Database is Empty</h3>
               <p className="text-sm text-muted-foreground mt-0.5">
-                No collections or records found in Cloud Firestore. Click below to automatically populate initial center settings, children profiles, and staff records.
+                Populate complete presentation demo dataset with 10 Tanzanian children &amp; babies (with authentic photos and stories), 9 staff (Social Worker David Mwijay, House Mothers, Doctor, Volunteers), healthcare records, care plans, and pantry consumables stock.
               </p>
             </div>
           </div>
@@ -127,7 +127,7 @@ export default function DashboardPage() {
             className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 text-white font-medium text-sm rounded-lg transition-colors whitespace-nowrap shadow-sm"
           >
             <Sparkles className="w-4 h-4" />
-            {seeding ? "Populating Database..." : "Seed Demo Database"}
+            {seeding ? "Populating Demo Dataset..." : "Load Presentation Demo"}
           </button>
         </div>
       )}

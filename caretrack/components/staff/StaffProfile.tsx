@@ -226,6 +226,12 @@ export default function StaffProfile({
           </CardHeader>
           <CardContent className="pt-0 space-y-4">
             <InfoRow label="Full Name" value={staff.name} />
+            {staff.email && (
+              <>
+                <Separator />
+                <InfoRow label="Email Address" value={staff.email} />
+              </>
+            )}
             <Separator />
             <InfoRow
               label="Phone Number"

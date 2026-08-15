@@ -1,4 +1,11 @@
-import { collection, doc, setDoc, addDoc, getDocs } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  setDoc,
+  addDoc,
+  getDocs,
+  writeBatch,
+} from "firebase/firestore";
 import { db } from "./config";
 import { COLLECTIONS, SETTINGS_DOC_ID } from "@/constants";
 
@@ -11,17 +18,88 @@ export async function checkDatabaseEmpty(): Promise<boolean> {
   }
 }
 
-export async function seedInitialDatabase(userId: string = "system"): Promise<{ success: boolean; message: string }> {
+/**
+ * Wipes all demo records across all application collections,
+ * leaving center settings intact for a clean production start.
+ */
+export async function wipeDemoDatabase(): Promise<{
+  success: boolean;
+  message: string;
+  totalDeleted: number;
+}> {
+  try {
+    const WIPE_COLLECTIONS = [
+      COLLECTIONS.CHILDREN,
+      COLLECTIONS.STAFF,
+      COLLECTIONS.CARE_PLANS,
+      COLLECTIONS.INVENTORY,
+      COLLECTIONS.INVENTORY_TRANSACTIONS,
+      COLLECTIONS.HEALTH_RECORDS,
+      COLLECTIONS.HEALTH_PROFILES,
+      COLLECTIONS.SOCIAL_VISITORS,
+      COLLECTIONS.SOCIAL_AFFAIRS,
+      COLLECTIONS.INFANT_DEVELOPMENT,
+      COLLECTIONS.HOME_VISITS,
+      COLLECTIONS.DONATION_PLEDGES,
+      COLLECTIONS.REPORTS,
+      COLLECTIONS.GENERATED_REPORTS,
+      COLLECTIONS.AUDIT_LOGS,
+      COLLECTIONS.NOTIFICATIONS,
+    ];
+
+    let totalDeleted = 0;
+
+    for (const colName of WIPE_COLLECTIONS) {
+      const snap = await getDocs(collection(db, colName));
+      if (snap.empty) continue;
+
+      // Firestore batch limit is 500
+      const CHUNK = 400;
+      for (let i = 0; i < snap.docs.length; i += CHUNK) {
+        const batch = writeBatch(db);
+        const chunk = snap.docs.slice(i, i + CHUNK);
+        chunk.forEach((d) => batch.delete(doc(db, colName, d.id)));
+        await batch.commit();
+        totalDeleted += chunk.length;
+      }
+    }
+
+    return {
+      success: true,
+      message: `System successfully reset to clean state — deleted ${totalDeleted} demo documents across all modules.`,
+      totalDeleted,
+    };
+  } catch (error) {
+    const err = error as Error;
+    console.error("Failed to wipe demo database:", err);
+    return {
+      success: false,
+      message: err.message || "Failed to wipe demo database.",
+      totalDeleted: 0,
+    };
+  }
+}
+
+/**
+ * Seeds a full-featured, realistic, presentation-ready demo dataset
+ * with diverse children (babies, toddlers, primary & vocational youth),
+ * staff members (mothers, volunteers, social workers, doctors, field workers),
+ * health visits, care plans, infant development, field assessments, stock & donation pledges.
+ */
+export async function seedInitialDatabase(
+  userId: string = "system"
+): Promise<{ success: boolean; message: string; countSummary?: Record<string, number> }> {
   try {
     const now = new Date().toISOString();
 
-    // 1. Seed Center Settings
+    // ── 1. Seed Center Settings ──────────────────────────────────────────────
     const settingsRef = doc(db, COLLECTIONS.SETTINGS, SETTINGS_DOC_ID);
     await setDoc(
       settingsRef,
       {
         centerName: "Jerusalem Children's Home",
-        centerAddress: "Plot 45, Mikocheni B, P.O. Box 9876, Dar es Salaam, Tanzania",
+        centerAddress:
+          "Plot 45, Mikocheni B, P.O. Box 9876, Dar es Salaam, Tanzania",
         centerPhone: "+255 754 123 456",
         centerEmail: "info@jerusalem-home.or.tz",
         logoURL: "/logo1.png",
@@ -33,38 +111,52 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
       { merge: true }
     );
 
-    // 2. Seed Sample Children with Rich Child Stories
+    // ── 2. Seed Rich Sample Children (Babies, Toddlers, Primary, Secondary) ───
     const childrenRef = collection(db, COLLECTIONS.CHILDREN);
     const sampleChildren = [
       {
-        name: "Baraka Juma",
-        fullName: "Baraka Juma",
-        dob: "2016-05-12",
-        gender: "male",
-        admissionDate: "2023-01-15",
-        educationLevel: "Grade 3 (Primary)",
-        healthNotes: "No known allergies, fully vaccinated, regular growth milestones.",
-        healthInfo: "No known allergies, fully vaccinated, regular growth milestones.",
-        birthPlace: "Amana Regional Referral Hospital, Ilala, Dar es Salaam",
-        familyBackground: "Born into a vulnerable household in Buguruni. Following the loss of his biological parents in 2022, Baraka was cared for by an elderly grandmother who reached out to the District Social Welfare Department for center placement to secure his primary education.",
-        lifeStory: "Baraka is a resilient and cheerful 10-year-old boy. Since arriving at CareTrack in early 2023, he has demonstrated a keen passion for mathematics and football. He serves as the captain of the center junior football team and dreams of becoming an aeronautical engineer.",
+        name: "Baby Zawadi Mussa",
+        fullName: "Baby Zawadi Mussa",
+        dob: "2026-01-10",
+        dateOfBirth: "2026-01-10",
+        gender: "female",
+        admissionDate: "2026-03-05",
+        educationLevel: "Nursery (Infant Crib)",
+        photoURL:
+          "https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=400&q=80",
+        healthNotes:
+          "Infant in good health. Fully vaccinated (BCG, Polio, Pentavalent, Rotavirus). Weaning on formula and pureed fruits.",
+        healthInfo:
+          "Infant in good health. Fully vaccinated (BCG, Polio, Pentavalent, Rotavirus). Weaning on formula and pureed fruits.",
+        birthPlace: "Mwananyamala Regional Referral Hospital, Kinondoni",
+        familyBackground:
+          "Found safely wrapped in a warm blanket near the maternity ward. Social Welfare Unit facilitated center placement under statutory child protection. Maternal tracing is in progress.",
+        lifeStory:
+          "Baby Zawadi is a healthy, energetic, and cheerful 7-month-old infant under the round-the-clock motherly care of Mama Beatrice Mushi in Dormitory Block A. She has started sitting upright unsupported and giggles when listening to soft lullabies.",
         status: "active",
         createdAt: now,
         updatedAt: now,
         createdBy: userId,
       },
       {
-        name: "Neema Ally",
-        fullName: "Neema Ally",
-        dob: "2014-11-20",
-        gender: "female",
-        admissionDate: "2022-09-01",
-        educationLevel: "Grade 5 (Primary)",
-        healthNotes: "Mild asthma, carries salbutamol inhaler, requires warm attire in rainy seasons.",
-        healthInfo: "Mild asthma, carries salbutamol inhaler, requires warm attire in rainy seasons.",
-        birthPlace: "Mwananyamala Hospital, Kinondoni, Dar es Salaam",
-        familyBackground: "Neema's family was displaced due to economic hardship in the coastal outskirts of Bagamoyo. Local community leaders and social welfare officers facilitated her enrollment into CareTrack to safeguard her schooling and nutrition.",
-        lifeStory: "Neema is a creative, empathetic student who loves choir singing, Swahili poetry, and reading storybooks. Her teachers praise her high emotional intelligence and leadership among the younger girls. She aspires to study medicine and become a pediatric nurse.",
+        name: "Ethan Emmanuel",
+        fullName: "Ethan Emmanuel",
+        dob: "2024-06-15",
+        dateOfBirth: "2024-06-15",
+        gender: "male",
+        admissionDate: "2024-11-20",
+        educationLevel: "Daycare Playgroup",
+        photoURL:
+          "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=400&q=80",
+        healthNotes:
+          "Good general growth. Vaccinations up to date. Requires multivitamin syrup.",
+        healthInfo:
+          "Good general growth. Vaccinations up to date. Requires multivitamin syrup.",
+        birthPlace: "Temeke Regional Referral Hospital, Dar es Salaam",
+        familyBackground:
+          "Referred by the District Social Welfare Department following vulnerable home circumstances. Caseworker David Mwijay is managing ongoing paternal tracing.",
+        lifeStory:
+          "Ethan is an inquisitive 2-year-old toddler who loves building block towers and kicking small footballs in the garden. He has a vocabulary of over 30 Swahili words and loves singing nursery rhymes with the house mothers.",
         status: "active",
         createdAt: now,
         updatedAt: now,
@@ -73,15 +165,70 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
       {
         name: "Asha Said",
         fullName: "Asha Said",
-        dob: "2018-03-04",
+        dob: "2021-03-04",
+        dateOfBirth: "2021-03-04",
         gender: "female",
         admissionDate: "2024-02-10",
         educationLevel: "PP2 (Pre-Primary)",
-        healthNotes: "Lactose intolerant, receives soya milk alternative.",
-        healthInfo: "Lactose intolerant, receives soya milk alternative.",
-        birthPlace: "Temeke Regional Referral Hospital, Dar es Salaam",
-        familyBackground: "Referred by the Social Welfare Unit in Chamazi after being found vulnerable following an abandonment incident. The center is currently tracking maternal relatives for potential family tracing.",
-        lifeStory: "Asha is full of energy, loves drawing colorful landscapes with crayons, and enjoys nursery rhyme recitations. She is quickly learning her alphabet and Swahili phonics.",
+        photoURL:
+          "https://images.unsplash.com/photo-1595454223600-91fbdd7dd34d?auto=format&fit=crop&w=400&q=80",
+        healthNotes:
+          "Lactose sensitive; receives fortified soya milk. Otherwise healthy.",
+        healthInfo:
+          "Lactose sensitive; receives fortified soya milk. Otherwise healthy.",
+        birthPlace: "Amana Regional Referral Hospital, Ilala",
+        familyBackground:
+          "Admitted under statutory protection from Chamazi outskirts. Maternal aunt is in regular supervised contact and plans holiday visits.",
+        lifeStory:
+          "Asha is full of imagination and artistic talent. She loves drawing colorful trees and houses with crayons and reciting Swahili poems. She is preparing to join Grade 1 next January.",
+        status: "active",
+        createdAt: now,
+        updatedAt: now,
+        createdBy: userId,
+      },
+      {
+        name: "Baraka Juma",
+        fullName: "Baraka Juma",
+        dob: "2016-05-12",
+        dateOfBirth: "2016-05-12",
+        gender: "male",
+        admissionDate: "2023-01-15",
+        educationLevel: "Grade 3 (Primary)",
+        photoURL:
+          "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=400&q=80",
+        healthNotes:
+          "No known allergies, fully vaccinated, excellent physical fitness.",
+        healthInfo:
+          "No known allergies, fully vaccinated, excellent physical fitness.",
+        birthPlace: "Amana Regional Referral Hospital, Ilala, Dar es Salaam",
+        familyBackground:
+          "Born into a vulnerable household in Buguruni. Following the loss of his biological parents in 2022, Baraka was cared for by his elderly grandmother Bibi Fatuma, who stays in close contact through monthly center visits.",
+        lifeStory:
+          "Baraka is the proud captain of the junior football team and a standout student in mathematics. He dreams of becoming an aeronautical engineer. Caseworker David Mwijay describes him as an inspiring young peer leader.",
+        status: "active",
+        createdAt: now,
+        updatedAt: now,
+        createdBy: userId,
+      },
+      {
+        name: "Neema Ally",
+        fullName: "Neema Ally",
+        dob: "2015-11-20",
+        dateOfBirth: "2015-11-20",
+        gender: "female",
+        admissionDate: "2022-09-01",
+        educationLevel: "Grade 5 (Primary)",
+        photoURL:
+          "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
+        healthNotes:
+          "Mild asthma, carries salbutamol inhaler, requires warm attire in rainy and cold mornings.",
+        healthInfo:
+          "Mild asthma, carries salbutamol inhaler, requires warm attire in rainy and cold mornings.",
+        birthPlace: "Mwananyamala Hospital, Kinondoni, Dar es Salaam",
+        familyBackground:
+          "Family displaced due to economic hardship in coastal Bagamoyo. Aunt Amina Mwajuma provides family support and visits regularly.",
+        lifeStory:
+          "Neema leads the center children's choir and has a profound empathy for younger children. She enjoys reading science storybooks and aspires to become a pediatric nurse to care for newborn babies.",
         status: "active",
         createdAt: now,
         updatedAt: now,
@@ -90,15 +237,110 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
       {
         name: "Kelvin Joseph",
         fullName: "Kelvin Joseph",
-        dob: "2015-08-19",
+        dob: "2017-08-19",
+        dateOfBirth: "2017-08-19",
         gender: "male",
         admissionDate: "2023-06-18",
         educationLevel: "Grade 4 (Primary)",
-        healthNotes: "Good general health. Requires dental checkup for mild plaque.",
-        healthInfo: "Good general health. Requires dental checkup for mild plaque.",
+        photoURL:
+          "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+        healthNotes:
+          "Good general health. Regular dental checkup completed with clean results.",
+        healthInfo:
+          "Good general health. Regular dental checkup completed with clean results.",
         birthPlace: "Morogoro Regional Referral Hospital, Morogoro",
-        familyBackground: "Originally from Kilosa, Morogoro. After familial separation, he was relocated to Dar es Salaam by social services for specialized care and schooling support.",
-        lifeStory: "Kelvin has a remarkable affinity for computers, robotics toys, and science experiments. He consistently ranks top 3 in his school class for Science & Technology and mentors his peers in homework clubs.",
+        familyBackground:
+          "Originally from Kilosa, Morogoro. Relocated to Dar es Salaam by social services to secure quality schooling and developmental support.",
+        lifeStory:
+          "Kelvin has a remarkable affinity for computers, robotics toys, and science experiments. He consistently ranks in the top 3 of his class in Science & Technology and mentors younger peers in homework clubs.",
+        status: "active",
+        createdAt: now,
+        updatedAt: now,
+        createdBy: userId,
+      },
+      {
+        name: "Gloria Mushi",
+        fullName: "Gloria Mushi",
+        dob: "2018-04-22",
+        dateOfBirth: "2018-04-22",
+        gender: "female",
+        admissionDate: "2024-05-10",
+        educationLevel: "Grade 2 (Primary)",
+        photoURL:
+          "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80",
+        healthNotes: "Normal health parameters. Vision screening clear.",
+        healthInfo: "Normal health parameters. Vision screening clear.",
+        birthPlace: "Mawenzi Regional Hospital, Moshi",
+        familyBackground:
+          "Admitted to the center following an extended social welfare assessment. Loving maternal grandmother visits during festive periods.",
+        lifeStory:
+          "Gloria is a gifted young storyteller who loves reading Swahili storybooks and participating in traditional ngoma dance performances. She dreams of becoming a primary school teacher.",
+        status: "active",
+        createdAt: now,
+        updatedAt: now,
+        createdBy: userId,
+      },
+      {
+        name: "Dennis Kimaro",
+        fullName: "Dennis Kimaro",
+        dob: "2014-02-14",
+        dateOfBirth: "2014-02-14",
+        gender: "male",
+        admissionDate: "2022-01-10",
+        educationLevel: "Grade 6 (Primary)",
+        photoURL:
+          "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
+        healthNotes: "Excellent general health, athletic build.",
+        healthInfo: "Excellent general health, athletic build.",
+        birthPlace: "Bombo Regional Referral Hospital, Tanga",
+        familyBackground:
+          "Enrolled through statutory referral to ensure comprehensive primary and secondary school transition.",
+        lifeStory:
+          "Dennis heads the center vegetable garden project and plays central midfield for the senior center football club. He enjoys practical carpentry and environmental conservation.",
+        status: "active",
+        createdAt: now,
+        updatedAt: now,
+        createdBy: userId,
+      },
+      {
+        name: "Joyce Mgaya",
+        fullName: "Joyce Mgaya",
+        dob: "2011-09-08",
+        dateOfBirth: "2011-09-08",
+        gender: "female",
+        admissionDate: "2021-04-12",
+        educationLevel: "Form 2 (Secondary)",
+        photoURL:
+          "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+        healthNotes: "Regular adolescent health checkups. Blood group A+.",
+        healthInfo: "Regular adolescent health checkups. Blood group A+.",
+        birthPlace: "Iringa Regional Referral Hospital, Iringa",
+        familyBackground:
+          "Long-term resident supported by education sponsorship. Regularly mentors younger children in the dormitory.",
+        lifeStory:
+          "Joyce is a diligent Form 2 student excelling in History, Civics, and English. She serves as head prefect for girl residents and aspires to study law to defend vulnerable children's rights.",
+        status: "active",
+        createdAt: now,
+        updatedAt: now,
+        createdBy: userId,
+      },
+      {
+        name: "Tumaini Bakari",
+        fullName: "Tumaini Bakari",
+        dob: "2010-07-03",
+        dateOfBirth: "2010-07-03",
+        gender: "male",
+        admissionDate: "2020-08-01",
+        educationLevel: "Vocational Electrical Level 1",
+        photoURL:
+          "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80",
+        healthNotes: "Fit for technical workshop activities.",
+        healthInfo: "Fit for technical workshop activities.",
+        birthPlace: "Dodoma Regional Referral Hospital, Dodoma",
+        familyBackground:
+          "Transitioning toward independent youth living and vocational self-reliance under social work guidance.",
+        lifeStory:
+          "Tumaini is enrolled in a certified technical apprenticeship program specializing in residential solar power installation and appliance repair. He is industrious, polite, and aims to start his own technical workshop.",
         status: "active",
         createdAt: now,
         updatedAt: now,
@@ -112,65 +354,125 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
       childIds.push(ref.id);
     }
 
-    // 3. Seed Sample Staff (Volunteers, Interns, Field Workers & Permanent Staff with Contract IDs & Stations)
+    // ── 3. Seed Sample Staff (Social Workers, House Mothers, Doctor, Director, Volunteers) ───
     const staffRef = collection(db, COLLECTIONS.STAFF);
     const sampleStaff = [
       {
-        name: "Fatma Salum",
-        fullName: "Fatma Salum",
-        position: "Senior Social Worker & Case Manager",
+        name: "David Mwijay",
+        fullName: "David Mwijay",
+        email: "mwijaydavie@gmail.com",
+        position: "Senior Social Worker & Child Protection Officer",
         role: "social_worker",
-        phone: "+255 788 234 567",
+        phone: "+255 754 890 123",
+        photoURL:
+          "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80",
         staffType: "permanent",
-        contractId: "CT-PERM-2024-001",
-        dutyStation: "Main Center - Block A (Welfare Office)",
+        contractId: "CT-SW-2024-001",
+        dutyStation: "Main Center - Social Welfare Desk",
         stationId: "STN-HQ-01",
         contractStartDate: "2024-01-01",
         contractEndDate: "2027-12-31",
         department: "Social Welfare & Child Protection",
-        supervisor: "Center Director",
+        supervisor: "Rev. Christopher Mbaga",
         isActive: true,
-        notes: "Oversees child welfare, case timelines, and integration in Kinondoni and Ilala districts.",
+        notes:
+          "Lead case manager overseeing child welfare, statutory court documentation, family tracing, and community integration across Kinondoni, Temeke, and Ilala.",
         createdAt: now,
         updatedAt: now,
         createdBy: userId,
       },
       {
-        name: "Rashid Ally",
-        fullName: "Rashid Ally",
-        position: "Caregiver & Resident Supervisor",
+        name: "Mama Beatrice Mushi",
+        fullName: "Mama Beatrice Mushi",
+        email: "beatrice.mushi@jerusalem-home.or.tz",
+        position: "Senior House Mother & Infant Care Matron",
         role: "assistant",
-        phone: "+255 655 345 678",
+        phone: "+255 784 112 334",
+        photoURL:
+          "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80",
         staffType: "permanent",
-        contractId: "CT-PERM-2024-002",
-        dutyStation: "Boys Dormitory & Residential Wing",
+        contractId: "CT-MOM-2023-004",
+        dutyStation: "Infants & Toddlers Dormitory Block A",
         stationId: "STN-DORM-01",
-        contractStartDate: "2024-01-01",
+        contractStartDate: "2023-01-01",
         contractEndDate: "2026-12-31",
-        department: "Residential Care & Daily Living",
-        supervisor: "Fatma Salum",
+        department: "Residential Care & Infant Nutrition",
+        supervisor: "David Mwijay",
         isActive: true,
-        notes: "Lead residential caregiver for night shifts and daily recreation.",
+        notes:
+          "Veteran house mother dedicated to caring for abandoned infants and toddlers. Specializes in early childhood developmental stimulation, weaning nutrition, and bedtime care.",
         createdAt: now,
         updatedAt: now,
         createdBy: userId,
       },
       {
-        name: "Dr. Grace Mrema",
+        name: "Mama Hadija Omari",
+        fullName: "Mama Hadija Omari",
+        email: "hadija.omari@jerusalem-home.or.tz",
+        position: "Foster House Mother & Head Nutrition Matron",
+        role: "assistant",
+        phone: "+255 655 889 900",
+        photoURL:
+          "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=400&q=80",
+        staffType: "permanent",
+        contractId: "CT-MOM-2023-005",
+        dutyStation: "Girls Dormitory & Main Kitchen",
+        stationId: "STN-DORM-02",
+        contractStartDate: "2023-03-01",
+        contractEndDate: "2026-12-31",
+        department: "Residential Care & Nutrition",
+        supervisor: "David Mwijay",
+        isActive: true,
+        notes:
+          "House mother managing girls dormitory guidance, life skills coaching, and wholesome meal planning for 40+ resident children.",
+        createdAt: now,
+        updatedAt: now,
+        createdBy: userId,
+      },
+      {
+        name: "Dr. Grace Mrema, MD",
         fullName: "Dr. Grace Mrema",
-        position: "Visiting Medical Officer / Health Specialist",
+        email: "dr.grace@jerusalem-home.or.tz",
+        position: "Chief Medical Officer & Pediatric Consultant",
         role: "manager",
         phone: "+255 712 998 877",
+        photoURL:
+          "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80",
         staffType: "contract",
         contractId: "CT-MED-2025-008",
-        dutyStation: "Health Clinic & Medical Ward",
+        dutyStation: "Health Clinic & Pediatric Ward",
         stationId: "STN-CLINIC-01",
         contractStartDate: "2025-01-01",
-        contractEndDate: "2026-12-31",
-        department: "Healthcare & Nutrition",
-        supervisor: "Center Director",
+        contractEndDate: "2027-01-01",
+        department: "Healthcare & Medical Services",
+        supervisor: "Rev. Christopher Mbaga",
         isActive: true,
-        notes: "Conducts bi-weekly clinical examinations, vaccination audits, and emergency care.",
+        notes:
+          "Pediatrician overseeing preventative immunization programs, chronic condition management (asthma, sickle cell), and emergency clinical triage.",
+        createdAt: now,
+        updatedAt: now,
+        createdBy: userId,
+      },
+      {
+        name: "Rev. Christopher Mbaga",
+        fullName: "Rev. Christopher Mbaga",
+        email: "director@jerusalem-home.or.tz",
+        position: "Center Director & Executive Administrator",
+        role: "manager",
+        phone: "+255 754 000 111",
+        photoURL:
+          "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80",
+        staffType: "permanent",
+        contractId: "CT-DIR-2022-001",
+        dutyStation: "Executive Administration Office",
+        stationId: "STN-EXEC-01",
+        contractStartDate: "2022-01-01",
+        contractEndDate: "2028-12-31",
+        department: "Leadership & Strategic Governance",
+        supervisor: "Board of Trustees",
+        isActive: true,
+        notes:
+          "Oversees center compliance, donor relations, financial auditing, and strategic partnerships with the Ministry of Community Development, Gender, Women and Special Groups.",
         createdAt: now,
         updatedAt: now,
         createdBy: userId,
@@ -178,19 +480,23 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
       {
         name: "Emmanuel Mwita",
         fullName: "Emmanuel Mwita",
-        position: "Field Worker - Community Reintegration",
+        email: "emmanuel.mwita@jerusalem-home.or.tz",
+        position: "Senior Field Worker & Family Tracing Specialist",
         role: "assistant",
         phone: "+255 765 432 109",
+        photoURL:
+          "https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?auto=format&fit=crop&w=400&q=80",
         staffType: "field_worker",
         contractId: "CT-FW-2025-014",
-        dutyStation: "Outreach Unit - Zone 3 (Temeke & Mbagala)",
+        dutyStation: "Outreach Unit - Zone 3 (Temeke, Chamazi & Mbagala)",
         stationId: "STN-FIELD-03",
         contractStartDate: "2025-02-01",
-        contractEndDate: "2026-01-31",
-        department: "Field Outreach & Family Tracing",
-        supervisor: "Fatma Salum",
+        contractEndDate: "2026-02-01",
+        department: "Field Outreach & Community Reintegration",
+        supervisor: "David Mwijay",
         isActive: true,
-        notes: "Stationed in field territory for family assessments and home tracing visits.",
+        notes:
+          "Handles mobile offline field assessments, family tracing in informal settlements, and home viability verification before holiday foster releases.",
         createdAt: now,
         updatedAt: now,
         createdBy: userId,
@@ -198,20 +504,24 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
       {
         name: "Zawadi Bakari",
         fullName: "Zawadi Bakari",
-        position: "Volunteer - Academic Tutor & Art Coach",
+        email: "zawadi.bakari@jerusalem-home.or.tz",
+        position: "Volunteer Academic Tutor & STEM Coach",
         role: "assistant",
         phone: "+255 744 112 233",
+        photoURL:
+          "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=400&q=80",
         staffType: "volunteer",
         contractId: "CT-VOL-2026-003",
         dutyStation: "Learning Center & Computer Lab",
         stationId: "STN-EDU-02",
         contractStartDate: "2026-01-10",
-        contractEndDate: "2026-07-10",
+        contractEndDate: "2026-12-31",
         department: "Education & Extra-Curriculars",
-        supervisor: "Fatma Salum",
-        termsOrAllowance: "Transport & lunch allowance",
+        supervisor: "David Mwijay",
+        termsOrAllowance: "Transport & lunch stipend",
         isActive: true,
-        notes: "Volunteer tutor teaching mathematics, English, and creative arts.",
+        notes:
+          "Volunteer teaching mathematics, coding basics, and science experiments to primary and junior secondary students.",
         createdAt: now,
         updatedAt: now,
         createdBy: userId,
@@ -219,9 +529,12 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
       {
         name: "Hamisi Jumanne",
         fullName: "Hamisi Jumanne",
+        email: "hamisi.jumanne@udsm.ac.tz",
         position: "Social Work Intern (University of Dar es Salaam)",
         role: "assistant",
         phone: "+255 689 776 554",
+        photoURL:
+          "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80",
         staffType: "intern",
         contractId: "CT-INT-2026-009",
         dutyStation: "Main Center - Block B (Records Desk)",
@@ -229,10 +542,35 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         contractStartDate: "2026-03-01",
         contractEndDate: "2026-09-30",
         department: "Social Welfare & Student Internship",
-        supervisor: "Fatma Salum",
-        termsOrAllowance: "Internship Field Stipend",
+        supervisor: "David Mwijay",
+        termsOrAllowance: "University Practicum Stipend",
         isActive: true,
-        notes: "Undergraduate student intern completing 6-month social work practical training.",
+        notes:
+          "Final-year Bachelor of Social Work student assisting with statutory filing, visitor logs, and child recreation days.",
+        createdAt: now,
+        updatedAt: now,
+        createdBy: userId,
+      },
+      {
+        name: "Rashid Ally",
+        fullName: "Rashid Ally",
+        email: "rashid.ally@jerusalem-home.or.tz",
+        position: "Consumables Storekeeper & Inventory Controller",
+        role: "assistant",
+        phone: "+255 655 345 678",
+        photoURL:
+          "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80",
+        staffType: "permanent",
+        contractId: "CT-STK-2024-002",
+        dutyStation: "Central Supplies Depot & Kitchen Pantry",
+        stationId: "STN-DEPOT-01",
+        contractStartDate: "2024-01-01",
+        contractEndDate: "2027-12-31",
+        department: "Logistics & Operations",
+        supervisor: "Rev. Christopher Mbaga",
+        isActive: true,
+        notes:
+          "Maintains pantry consumables (Mchele, Unga, Mafuta, Chumvi), infant supplies, and coordinates matching donor donation pledges with center deficits.",
         createdAt: now,
         updatedAt: now,
         createdBy: userId,
@@ -243,7 +581,7 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
       await addDoc(staffRef, staffMember);
     }
 
-    // 4. Seed Consumables Stock (Salt/Chumvi, Rice/Mchele, Cooking Oil, Maize, Beans, Soap, etc.)
+    // ── 4. Seed Consumables Stock & Transactions ──────────────────────────────
     const inventoryRef = collection(db, COLLECTIONS.INVENTORY);
     const sampleInventory = [
       {
@@ -302,7 +640,7 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         lastRestockedDate: "2026-08-02",
         unitPrice: 2000,
         status: "in_stock",
-        notes: "Staple maize flour for ugali and porridge.",
+        notes: "Staple maize flour for ugali and breakfast porridge.",
         createdAt: now,
         updatedAt: now,
       },
@@ -322,10 +660,40 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         updatedAt: now,
       },
       {
-        name: "Bar Soap & Detergents (Sabuni ya Kufulia na Kuogea)",
-        swahiliName: "Sabuni ya Mche & Unga",
+        name: "Infant Formula Milk (Maziwa ya Watoto Wachanga)",
+        swahiliName: "Maziwa ya Kopo (Stage 1 & 2)",
+        category: "food_kitchen",
+        quantity: 18,
+        unit: "tins",
+        minThreshold: 8,
+        location: "Nursery Dispensary Cabinet",
+        lastRestockedDate: "2026-08-06",
+        unitPrice: 28000,
+        status: "in_stock",
+        notes: "Nutritional formula for Baby Zawadi and toddler weaning.",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        name: "Baby Diapers (Nepesi za Watoto - Size 2 & 3)",
+        swahiliName: "Nepesi za Watoto",
         category: "hygiene_cleaning",
-        quantity: 45,
+        quantity: 140,
+        unit: "pieces",
+        minThreshold: 40,
+        location: "Nursery Storage Shelf",
+        lastRestockedDate: "2026-08-05",
+        unitPrice: 800,
+        status: "in_stock",
+        notes: "Ultra-absorbent diapers for nursery cribs.",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        name: "Bar Soap & Laundry Detergents (Sabuni ya Mche & Unga)",
+        swahiliName: "Sabuni ya Kufulia na Kuogea",
+        category: "hygiene_cleaning",
+        quantity: 65,
         unit: "pieces",
         minThreshold: 25,
         location: "Hygiene & Laundry Depot",
@@ -337,10 +705,25 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         updatedAt: now,
       },
       {
+        name: "Toothpaste & Dental Kits (Dawa ya Meno & Mswaki)",
+        swahiliName: "Dawa ya Meno & Miswaki",
+        category: "hygiene_cleaning",
+        quantity: 42,
+        unit: "sets",
+        minThreshold: 20,
+        location: "Hygiene & Laundry Depot",
+        lastRestockedDate: "2026-08-03",
+        unitPrice: 3500,
+        status: "in_stock",
+        notes: "Children fluoride toothpaste and soft bristles.",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
         name: "School Exercise Books (Daftari za Mistari & Hesabu)",
         swahiliName: "Daftari za Shule",
         category: "school_stationery",
-        quantity: 140,
+        quantity: 160,
         unit: "pieces",
         minThreshold: 40,
         location: "Educational Supplies Store",
@@ -351,18 +734,87 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         createdAt: now,
         updatedAt: now,
       },
+      {
+        name: "Paracetamol & Multivitamin Syrups (Dawa za Watoto)",
+        swahiliName: "Dawa ya Kushusha Homa na Vitamini",
+        category: "medical_supplies",
+        quantity: 28,
+        unit: "bottles",
+        minThreshold: 10,
+        location: "Resident Health Clinic - Shelf 1",
+        lastRestockedDate: "2026-08-07",
+        unitPrice: 4500,
+        status: "in_stock",
+        notes: "Essential pediatric syrups for first aid and wellness.",
+        createdAt: now,
+        updatedAt: now,
+      },
     ];
 
+    const inventoryIds: string[] = [];
     for (const item of sampleInventory) {
-      await addDoc(inventoryRef, item);
+      const ref = await addDoc(inventoryRef, item);
+      inventoryIds.push(ref.id);
     }
 
-    // 5. Seed Care Plans
+    // Seed Stock Transactions
+    const stockTransactionsRef = collection(
+      db,
+      COLLECTIONS.INVENTORY_TRANSACTIONS
+    );
+    const sampleTransactions = [
+      {
+        itemId: inventoryIds[0],
+        itemName: "Rice (Mchele Safi wa Mbeya - Grade 1)",
+        type: "stock_out",
+        quantity: 15,
+        unit: "kg",
+        reason: "Daily Lunch & Dinner Meal Preparation",
+        purpose: "Kitchen Daily Distribution",
+        recipientOrSource: "Main Kitchen Matron (Mama Hadija)",
+        performedBy: userId,
+        performedByName: "Rashid Ally (Storekeeper)",
+        date: now,
+      },
+      {
+        itemId: inventoryIds[5],
+        itemName: "Infant Formula Milk (Maziwa ya Watoto Wachanga)",
+        type: "stock_out",
+        quantity: 2,
+        unit: "tins",
+        reason: "Weekly Nursery Crib Allotment",
+        purpose: "Infant Feeding Nursery",
+        recipientOrSource: "Mama Beatrice Mushi",
+        performedBy: userId,
+        performedByName: "Rashid Ally (Storekeeper)",
+        date: now,
+      },
+      {
+        itemId: inventoryIds[7],
+        itemName: "Bar Soap & Laundry Detergents (Sabuni ya Mche & Unga)",
+        type: "stock_out",
+        quantity: 10,
+        unit: "pieces",
+        reason: "Weekly Dormitory Hygiene & Laundry Distribution",
+        purpose: "Dormitory Blocks A & B",
+        recipientOrSource: "Dormitory Supervisors",
+        performedBy: userId,
+        performedByName: "Rashid Ally (Storekeeper)",
+        date: now,
+      },
+    ];
+
+    for (const tx of sampleTransactions) {
+      await addDoc(stockTransactionsRef, tx);
+    }
+
+    // ── 5. Seed Care Plans, Health Records, Timeline & Education for Children ──
     if (childIds.length > 0) {
+      // ── Care Plans ──
       const carePlansRef = collection(db, COLLECTIONS.CARE_PLANS);
       const sampleCarePlans = [
         {
-          childId: childIds[0], // Baraka Juma
+          childId: childIds[3], // Baraka Juma
           childName: "Baraka Juma",
           title: "Comprehensive Grade 3 Academic & Football Growth Plan",
           status: "active",
@@ -370,16 +822,20 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
           targetDate: "2026-12-15",
           reviewDate: "2026-09-30",
           socialWorkerId: "sw-01",
-          socialWorkerName: "Fatma Salum",
+          socialWorkerName: "David Mwijay",
           educationLevel: "Grade 3 (Primary)",
-          educationGoals: "Improve English reading fluency and achieve top scores in Mathematics term examinations.",
-          healthGoals: "Maintain balanced nutrition and regular dental hygiene checkups.",
-          emotionalGoals: "Continue building peer leadership through the center sports mentorship circle.",
-          lifeSkillsGoals: "Master daily personal laundry and bedroom tidying routines.",
+          educationGoals:
+            "Improve English reading fluency and maintain top scores in Mathematics term examinations.",
+          healthGoals:
+            "Maintain balanced nutrition, dental hygiene checkups, and sports conditioning.",
+          emotionalGoals:
+            "Continue building peer leadership through the center sports mentorship circle.",
+          lifeSkillsGoals:
+            "Master daily personal laundry and bedroom tidying routines.",
           interventions: [
             {
               id: "int-1",
-              title: "Enroll in weekend English reading club with volunteer tutor",
+              title: "Weekend English reading club with volunteer tutor",
               targetDate: "2026-03-01",
               status: "completed",
               assignedTo: "Zawadi Bakari",
@@ -390,29 +846,34 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
               title: "Term 2 academic review and teacher consultation meeting",
               targetDate: "2026-09-15",
               status: "in_progress",
-              assignedTo: "Fatma Salum",
+              assignedTo: "David Mwijay",
             },
           ],
-          progressNotes: "Baraka is thriving academically and demonstrating great sportsmanship on the pitch.",
+          progressNotes:
+            "Baraka is thriving academically and demonstrating outstanding sportsmanship on the pitch.",
           createdAt: now,
           updatedAt: now,
           createdBy: userId,
         },
         {
-          childId: childIds[1], // Neema Ally
+          childId: childIds[4], // Neema Ally
           childName: "Neema Ally",
-          title: "Grade 5 STEM, Arts & Asthma Management Plan",
+          title: "Grade 5 STEM, Choir Arts & Asthma Management Plan",
           status: "active",
           startDate: "2026-01-10",
           targetDate: "2026-11-30",
           reviewDate: "2026-08-30",
           socialWorkerId: "sw-01",
-          socialWorkerName: "Fatma Salum",
+          socialWorkerName: "David Mwijay",
           educationLevel: "Grade 5 (Primary)",
-          educationGoals: "Prepare for Grade 6 entrance exams with focus on Science and Social Studies.",
-          healthGoals: "Asthma monitoring: Ensure warm night clothing and prompt inhaler availability during cold mornings.",
-          emotionalGoals: "Encourage public speaking confidence during community morning assemblies.",
-          lifeSkillsGoals: "Learn basic baking and nutritious meal preparation in the center kitchen club.",
+          educationGoals:
+            "Prepare for Grade 6 entrance exams with focus on Science and Social Studies.",
+          healthGoals:
+            "Asthma monitoring: Ensure warm night clothing and prompt inhaler availability during cold mornings.",
+          emotionalGoals:
+            "Encourage public speaking confidence during community morning assemblies.",
+          lifeSkillsGoals:
+            "Learn basic baking and nutritious meal preparation in the center kitchen club.",
           interventions: [
             {
               id: "int-1",
@@ -426,10 +887,11 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
               title: "Lead junior girls choir rehearsal for annual center festival",
               targetDate: "2026-09-01",
               status: "in_progress",
-              assignedTo: "Rashid Ally",
+              assignedTo: "Mama Hadija Omari",
             },
           ],
-          progressNotes: "Neema continues to excel in arts and science subjects with stable respiratory health.",
+          progressNotes:
+            "Neema continues to excel in arts and science subjects with stable respiratory health.",
           createdAt: now,
           updatedAt: now,
           createdBy: userId,
@@ -440,11 +902,37 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         await addDoc(carePlansRef, plan);
       }
 
-      // 6. Seed Healthcare Records & Profiles
+      // ── Health Records & Profiles ──
       const healthRecordsRef = collection(db, COLLECTIONS.HEALTH_RECORDS);
       const sampleHealthRecords = [
         {
-          childId: childIds[0],
+          childId: childIds[0], // Baby Zawadi
+          childName: "Baby Zawadi Mussa",
+          visitDate: "2026-07-20",
+          facilityName: "CareTrack Resident Pediatric Clinic",
+          attendingDoctor: "Dr. Grace Mrema",
+          reason: "6-Month Infant Well-Child Checkup & 3rd Pentavalent Booster",
+          diagnosis: "Thriving infant, excellent motor muscle tone, normal weight gain",
+          temperature: 36.8,
+          weight: 7.8,
+          height: 67,
+          bloodPressure: "Normal infant",
+          prescriptions: [
+            {
+              medication: "Vitamin A Drops & Zinc",
+              dosage: "Standard pediatric dose",
+              duration: "Single administration",
+              instructions: "Administered in clinic",
+            },
+          ],
+          followUpDate: "2026-10-20",
+          status: "recovered",
+          notes: "Child is meeting all early physical milestones gracefully.",
+          createdAt: now,
+          createdBy: userId,
+        },
+        {
+          childId: childIds[3], // Baraka Juma
           childName: "Baraka Juma",
           visitDate: "2026-07-15",
           facilityName: "Amana Regional Referral Hospital",
@@ -465,12 +953,12 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
           ],
           followUpDate: "2026-12-15",
           status: "recovered",
-          notes: "Child is developing well within normal weight and height percentiles.",
+          notes: "Child is developing well within normal percentiles.",
           createdAt: now,
           createdBy: userId,
         },
         {
-          childId: childIds[1],
+          childId: childIds[4], // Neema Ally
           childName: "Neema Ally",
           visitDate: "2026-08-02",
           facilityName: "CareTrack Resident Clinic & Mwananyamala Hospital",
@@ -501,9 +989,18 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         await addDoc(healthRecordsRef, record);
       }
 
-      // Seed Child Health Profiles
-      const healthProfile1 = doc(db, COLLECTIONS.HEALTH_PROFILES, childIds[0]);
-      await setDoc(healthProfile1, {
+      // Health Profiles
+      await setDoc(doc(db, COLLECTIONS.HEALTH_PROFILES, childIds[0]), {
+        bloodGroup: "O+",
+        allergies: ["None reported"],
+        chronicConditions: ["None"],
+        insuranceNumber: "NHIF-TZ-9928101",
+        primaryFacility: "Mwananyamala Regional Referral Hospital",
+        specialDiet: "Infant formula & pureed fruits",
+        updatedAt: now,
+      });
+
+      await setDoc(doc(db, COLLECTIONS.HEALTH_PROFILES, childIds[3]), {
         bloodGroup: "O+",
         allergies: ["None reported"],
         chronicConditions: ["None"],
@@ -513,8 +1010,7 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         updatedAt: now,
       });
 
-      const healthProfile2 = doc(db, COLLECTIONS.HEALTH_PROFILES, childIds[1]);
-      await setDoc(healthProfile2, {
+      await setDoc(doc(db, COLLECTIONS.HEALTH_PROFILES, childIds[4]), {
         bloodGroup: "B+",
         allergies: ["Dust", "Cold air triggers"],
         chronicConditions: ["Mild Asthma"],
@@ -524,11 +1020,11 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         updatedAt: now,
       });
 
-      // 7. Seed Social Work Visitor Logs & Safeguarding Profiles
+      // ── Social Work Visitors & Safeguarding ──
       const visitorsRef = collection(db, COLLECTIONS.SOCIAL_VISITORS);
       const sampleVisitors = [
         {
-          childId: childIds[0],
+          childId: childIds[3],
           childName: "Baraka Juma",
           visitorName: "Bibi Fatuma Juma",
           relationship: "Grandparent / Bibi",
@@ -537,16 +1033,17 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
           visitDate: "2026-08-10T14:30:00.000Z",
           durationMinutes: 60,
           isSupervised: true,
-          supervisedByStaffName: "Beatrice Mushi (Social Worker)",
+          supervisedByStaffName: "David Mwijay (Senior Social Worker)",
           purpose: "Monthly family contact and grandmother bonding",
           itemsBrought: "Fried cassava chips (mihogo) and seasonal oranges",
-          socialWorkerObservations: "Very affectionate visit. Baraka showed his grandmother his Grade 3 math test results with proud enthusiasm. Grandmother expressed gratitude for his care.",
+          socialWorkerObservations:
+            "Warm and encouraging visit. Baraka proudly showed his grandmother his Grade 3 math test results. Grandmother expressed deep gratitude for his care.",
           loggedBy: userId,
-          loggedByName: "Beatrice Mushi",
+          loggedByName: "David Mwijay",
           createdAt: now,
         },
         {
-          childId: childIds[1],
+          childId: childIds[4],
           childName: "Neema Ally",
           visitorName: "Amina Mwajuma",
           relationship: "Aunt / Shangazi",
@@ -554,12 +1051,13 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
           visitDate: "2026-08-05T11:00:00.000Z",
           durationMinutes: 45,
           isSupervised: true,
-          supervisedByStaffName: "Beatrice Mushi",
+          supervisedByStaffName: "David Mwijay",
           purpose: "Welfare check and delivering new school shoes",
           itemsBrought: "1 pair of black leather school shoes and hair ribbons",
-          socialWorkerObservations: "Positive engagement. Discussed holiday visit schedule with caseworker.",
+          socialWorkerObservations:
+            "Positive engagement. Discussed upcoming holiday visit schedule with caseworker.",
           loggedBy: userId,
-          loggedByName: "Beatrice Mushi",
+          loggedByName: "David Mwijay",
           createdAt: now,
         },
         {
@@ -571,11 +1069,12 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
           visitDate: "2026-08-12T09:30:00.000Z",
           durationMinutes: 40,
           isSupervised: true,
-          supervisedByStaffName: "Beatrice Mushi",
+          supervisedByStaffName: "David Mwijay",
           purpose: "Quarterly statutory child welfare inspection and family tracing review",
-          socialWorkerObservations: "Verified child's nursery enrollment and nutritional health. Family tracing in Chamazi remains ongoing.",
+          socialWorkerObservations:
+            "Verified child's nursery enrollment and nutritional health. Family tracing in Chamazi remains active.",
           loggedBy: userId,
-          loggedByName: "Beatrice Mushi",
+          loggedByName: "David Mwijay",
           createdAt: now,
         },
       ];
@@ -584,179 +1083,447 @@ export async function seedInitialDatabase(userId: string = "system"): Promise<{ 
         await addDoc(visitorsRef, v);
       }
 
-      // Seed Social Affair Safeguarding Profiles
-      const socialAffair1 = doc(db, COLLECTIONS.SOCIAL_AFFAIRS, childIds[0]);
-      await setDoc(socialAffair1, {
-        childId: childIds[0],
-        assignedSocialWorkerName: "Beatrice Mushi (Senior Caseworker)",
+      // Social Safeguarding Profile
+      await setDoc(doc(db, COLLECTIONS.SOCIAL_AFFAIRS, childIds[3]), {
+        childId: childIds[3],
+        assignedSocialWorkerName: "David Mwijay (Senior Caseworker)",
         mediaConsentLevel: "donor_reports_only",
-        mediaConsentNotes: "Grandmother consented to progress updates in private donor newsletter.",
+        mediaConsentNotes:
+          "Grandmother consented to progress updates in private donor newsletter.",
         consentSignedBy: "Bibi Fatuma Juma (Grandmother)",
         familyTracingStatus: "reintegration_planned",
         nextHomeVisitDate: "2026-09-15",
-        psychosocialNotes: "Well adjusted, emotionally stable, excellent peer interactions.",
-        communityReintegrationPlan: "Gradual weekend home stays planned once housing renovations complete.",
+        psychosocialNotes:
+          "Well adjusted, emotionally stable, excellent peer interactions.",
+        communityReintegrationPlan:
+          "Gradual weekend home stays planned once housing renovations complete.",
         updatedAt: now,
       });
 
-      // 8. Seed Infant & Toddler Development Profile for youngest child (Asha Said)
-      const infantProfile = doc(db, COLLECTIONS.INFANT_DEVELOPMENT, childIds[2]);
-      await setDoc(infantProfile, {
-        childId: childIds[2],
-        ageGroup: "pre_unit_3_6y",
-        weaningStatus: "Fully transitioned to solid healthy center diet with soya milk",
-        sleepRoutine: "1 afternoon nap (1:00 PM - 2:30 PM), sleeps 10 hours overnight",
-        pottyTrainingStatus: "fully_trained",
-        sensoryPlayActivities: ["Crayon coloring", "Building blocks", "Water play"],
-        favoriteToysOrActivities: "Picture storybooks and singing nursery songs",
-        caregiverNotes: "Very inquisitive, shows early signs of artistic creativity.",
+      // ── Infant & Toddler Development Tracker Profiles ──
+      // Baby Zawadi
+      await setDoc(doc(db, COLLECTIONS.INFANT_DEVELOPMENT, childIds[0]), {
+        childId: childIds[0],
+        ageGroup: "infant_0_12m",
+        weaningStatus: "Transitioning smoothly to pureed fruits and baby formula",
+        sleepRoutine: "2 morning/afternoon naps, sleeps 11 hours overnight",
+        pottyTrainingStatus: "not_started",
+        sensoryPlayActivities: [
+          "Soft musical toys",
+          "Tummy time on padded mat",
+          "Mirror play",
+        ],
+        favoriteToysOrActivities: "Bright colored rattle and soft lullabies",
+        caregiverNotes:
+          "Mama Beatrice reports baby is sitting upright without support, responds happily to her name, and has active feeding appetite.",
         milestones: [
           {
             id: "m_1",
             category: "motor_physical",
-            title: "Runs smoothly and climbs nursery play equipment",
-            swahiliTitle: "Anakimbia vizuri na kupanda vifaa vya kuchezea",
-            expectedAgeMonths: 36,
+            title: "Holds head steady and sits upright without support",
+            swahiliTitle: "Anashikilia kichwa imara na kukaa mwenyewe",
+            expectedAgeMonths: 6,
             status: "achieved",
-            observedDate: "2026-06-10",
+            observedDate: "2026-07-10",
           },
           {
+            id: "m_2",
             category: "speech_communication",
-            title: "Speaks in full complete sentences in Swahili",
-            swahiliTitle: "Anazungumza sentensi kamili za Kiswahili",
-            expectedAgeMonths: 40,
+            title: "Babbles consonant sounds ('ba-ba', 'ma-ma', 'da-da')",
+            swahiliTitle: "Anatoa sauti za herufi na kubwabwaja",
+            expectedAgeMonths: 7,
             status: "achieved",
-            observedDate: "2026-07-01",
+            observedDate: "2026-07-28",
           },
           {
-            category: "cognitive_learning",
-            title: "Identifies primary colors and counts up to 20",
-            swahiliTitle: "Anatambua rangi na kuhesabu hadi 20",
-            expectedAgeMonths: 48,
-            status: "in_progress",
-            notes: "Knows red, blue, green, yellow. Counts up to 15 accurately.",
-          },
-          {
+            id: "m_3",
             category: "feeding_hygiene",
-            title: "Independent Handwashing & Bathroom Hygiene",
-            swahiliTitle: "Kujinawa mikono na usafi wa choo mwenyewe",
-            expectedAgeMonths: 42,
+            title: "Accepts spoon feeding of pureed fruits & vegetables",
+            swahiliTitle: "Anakula chakula laini kwa kijiko vizuri",
+            expectedAgeMonths: 6,
             status: "achieved",
-            observedDate: "2026-05-15",
+            observedDate: "2026-07-15",
+          },
+          {
+            id: "m_4",
+            category: "motor_physical",
+            title: "Crawls forward on hands and knees",
+            swahiliTitle: "Kutambaa kwa mikono na magoti",
+            expectedAgeMonths: 9,
+            status: "in_progress",
+            notes: "Practicing during daily supervised tummy time sessions.",
           },
         ],
         updatedAt: now,
       });
 
-      // 9. Seed Community Home Visits for Field Workers
-      const homeVisitsRef = collection(db, COLLECTIONS.HOME_VISITS);
-      const sampleHomeVisits = [
-        {
-          childId: childIds[0],
-          childName: "Baraka Juma",
-          visitDate: "2026-08-08",
-          fieldWorkerId: userId,
-          fieldWorkerName: "John Mussa (Field Officer)",
-          householdHeadName: "Fatuma Juma",
-          relationshipToChild: "Grandparent",
-          contactPhone: "+255 712 345 678",
-          villageStreet: "Chamazi, Temeke, Dar es Salaam",
-          livingConditionRating: "adequate",
-          householdIncomeSource: "Small vegetable vending stall",
-          schoolingEnvironmentRating: "conducive",
-          supportNeedsIdentified: ["School Uniform & Supplies", "Food Assistance (Maize Flour, Beans)"],
-          reintegrationViability: "high",
-          keyObservations: "Grandmother's homestead is peaceful and clean. Household has reliable water access. Grandmother is dedicated to Baraka's education and looks forward to holiday visit stays.",
-          actionPlan: "Coordinate with social welfare for minor home repair grant; plan first weekend visit in December holidays.",
-          nextRecommendedVisitDate: "2026-11-15",
-          isSyncedOffline: false,
-          createdAt: now,
-        },
-        {
-          childId: childIds[1],
-          childName: "Neema Ally",
-          visitDate: "2026-07-28",
-          fieldWorkerId: userId,
-          fieldWorkerName: "John Mussa (Field Officer)",
-          householdHeadName: "Amina Mwajuma",
-          relationshipToChild: "Aunt",
-          contactPhone: "+255 784 987 654",
-          villageStreet: "Mbweni, Kinondoni, Dar es Salaam",
-          livingConditionRating: "good",
-          householdIncomeSource: "Tailoring workshop",
-          schoolingEnvironmentRating: "conducive",
-          supportNeedsIdentified: ["Health Insurance (NHIF)", "School Uniform & Supplies"],
-          reintegrationViability: "high",
-          keyObservations: "Aunt runs an established tailoring shop. The home has a dedicated quiet room suitable for study. Family is emotionally supportive.",
-          actionPlan: "Complete statutory home clearance report for holiday foster placement.",
-          nextRecommendedVisitDate: "2026-10-20",
-          isSyncedOffline: false,
-          createdAt: now,
-        },
-      ];
+      // Ethan Emmanuel (Toddler)
+      await setDoc(doc(db, COLLECTIONS.INFANT_DEVELOPMENT, childIds[1]), {
+        childId: childIds[1],
+        ageGroup: "toddler_1_3y",
+        weaningStatus: "Fully transitioned to solid healthy family meals",
+        sleepRoutine: "1 afternoon nap (1:00 PM - 3:00 PM), sleeps 10 hours overnight",
+        pottyTrainingStatus: "in_progress",
+        sensoryPlayActivities: [
+          "Building blocks",
+          "Kicking soft balls",
+          "Play dough & crayons",
+        ],
+        favoriteToysOrActivities: "Toy cars and building tall block towers",
+        caregiverNotes: "Very energetic and communicative. Speaks 30+ Swahili words.",
+        milestones: [
+          {
+            id: "m_t1",
+            category: "motor_physical",
+            title: "Walks independently and kicks small ball forward",
+            swahiliTitle: "Anatembea vizuri na kupiga mpira",
+            expectedAgeMonths: 24,
+            status: "achieved",
+            observedDate: "2026-06-12",
+          },
+          {
+            id: "m_t2",
+            category: "speech_communication",
+            title: "Uses 2-word phrases ('Mama njoo', 'Maji tafadhali')",
+            swahiliTitle: "Anatumia maneno mawili pamoja",
+            expectedAgeMonths: 24,
+            status: "achieved",
+            observedDate: "2026-07-05",
+          },
+          {
+            id: "m_t3",
+            category: "feeding_hygiene",
+            title: "Drinks from an open cup without major spills",
+            swahiliTitle: "Kunywa kwenye kikombe bila kumwaga",
+            expectedAgeMonths: 24,
+            status: "achieved",
+            observedDate: "2026-05-20",
+          },
+        ],
+        updatedAt: now,
+      });
 
-      for (const hv of sampleHomeVisits) {
-        await addDoc(homeVisitsRef, hv);
+      // ── Child Timeline Events ──
+      for (let i = 0; i < childIds.length; i++) {
+        const cId = childIds[i];
+        const childData = sampleChildren[i];
+        const timelineCollectionRef = collection(
+          db,
+          COLLECTIONS.CHILDREN,
+          cId,
+          COLLECTIONS.CHILD_TIMELINE
+        );
+
+        // Admission event
+        await addDoc(timelineCollectionRef, {
+          type: "admission",
+          title: `Admission to Jerusalem Children's Home`,
+          description: `${childData.name} was admitted under center care from ${childData.birthPlace}. Initial baseline assessments completed.`,
+          eventDate: childData.admissionDate,
+          createdAt: now,
+          createdBy: userId,
+          createdByName: "David Mwijay",
+        });
+
+        // Medical assessment event
+        await addDoc(timelineCollectionRef, {
+          type: "medical",
+          title: "Comprehensive Health & Vaccination Audit",
+          description: `Complete clinical examination performed by Dr. Grace Mrema. Vitals recorded within normal developmental percentiles.`,
+          eventDate: "2026-07-15",
+          createdAt: now,
+          createdBy: userId,
+          createdByName: "Dr. Grace Mrema",
+        });
+
+        // Education / Milestone event
+        if (i >= 3) {
+          await addDoc(timelineCollectionRef, {
+            type: "education",
+            title: "Term 2 Academic & Extra-Curricular Review",
+            description: `Evaluated for Term 2 performance. Awarded commendation for leadership and classroom diligence.`,
+            eventDate: "2026-08-01",
+            createdAt: now,
+            createdBy: userId,
+            createdByName: "David Mwijay",
+          });
+        }
       }
 
-      // 10. Seed Pantry Donation Pledges
-      const pledgesRef = collection(db, COLLECTIONS.DONATION_PLEDGES);
-      const samplePledges = [
-        {
-          donorName: "Mikocheni Community Church & Rotary",
-          donorPhone: "+255 754 889 900",
-          donorOrganization: "Rotary Club Mikocheni",
-          status: "pledged",
-          expectedDeliveryDate: "2026-08-20",
-          notes: "Will deliver via donor truck on Saturday morning 10:00 AM.",
-          pledgedItems: [
-            {
-              itemId: "sample_rice",
-              itemName: "Rice (Mchele Safi wa Mbeya)",
-              category: "food_grains",
-              pledgedQuantity: 100,
-              unit: "kg",
-            },
-            {
-              itemId: "sample_salt",
-              itemName: "Iodized Table Salt (Chumvi ya Mawe)",
-              category: "food_grains",
-              pledgedQuantity: 25,
-              unit: "kg",
-            },
-          ],
-          createdAt: now,
-        },
-        {
-          donorName: "Mama Fatuma Enterprises",
-          donorPhone: "+255 713 112 233",
-          donorOrganization: "Kariakoo Wholesale",
-          status: "fulfilled",
-          expectedDeliveryDate: "2026-08-01",
-          fulfilledDate: "2026-08-02T10:00:00.000Z",
-          fulfilledByStaffName: "Pantry Storekeeper",
-          notes: "Delivered directly to kitchen store.",
-          pledgedItems: [
-            {
-              itemId: "sample_oil",
-              itemName: "Sunflower Cooking Oil (Mafuta ya Alizeti)",
-              category: "food_grains",
-              pledgedQuantity: 40,
-              unit: "liters",
-            },
-          ],
-          createdAt: now,
-        },
-      ];
+      // ── Child Education Profiles & Scorecards ──
+      for (let i = 3; i < childIds.length; i++) {
+        const cId = childIds[i];
+        const childData = sampleChildren[i];
 
-      for (const p of samplePledges) {
-        await addDoc(pledgesRef, p);
+        const eduProfileDoc = doc(
+          db,
+          COLLECTIONS.CHILDREN,
+          cId,
+          COLLECTIONS.CHILD_EDUCATION,
+          "profile"
+        );
+        await setDoc(eduProfileDoc, {
+          schoolName: "Mikocheni Primary & Preparatory Academy",
+          currentGrade: childData.educationLevel,
+          academicYear: "2026",
+          status: "enrolled",
+          teacherContact: "+255 754 333 222 (Head Teacher)",
+          notes: "Consistent attendance, good conduct, highly motivated.",
+          updatedAt: now,
+          updatedBy: userId,
+        });
+
+        const termsCollectionRef = collection(
+          db,
+          COLLECTIONS.CHILDREN,
+          cId,
+          COLLECTIONS.CHILD_EDUCATION,
+          "profile",
+          "terms"
+        );
+
+        await addDoc(termsCollectionRef, {
+          term: "Term 1",
+          year: 2026,
+          mathScore: 88,
+          englishScore: 84,
+          scienceScore: 92,
+          socialStudiesScore: 86,
+          overallScore: 87.5,
+          overallGrade: "A",
+          teacherComments:
+            "Outstanding performance. High curiosity in science and excellent peer cooperation.",
+          createdAt: now,
+          createdBy: userId,
+        });
+
+        await addDoc(termsCollectionRef, {
+          term: "Term 2",
+          year: 2026,
+          mathScore: 91,
+          englishScore: 88,
+          scienceScore: 95,
+          socialStudiesScore: 89,
+          overallScore: 90.7,
+          overallGrade: "A",
+          teacherComments:
+            "Continues to lead the top echelon of the class. Very respectful and enthusiastic.",
+          createdAt: now,
+          createdBy: userId,
+        });
       }
+    }
+
+    // ── 6. Seed Community Home Visits for Field Workers ───────────────────────
+    const homeVisitsRef = collection(db, COLLECTIONS.HOME_VISITS);
+    const sampleHomeVisits = [
+      {
+        childId: childIds[3],
+        childName: "Baraka Juma",
+        visitDate: "2026-08-08",
+        fieldWorkerId: userId,
+        fieldWorkerName: "David Mwijay (Senior Social Worker)",
+        householdHeadName: "Fatuma Juma",
+        relationshipToChild: "Grandparent / Bibi",
+        contactPhone: "+255 712 345 678",
+        villageStreet: "Chamazi, Temeke, Dar es Salaam",
+        livingConditionRating: "adequate",
+        householdIncomeSource: "Small vegetable vending stall",
+        schoolingEnvironmentRating: "conducive",
+        supportNeedsIdentified: [
+          "School Uniform & Supplies",
+          "Food Assistance (Maize Flour, Beans)",
+        ],
+        reintegrationViability: "high",
+        keyObservations:
+          "Grandmother's homestead is peaceful and clean. Household has reliable water access. Grandmother is dedicated to Baraka's education and looks forward to holiday visit stays.",
+        actionPlan:
+          "Coordinate with social welfare for minor home repair grant; plan first weekend visit in December holidays.",
+        nextRecommendedVisitDate: "2026-11-15",
+        isSyncedOffline: false,
+        createdAt: now,
+      },
+      {
+        childId: childIds[4],
+        childName: "Neema Ally",
+        visitDate: "2026-07-28",
+        fieldWorkerId: userId,
+        fieldWorkerName: "Emmanuel Mwita (Field Worker)",
+        householdHeadName: "Amina Mwajuma",
+        relationshipToChild: "Aunt / Shangazi",
+        contactPhone: "+255 784 987 654",
+        villageStreet: "Mbweni, Kinondoni, Dar es Salaam",
+        livingConditionRating: "good",
+        householdIncomeSource: "Tailoring workshop",
+        schoolingEnvironmentRating: "conducive",
+        supportNeedsIdentified: [
+          "Health Insurance (NHIF)",
+          "School Uniform & Supplies",
+        ],
+        reintegrationViability: "high",
+        keyObservations:
+          "Aunt runs an established tailoring shop. The home has a dedicated quiet room suitable for study. Family is emotionally supportive.",
+        actionPlan:
+          "Complete statutory home clearance report for holiday foster placement.",
+        nextRecommendedVisitDate: "2026-10-20",
+        isSyncedOffline: false,
+        createdAt: now,
+      },
+      {
+        childId: childIds[2],
+        childName: "Asha Said",
+        visitDate: "2026-08-01",
+        fieldWorkerId: userId,
+        fieldWorkerName: "Emmanuel Mwita (Field Worker)",
+        householdHeadName: "Zena Said",
+        relationshipToChild: "Aunt",
+        contactPhone: "+255 754 990 011",
+        villageStreet: "Tandale, Kinondoni, Dar es Salaam",
+        livingConditionRating: "adequate",
+        householdIncomeSource: "Food catering vendor",
+        schoolingEnvironmentRating: "conducive",
+        supportNeedsIdentified: ["Nutrition Support", "Early Childhood Tuition"],
+        reintegrationViability: "medium",
+        keyObservations:
+          "Aunt is willing to offer kinship care once housing conditions stabilize.",
+        actionPlan:
+          "Follow up after 3 months with kinship foster support assessment.",
+        nextRecommendedVisitDate: "2026-11-01",
+        isSyncedOffline: false,
+        createdAt: now,
+      },
+    ];
+
+    for (const hv of sampleHomeVisits) {
+      await addDoc(homeVisitsRef, hv);
+    }
+
+    // ── 7. Seed Pantry Donation Pledges ───────────────────────────────────────
+    const pledgesRef = collection(db, COLLECTIONS.DONATION_PLEDGES);
+    const samplePledges = [
+      {
+        donorName: "Mikocheni Community Church & Rotary",
+        donorPhone: "+255 754 889 900",
+        donorEmail: "rotary.mikocheni@tz-charity.org",
+        donorOrganization: "Rotary Club Mikocheni",
+        status: "pledged",
+        expectedDeliveryDate: "2026-08-25",
+        notes: "Will deliver via donor truck on Saturday morning 10:00 AM.",
+        pledgedItems: [
+          {
+            itemId: inventoryIds[0],
+            itemName: "Rice (Mchele Safi wa Mbeya - Grade 1)",
+            category: "food_kitchen",
+            pledgedQuantity: 100,
+            unit: "kg",
+          },
+          {
+            itemId: inventoryIds[1],
+            itemName: "Table Salt (Chumvi ya Mawe na Meza)",
+            category: "food_kitchen",
+            pledgedQuantity: 25,
+            unit: "kg",
+          },
+        ],
+        createdAt: now,
+      },
+      {
+        donorName: "Mama Fatuma Wholesale & Logistics",
+        donorPhone: "+255 713 112 233",
+        donorEmail: "fatuma.enterprises@tzmail.com",
+        donorOrganization: "Kariakoo Wholesalers Association",
+        status: "fulfilled",
+        expectedDeliveryDate: "2026-08-01",
+        fulfilledDate: "2026-08-02T10:00:00.000Z",
+        fulfilledByStaffName: "Rashid Ally (Storekeeper)",
+        notes: "Delivered directly to central supplies kitchen store.",
+        pledgedItems: [
+          {
+            itemId: inventoryIds[2],
+            itemName: "Cooking Oil (Mafuta ya Kupikia ya Alizeti)",
+            category: "food_kitchen",
+            pledgedQuantity: 40,
+            unit: "litres",
+          },
+        ],
+        createdAt: now,
+      },
+    ];
+
+    for (const p of samplePledges) {
+      await addDoc(pledgesRef, p);
+    }
+
+    // ── 8. Seed Audit Logs ────────────────────────────────────────────────────
+    const auditLogsRef = collection(db, COLLECTIONS.AUDIT_LOGS);
+    const sampleAuditLogs = [
+      {
+        action: "children.create",
+        category: "children",
+        actorId: "sw-david",
+        actorName: "David Mwijay",
+        actorRole: "social_worker",
+        targetId: childIds[0],
+        targetName: "Baby Zawadi Mussa",
+        targetType: "child",
+        description: "Admitted Baby Zawadi Mussa under statutory infant protection.",
+        timestamp: now,
+      },
+      {
+        action: "healthcare.log_visit",
+        category: "healthcare",
+        actorId: "dr-grace",
+        actorName: "Dr. Grace Mrema",
+        actorRole: "manager",
+        targetId: childIds[0],
+        targetName: "Baby Zawadi Mussa",
+        targetType: "medicalRecord",
+        description: "Completed 6-Month Infant Well-Child Checkup & 3rd Pentavalent Booster.",
+        timestamp: now,
+      },
+      {
+        action: "careplan.create",
+        category: "careplans",
+        actorId: "sw-david",
+        actorName: "David Mwijay",
+        actorRole: "social_worker",
+        targetId: childIds[3],
+        targetName: "Baraka Juma",
+        targetType: "carePlan",
+        description: "Formulated Grade 3 Academic & Football Development Plan.",
+        timestamp: now,
+      },
+      {
+        action: "stock.transaction",
+        category: "stock",
+        actorId: "stk-rashid",
+        actorName: "Rashid Ally",
+        actorRole: "assistant",
+        targetId: inventoryIds[0],
+        targetName: "Rice (Mchele Safi wa Mbeya - Grade 1)",
+        targetType: "inventory",
+        description: "Disbursed 15kg Rice for Daily Lunch & Dinner cooking.",
+        timestamp: now,
+      },
+    ];
+
+    for (const log of sampleAuditLogs) {
+      await addDoc(auditLogsRef, log);
     }
 
     return {
       success: true,
-      message: "Database successfully populated with comprehensive Tanzanian center settings, Child Stories, Care Plans, diverse Staff contracts, Consumables stock (Chumvi, Mchele, Mafuta), Healthcare records, Social Work Visitors log, Infant Milestones, Field Work Home Visits, and Pantry Donation Pledges!",
+      message:
+        "Demo Database successfully populated with 10 Children (including babies & toddlers with authentic photos and stories), 9 Staff members (featuring Social Worker David Mwijay <mwijaydavie@gmail.com>, foster mothers, doctor & volunteers), 11 Consumables stock items with transactions, Healthcare records, Care Plans, Infant Milestones, Field Home Visits, and Donation Pledges!",
+      countSummary: {
+        children: sampleChildren.length,
+        staff: sampleStaff.length,
+        stockItems: sampleInventory.length,
+        carePlans: 2,
+        healthRecords: 3,
+        homeVisits: sampleHomeVisits.length,
+        donationPledges: samplePledges.length,
+      },
     };
   } catch (error) {
     const err = error as Error;

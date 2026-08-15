@@ -98,6 +98,7 @@ export interface StaffProfile {
   fullName?: string;
   position: string;
   role?: string;
+  email?: string;
   phone: string;
   photoURL?: string;
   isActive: boolean;

@@ -20,6 +20,7 @@ import { StaffType } from "@/types";
 export interface CreateStaffData {
   name: string;
   position: string;
+  email?: string;
   phone: string;
   photoURL?: string;
   isActive: boolean;
@@ -53,6 +54,7 @@ export async function createStaff(
 
     const docRef = await addDoc(staffRef, {
       ...data,
+      email: data.email || "",
       staffType: data.staffType || "permanent",
       contractId: data.contractId || "",
       dutyStation: data.dutyStation || "Main Center - Block A",

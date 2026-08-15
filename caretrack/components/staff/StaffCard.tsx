@@ -93,8 +93,14 @@ export default function StaffCard({ staff }: StaffCardProps) {
           </div>
         </div>
 
-        {/* Phone */}
+        {/* Contact info */}
         <div className="space-y-1.5 border-t pt-3">
+          {staff.email && (
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+              <span className="text-violet-500 font-bold text-[11px]">@</span>
+              <span className="truncate text-violet-700 font-medium">{staff.email}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <div className="flex items-center gap-1.5 truncate">
               <Phone className="w-3.5 h-3.5 shrink-0 text-violet-400" />
