@@ -17,7 +17,9 @@ export interface PDFFormState {
   preparedBy: string;
   notes: string;
   childrenStatusFilter: "all" | "active" | "discharged";
+  includeCenterProfile: boolean;
   includeStats: boolean;
+  includeCharts: boolean;
   includeChildren: boolean;
   includeStaff: boolean;
   includeNotes: boolean;
@@ -63,7 +65,9 @@ export function usePDFReport(): UsePDFReportReturn {
     preparedBy: profile?.name || user?.displayName || user?.email || "",
     notes: "",
     childrenStatusFilter: "all",
+    includeCenterProfile: true,
     includeStats: true,
+    includeCharts: true,
     includeChildren: true,
     includeStaff: true,
     includeNotes: true,
@@ -135,7 +139,9 @@ export function usePDFReport(): UsePDFReportReturn {
       preparedBy: formState.preparedBy,
       notes: formState.notes,
       childrenStatusFilter: formState.childrenStatusFilter,
+      includeCenterProfile: formState.includeCenterProfile,
       includeStats: formState.includeStats,
+      includeCharts: formState.includeCharts,
       includeChildren: formState.includeChildren,
       includeStaff: formState.includeStaff,
       includeNotes: formState.includeNotes,

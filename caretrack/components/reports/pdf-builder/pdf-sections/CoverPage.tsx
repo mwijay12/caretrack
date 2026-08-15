@@ -8,6 +8,11 @@ interface CoverPageProps {
   centerName: string;
   centerAddress?: string;
   centerPhone?: string;
+  centerEmail?: string;
+  website?: string;
+  founder?: string;
+  mission?: string;
+  vision?: string;
   reportTitle: string;
   dateFrom: string;
   dateTo: string;
@@ -19,8 +24,11 @@ interface CoverPageProps {
 
 export default function CoverPage({
   centerName,
-  centerAddress,
-  centerPhone,
+  centerAddress = "Plot no 232, Block 15, Kiziza Street, Kigamboni, Kibada, Dar es Salaam",
+  centerPhone = "+255 754 711 218",
+  centerEmail = "jjcjerusalem@gmail.com",
+  website = "https://jerusalem.or.tz",
+  founder = "Madam Upendo Nelson Ngoda",
   reportTitle,
   dateFrom,
   dateTo,
@@ -44,18 +52,18 @@ export default function CoverPage({
             <Text
               style={{
                 fontFamily: "Helvetica-Bold",
-                fontSize: 32,
+                fontSize: 28,
                 color: accentColor,
               }}
             >
-              C
+              JCH
             </Text>
           </View>
         )}
 
         <Text style={coverStyles.coverTitle}>{centerName}</Text>
         <Text style={coverStyles.coverSubtitle}>
-          Children&apos;s Home Management System
+          Children&apos;s Center &bull; Kigamboni, Kibada &bull; Dar es Salaam, Tanzania
         </Text>
       </View>
 
@@ -65,76 +73,95 @@ export default function CoverPage({
             borderLeftWidth: 4,
             borderLeftColor: accentColor,
             paddingLeft: 16,
-            marginBottom: 32,
-            marginTop: 16,
+            marginBottom: 20,
+            marginTop: 12,
           }}
         >
           <Text
             style={{
               fontFamily: "Helvetica-Bold",
-              fontSize: 20,
+              fontSize: 18,
               color: PDF_COLORS.text,
-              marginBottom: 6,
+              marginBottom: 4,
             }}
           >
             {reportTitle}
           </Text>
-          <Text style={{ fontSize: 12, color: PDF_COLORS.textMuted }}>
+          <Text style={{ fontSize: 11, color: PDF_COLORS.textMuted }}>
             {dateFrom && dateTo
               ? `${pdfDate(dateFrom)} — ${pdfDate(dateTo)}`
               : pdfDate(new Date().toISOString())}
           </Text>
         </View>
 
+        {/* Center Details & Metadata */}
         <View
           style={{
             backgroundColor: PDF_COLORS.bgLight,
             borderWidth: 1,
             borderColor: PDF_COLORS.border,
             borderRadius: 6,
-            padding: 16,
-            marginBottom: 24,
+            padding: 14,
+            marginBottom: 16,
           }}
         >
           {[
-            { label: "Report Type", value: "Monthly Progress Report" },
-            { label: "Prepared By", value: preparedBy },
-            { label: "Center Address", value: centerAddress || "—" },
-            { label: "Contact", value: centerPhone || "—" },
-            { label: "Reference", value: refNumber },
+            { label: "Organization", value: centerName },
+            { label: "Founder", value: founder },
+            { label: "Prepared By", value: preparedBy || "Management Desk" },
+            { label: "Physical Address", value: centerAddress },
+            { label: "Phone & Email", value: `${centerPhone} · ${centerEmail}` },
+            { label: "Official Website", value: website },
+            { label: "Reference Code", value: refNumber },
           ].map((item) => (
-            <View key={item.label} style={{ flexDirection: "row", marginBottom: 8 }}>
+            <View key={item.label} style={{ flexDirection: "row", marginBottom: 6 }}>
               <Text
                 style={{
                   fontFamily: "Helvetica-Bold",
-                  fontSize: 9,
+                  fontSize: 8.5,
                   color: PDF_COLORS.textMuted,
-                  width: 100,
+                  width: 105,
                 }}
               >
                 {item.label}:
               </Text>
-              <Text style={{ fontSize: 9, color: PDF_COLORS.text, flex: 1 }}>
+              <Text style={{ fontSize: 8.5, color: PDF_COLORS.text, flex: 1 }}>
                 {item.value}
               </Text>
             </View>
           ))}
         </View>
 
+        {/* Motto Callout */}
+        <View
+          style={{
+            backgroundColor: "#eff6ff",
+            borderWidth: 1,
+            borderColor: "#bfdbfe",
+            borderRadius: 6,
+            padding: 10,
+            marginBottom: 16,
+          }}
+        >
+          <Text style={{ fontSize: 8, color: "#1e40af", fontStyle: "italic", textAlign: "center" }}>
+            &ldquo;Bringing hope and new beginnings to every child in need. You&apos;re the hope of others.&rdquo;
+          </Text>
+        </View>
+
         <View style={coverStyles.confidentialStamp}>
-          <Text style={coverStyles.confidentialText}>Confidential</Text>
+          <Text style={coverStyles.confidentialText}>Official Center Document</Text>
         </View>
       </View>
 
       <View style={coverStyles.bottomStripe}>
         <Text
           style={{
-            fontSize: 8,
-            color: "rgba(255,255,255,0.7)",
+            fontSize: 7.5,
+            color: "rgba(255,255,255,0.75)",
             letterSpacing: 0.5,
           }}
         >
-          Generated by CareTrack Management System · {pdfDate(new Date().toISOString())}
+          Jerusalem Children&apos;s Home Foundation &bull; Generated by CareTrack &bull; {pdfDate(new Date().toISOString())}
         </Text>
       </View>
     </Page>

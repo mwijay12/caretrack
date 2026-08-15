@@ -263,11 +263,14 @@ export default function DonorExecutiveReport() {
                 }}
               />
               <div>
-                <h1 style={{ fontSize: "19px", fontWeight: "900", color: "#0f172a", margin: 0, letterSpacing: "-0.5px" }}>
-                  JERUSALEM CHILDREN'S HOME
+                <h1 style={{ fontSize: "17px", fontWeight: "900", color: "#0f172a", margin: 0, letterSpacing: "-0.5px" }}>
+                  JERUSALEM CHILDREN&apos;S HOME FOUNDATION
                 </h1>
-                <p style={{ fontSize: "12px", color: "#475569", margin: "2px 0 0 0", fontWeight: "500" }}>
-                  Donor Impact & Strategic Child Development Report · Powered by CareTrack
+                <p style={{ fontSize: "10.5px", color: "#475569", margin: "2px 0 0 0", fontWeight: "500" }}>
+                  Plot 232, Block 15, Kiziza St, Kigamboni Kibada &bull; Founder: Madam Upendo Nelson Ngoda
+                </p>
+                <p style={{ fontSize: "9.5px", color: "#2563eb", margin: "1px 0 0 0" }}>
+                  +255 754 711 218 &bull; jjcjerusalem@gmail.com &bull; https://jerusalem.or.tz
                 </p>
               </div>
             </div>
@@ -286,10 +289,10 @@ export default function DonorExecutiveReport() {
                   textTransform: "uppercase",
                 }}
               >
-                Stakeholder Edition
+                Donor Impact Brief
               </span>
-              <p style={{ fontSize: "10px", color: "#94a3b8", margin: "3px 0 0 0" }}>
-                Period: 2026 Academic Year
+              <p style={{ fontSize: "9.5px", color: "#64748b", margin: "3px 0 0 0" }}>
+                Annual Marathon: July 18, 2026
               </p>
             </div>
           </div>

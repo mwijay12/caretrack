@@ -1,18 +1,18 @@
 "use client";
 
-import { Document, Page } from "@react-pdf/renderer";
+import { Document, Page, Text } from "@react-pdf/renderer";
 import CoverPage from "./pdf-sections/CoverPage";
 import PageHeader from "./pdf-sections/PageHeader";
 import PageFooter from "./pdf-sections/PageFooter";
 import StatsSection from "./pdf-sections/StatsSection";
+import ChartsSection from "./pdf-sections/ChartsSection";
+import CenterProfileSection from "./pdf-sections/CenterProfileSection";
 import ChildrenTable from "./pdf-sections/ChildrenTable";
 import StaffSection from "./pdf-sections/StaffSection";
 import NotesSection from "./pdf-sections/NotesSection";
 import { Child, StaffProfile, CenterSettings } from "@/types";
 import { pdfDate, pdfRefNumber } from "@/lib/pdf/pdfHelpers";
 import { format } from "date-fns";
-
-import { Text } from "@react-pdf/renderer";
 import { PDFLayoutConfig, DEFAULT_LAYOUT_CONFIG } from "@/lib/pdf/layoutConfig";
 import { buildDynamicStyles, buildWatermarkStyle } from "@/lib/pdf/dynamicPDFStyles";
 
@@ -24,7 +24,9 @@ export interface PDFReportData {
   notes: string;
   childrenStatusFilter: "all" | "active" | "discharged";
 
+  includeCenterProfile?: boolean;
   includeStats: boolean;
+  includeCharts?: boolean;
   includeChildren: boolean;
   includeStaff: boolean;
   includeNotes: boolean;
@@ -44,7 +46,8 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
   const dynamicStyles = buildDynamicStyles(layout);
   const watermarkStyle = buildWatermarkStyle(layout);
 
-  const centerName = data.centerSettings?.centerName || "Jerusalem Children's Home";
+  const centerName =
+    data.centerSettings?.centerName || "Jerusalem Children's Home Foundation";
   const refNumber = pdfRefNumber();
   const generatedAt = format(new Date(), "dd MMM yyyy 'at' HH:mm");
   const preparedDate = pdfDate(new Date().toISOString());
@@ -75,17 +78,23 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
     }
   }).length;
 
+  const includeCenterProfile = data.includeCenterProfile !== false;
+  const includeCharts = data.includeCharts !== false;
+
   return (
     <Document
       title={data.reportTitle}
       author={data.preparedBy}
-      subject="CareTrack Monthly Progress Report"
+      subject="CareTrack Official Center Progress Report"
       creator="CareTrack Management System"
     >
       <CoverPage
         centerName={centerName}
         centerAddress={data.centerSettings?.centerAddress}
         centerPhone={data.centerSettings?.centerPhone}
+        centerEmail={data.centerSettings?.centerEmail}
+        website={data.centerSettings?.website}
+        founder={data.centerSettings?.founder}
         reportTitle={data.reportTitle}
         dateFrom={data.dateFrom}
         dateTo={data.dateTo}
@@ -117,6 +126,15 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
           </Text>
         )}
 
+        {/* Official Center Profile & Founder Overview */}
+        {includeCenterProfile && (
+          <CenterProfileSection
+            centerSettings={data.centerSettings}
+            accentColor={layout.accentColor}
+          />
+        )}
+
+        {/* Key Numerical Metrics Grid */}
         {data.includeStats && (
           <StatsSection
             totalChildren={data.children.length}
@@ -130,6 +148,19 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
           />
         )}
 
+        {/* Charts & Graphical Data Visualizations */}
+        {includeCharts && (
+          <ChartsSection
+            childrenList={data.children}
+            totalBoys={boys}
+            totalGirls={girls}
+            activeCount={active}
+            dischargedCount={discharged}
+            accentColor={layout.accentColor}
+          />
+        )}
+
+        {/* Children Registry */}
         {data.includeChildren && (
           <ChildrenTable
             childrenList={data.children}
@@ -138,6 +169,7 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
           />
         )}
 
+        {/* Staff Team */}
         {data.includeStaff && (
           <StaffSection
             staff={data.staff}
@@ -145,6 +177,7 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
           />
         )}
 
+        {/* Notes & Summary */}
         {data.includeNotes && (
           <NotesSection
             notes={data.notes}

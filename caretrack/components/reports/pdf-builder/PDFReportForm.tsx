@@ -13,7 +13,16 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PDFFormState } from "@/hooks/usePDFReport";
-import { FileText, SlidersHorizontal, User, Calendar, MessageSquare } from "lucide-react";
+import {
+  FileText,
+  SlidersHorizontal,
+  User,
+  Calendar,
+  MessageSquare,
+  Building2,
+  PieChart,
+  BarChart3,
+} from "lucide-react";
 
 interface PDFReportFormProps {
   formState: PDFFormState;
@@ -50,7 +59,7 @@ export default function PDFReportForm({
             <Input
               value={formState.reportTitle}
               onChange={(e) => onUpdate("reportTitle", e.target.value)}
-              placeholder="e.g. Monthly Progress Report — October 2024"
+              placeholder="e.g. Monthly Progress Report — August 2026"
               className="h-9 text-xs"
             />
           </div>
@@ -90,7 +99,7 @@ export default function PDFReportForm({
             <Input
               value={formState.preparedBy}
               onChange={(e) => onUpdate("preparedBy", e.target.value)}
-              placeholder="Manager Name"
+              placeholder="Manager / Social Worker Name"
               className="h-9 text-xs"
             />
           </div>
@@ -102,18 +111,38 @@ export default function PDFReportForm({
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-bold text-gray-800 flex items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-brand-600" />
-            Included Sections & Filters
+            Included Sections &amp; Visualizations
           </CardTitle>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3.5">
+          {/* Center Profile & Founder */}
           <div className="flex items-center justify-between py-1 border-b border-gray-100">
-            <div>
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-gray-800 flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-brand-600" />
+                Center Profile &amp; Governance
+              </p>
+              <p className="text-[10px] text-muted-foreground">
+                Founder Madam Upendo Ngoda, Mission, Vision &amp; Location
+              </p>
+            </div>
+            <Switch
+              checked={formState.includeCenterProfile}
+              onCheckedChange={(checked) =>
+                onUpdate("includeCenterProfile", checked)
+              }
+            />
+          </div>
+
+          {/* Key Metrics */}
+          <div className="flex items-center justify-between py-1 border-b border-gray-100">
+            <div className="space-y-0.5">
               <p className="text-xs font-semibold text-gray-800">
                 Summary Statistics
               </p>
               <p className="text-[10px] text-muted-foreground">
-                Overview metrics card grid
+                Numerical overview metrics card grid
               </p>
             </div>
             <Switch
@@ -122,26 +151,46 @@ export default function PDFReportForm({
             />
           </div>
 
+          {/* Charts & Graphs */}
+          <div className="flex items-center justify-between py-1 border-b border-gray-100">
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-gray-800 flex items-center gap-1.5">
+                <PieChart className="w-3.5 h-3.5 text-violet-600" />
+                Charts &amp; Visual Graphs
+              </p>
+              <p className="text-[10px] text-muted-foreground">
+                Vector pie charts, age demographics &amp; school enrollment bars
+              </p>
+            </div>
+            <Switch
+              checked={formState.includeCharts}
+              onCheckedChange={(checked) => onUpdate("includeCharts", checked)}
+            />
+          </div>
+
+          {/* Children Table */}
           <div className="space-y-2 py-1 border-b border-gray-100">
             <div className="flex items-center justify-between">
-              <div>
+              <div className="space-y-0.5">
                 <p className="text-xs font-semibold text-gray-800">
                   Children Profiles ({totalChildrenCount})
                 </p>
                 <p className="text-[10px] text-muted-foreground">
-                  Summary list of children
+                  Summary roster of resident beneficiaries
                 </p>
               </div>
               <Switch
                 checked={formState.includeChildren}
-                onCheckedChange={(checked) => onUpdate("includeChildren", checked)}
+                onCheckedChange={(checked) =>
+                  onUpdate("includeChildren", checked)
+                }
               />
             </div>
 
             {formState.includeChildren && (
-              <div className="pt-1">
+              <div className="pt-1 pl-1">
                 <Label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1 block">
-                  Children Filter
+                  Children Status Filter
                 </Label>
                 <Select
                   value={formState.childrenStatusFilter}
@@ -153,8 +202,10 @@ export default function PDFReportForm({
                     <SelectValue placeholder="All Children" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Children ({totalChildrenCount})</SelectItem>
-                    <SelectItem value="active">Active Only</SelectItem>
+                    <SelectItem value="all">
+                      All Children ({totalChildrenCount})
+                    </SelectItem>
+                    <SelectItem value="active">Active Residents Only</SelectItem>
                     <SelectItem value="discharged">Discharged Only</SelectItem>
                   </SelectContent>
                 </Select>
@@ -162,13 +213,14 @@ export default function PDFReportForm({
             )}
           </div>
 
+          {/* Staff Section */}
           <div className="flex items-center justify-between py-1 border-b border-gray-100">
-            <div>
+            <div className="space-y-0.5">
               <p className="text-xs font-semibold text-gray-800">
-                Staff Directory ({totalStaffCount})
+                Staff &amp; Governance Directory ({totalStaffCount})
               </p>
               <p className="text-[10px] text-muted-foreground">
-                Active staff members table
+                Staff roles, contracts &amp; duty stations
               </p>
             </div>
             <Switch
@@ -177,13 +229,14 @@ export default function PDFReportForm({
             />
           </div>
 
+          {/* Notes & Remarks */}
           <div className="flex items-center justify-between py-1">
-            <div>
+            <div className="space-y-0.5">
               <p className="text-xs font-semibold text-gray-800">
-                Notes & Signature
+                Notes &amp; Signature Blocks
               </p>
               <p className="text-[10px] text-muted-foreground">
-                Manager remarks and signature lines
+                Manager remarks and official verification seal
               </p>
             </div>
             <Switch
@@ -200,16 +253,15 @@ export default function PDFReportForm({
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-bold text-gray-800 flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-brand-600" />
-              Notes & Observations
+              General Notes &amp; Highlights
             </CardTitle>
           </CardHeader>
-
           <CardContent>
             <Textarea
               value={formState.notes}
               onChange={(e) => onUpdate("notes", e.target.value)}
-              placeholder="Enter monthly center highlights, challenges, health notes, or recommendations..."
-              className="text-xs min-h-[100px] leading-relaxed"
+              placeholder="Add narrative summary, key milestones achieved (e.g. Marathon participation, exam results), or upcoming plans..."
+              className="text-xs resize-none min-h-[90px]"
             />
           </CardContent>
         </Card>
