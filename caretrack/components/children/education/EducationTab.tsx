@@ -27,6 +27,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Baby, Sparkles } from "lucide-react";
+import InfantDevelopmentTracker from "./InfantDevelopmentTracker";
+import { calculateAge } from "@/lib/firebase/children";
 import {
   Dialog,
   DialogContent,
@@ -210,33 +214,52 @@ export default function EducationTab({ child }: EducationTabProps) {
     );
   }
 
+  const childAge = calculateAge(child.dob);
+
   return (
     <div className="space-y-6">
-      {/* ── Overview Header ────────────────────────────────────────────── */}
-      <Card className="border shadow-sm">
-        <CardHeader className="pb-3 flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-amber-500" />
-              School Enrollment & Education Overview
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Academic placement, institution details, and teacher contacts.
-            </CardDescription>
-          </div>
+      <Tabs defaultValue={childAge <= 5 ? "early-development" : "academic"} className="space-y-6">
+        <TabsList className="bg-gray-100 p-1 rounded-xl">
+          <TabsTrigger value="academic" className="px-4 py-2 text-xs font-bold rounded-lg flex items-center gap-2">
+            <GraduationCap className="w-4 h-4 text-amber-600" />
+            School Enrollment & Academic Terms
+          </TabsTrigger>
+          <TabsTrigger value="early-development" className="px-4 py-2 text-xs font-bold rounded-lg flex items-center gap-2">
+            <Baby className="w-4 h-4 text-pink-600" />
+            Early Childhood & Infant Milestones (0-6 yrs)
+          </TabsTrigger>
+        </TabsList>
 
-          {can("children:edit") && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setEditProfileOpen(true)}
-              className="text-xs h-8 gap-1.5"
-            >
-              <Edit2 className="w-3.5 h-3.5" />
-              Edit Education Profile
-            </Button>
-          )}
-        </CardHeader>
+        <TabsContent value="early-development" className="space-y-6">
+          <InfantDevelopmentTracker child={child} />
+        </TabsContent>
+
+        <TabsContent value="academic" className="space-y-6">
+          {/* ── Overview Header ────────────────────────────────────────────── */}
+          <Card className="border shadow-sm">
+            <CardHeader className="pb-3 flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
+                  <GraduationCap className="w-5 h-5 text-amber-500" />
+                  School Enrollment & Education Overview
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Academic placement, institution details, and teacher contacts.
+                </CardDescription>
+              </div>
+
+              {can("children:edit") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEditProfileOpen(true)}
+                  className="text-xs h-8 gap-1.5"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  Edit Education Profile
+                </Button>
+              )}
+            </CardHeader>
         <CardContent className="pt-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
             <div className="space-y-1">
@@ -429,6 +452,8 @@ export default function EducationTab({ child }: EducationTabProps) {
           )}
         </CardContent>
       </Card>
+      </TabsContent>
+      </Tabs>
 
       {/* ── Edit Education Profile Modal ────────────────────────────────── */}
       <Dialog open={editProfileOpen} onOpenChange={setEditProfileOpen}>

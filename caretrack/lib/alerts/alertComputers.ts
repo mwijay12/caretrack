@@ -244,11 +244,13 @@ export interface ComputeAlertsInput {
 
 const ALERT_PRIORITY: Record<AlertType, number> = {
   birthday_today: 1,
-  missing_docs: 2,
-  draft_report: 3,
-  birthday_week: 4,
-  admission: 5,
-  new_staff: 6,
+  medical_followup: 2,
+  low_stock: 3,
+  missing_docs: 4,
+  draft_report: 5,
+  birthday_week: 6,
+  admission: 7,
+  new_staff: 8,
 };
 
 export function computeAllAlerts({

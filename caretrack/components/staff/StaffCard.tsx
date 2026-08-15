@@ -52,23 +52,59 @@ export default function StaffCard({ staff }: StaffCardProps) {
         </div>
 
         {/* Name + position */}
-        <div className="mb-3">
+        <div className="mb-3 space-y-1">
           <h3 className="font-semibold text-gray-900 text-base group-hover:text-violet-700 transition-colors truncate">
             {staff.name}
           </h3>
-          <div className="flex items-center gap-1.5 mt-1">
+          <div className="flex items-center gap-1.5">
             <Briefcase className="w-3.5 h-3.5 text-violet-400 shrink-0" />
             <span className="text-sm text-muted-foreground truncate">
               {staff.position}
             </span>
           </div>
+          <div className="flex items-center gap-1.5 flex-wrap pt-1">
+            <Badge
+              variant="outline"
+              className={cn(
+                "text-[10px] font-semibold px-2 py-0.5 capitalize",
+                staff.staffType === "volunteer"
+                  ? "bg-amber-50 text-amber-800 border-amber-300"
+                  : staff.staffType === "intern"
+                  ? "bg-indigo-50 text-indigo-800 border-indigo-300"
+                  : staff.staffType === "field_worker"
+                  ? "bg-teal-50 text-teal-800 border-teal-300"
+                  : "bg-violet-50 text-violet-700 border-violet-200"
+              )}
+            >
+              {staff.staffType === "volunteer"
+                ? "Volunteer"
+                : staff.staffType === "intern"
+                ? "Intern"
+                : staff.staffType === "field_worker"
+                ? "Field Worker"
+                : "Permanent"}
+            </Badge>
+
+            {staff.dutyStation && (
+              <span className="text-[11px] text-gray-600 truncate">
+                📍 {staff.dutyStation}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Phone */}
         <div className="space-y-1.5 border-t pt-3">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Phone className="w-3.5 h-3.5 shrink-0 text-violet-400" />
-            <span className="truncate">{staff.phone || "No phone listed"}</span>
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5 truncate">
+              <Phone className="w-3.5 h-3.5 shrink-0 text-violet-400" />
+              <span className="truncate">{staff.phone || "No phone listed"}</span>
+            </div>
+            {staff.contractId && (
+              <span className="font-mono text-[10px] text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">
+                {staff.contractId}
+              </span>
+            )}
           </div>
         </div>
 

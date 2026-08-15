@@ -60,6 +60,8 @@ export const ALERT_TYPE_LABELS: Record<AlertType, string> = {
   missing_docs: "Missing Documents",
   draft_report: "Draft Report",
   new_staff: "New Staff",
+  low_stock: "Low Stock Alert",
+  medical_followup: "Medical Follow-up",
 };
 
 // ─── Alert type → emoji icon ──────────────────────────────────────────────────
@@ -71,6 +73,8 @@ export const ALERT_TYPE_EMOJI: Record<AlertType, string> = {
   missing_docs: "📄",
   draft_report: "📝",
   new_staff: "👤",
+  low_stock: "📦",
+  medical_followup: "🏥",
 };
 
 // ─── localStorage key ─────────────────────────────────────────────────────────

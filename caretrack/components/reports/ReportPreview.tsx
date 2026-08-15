@@ -160,7 +160,7 @@ const ReportPreview = forwardRef<HTMLDivElement, ReportPreviewProps>(
               >
                 {data["center_name"] ||
                   centerName ||
-                  "CareTrack Children's Center"}
+                  "Jerusalem Children's Home"}
               </h1>
               {data["center_address"] && (
                 <p

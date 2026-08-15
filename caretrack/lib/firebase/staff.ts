@@ -13,6 +13,7 @@ import {
 import { db } from "./config";
 import { StaffProfile } from "@/types";
 import { COLLECTIONS } from "@/constants";
+import { StaffType } from "@/types";
 
 // ─── Create a new staff record ─────────────────────────────────────────────────
 
@@ -23,6 +24,15 @@ export interface CreateStaffData {
   photoURL?: string;
   isActive: boolean;
   notes?: string;
+  staffType?: StaffType;
+  contractId?: string;
+  dutyStation?: string;
+  stationId?: string;
+  contractStartDate?: string;
+  contractEndDate?: string;
+  department?: string;
+  supervisor?: string;
+  termsOrAllowance?: string;
   createdBy: string;
 }
 
@@ -43,6 +53,10 @@ export async function createStaff(
 
     const docRef = await addDoc(staffRef, {
       ...data,
+      staffType: data.staffType || "permanent",
+      contractId: data.contractId || "",
+      dutyStation: data.dutyStation || "Main Center - Block A",
+      department: data.department || "General Administration",
       photoURL: data.photoURL || "",
       notes: data.notes || "",
       createdAt: now,

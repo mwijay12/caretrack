@@ -2,7 +2,9 @@ export type OperationType =
   | "ADD_CHILD"
   | "UPDATE_CHILD"
   | "ADD_STAFF"
-  | "UPDATE_STAFF";
+  | "UPDATE_STAFF"
+  | "LOG_HOME_VISIT"
+  | "CREATE_DONATION_PLEDGE";
 
 export type OperationStatus =
   | "pending"
@@ -62,6 +64,18 @@ export const OPERATION_CONFIG: Record<
     emoji: "✏️",
     collection: "staff",
     isCreate: false,
+  },
+  LOG_HOME_VISIT: {
+    label: "Home Visit Assessment",
+    emoji: "🏡",
+    collection: "homeVisits",
+    isCreate: true,
+  },
+  CREATE_DONATION_PLEDGE: {
+    label: "Pantry Donation Pledge",
+    emoji: "🎁",
+    collection: "donationPledges",
+    isCreate: true,
   },
 };
 

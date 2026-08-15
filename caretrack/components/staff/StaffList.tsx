@@ -60,6 +60,7 @@ export default function StaffList({ staff, loading }: StaffListProps) {
     search: "",
     status: "all",
     position: "all",
+    staffType: "all",
   });
 
   // Extract unique positions for the filter dropdown
@@ -72,7 +73,9 @@ export default function StaffList({ staff, loading }: StaffListProps) {
       const matchesSearch =
         !filters.search ||
         member.name.toLowerCase().includes(searchTerm) ||
-        member.position.toLowerCase().includes(searchTerm);
+        member.position.toLowerCase().includes(searchTerm) ||
+        (member.dutyStation || "").toLowerCase().includes(searchTerm) ||
+        (member.contractId || "").toLowerCase().includes(searchTerm);
 
       const matchesStatus =
         filters.status === "all" ||
@@ -83,7 +86,12 @@ export default function StaffList({ staff, loading }: StaffListProps) {
         filters.position === "all" ||
         member.position === filters.position;
 
-      return matchesSearch && matchesStatus && matchesPosition;
+      const matchesStaffType =
+        !filters.staffType ||
+        filters.staffType === "all" ||
+        member.staffType === filters.staffType;
+
+      return matchesSearch && matchesStatus && matchesPosition && matchesStaffType;
     });
   }, [staff, filters]);
 

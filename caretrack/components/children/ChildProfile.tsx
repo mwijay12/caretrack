@@ -27,6 +27,10 @@ import { useRole } from "@/hooks/useRole";
 import ProfileCardModal from "./profile-card/ProfileCardModal";
 import EducationTab from "./education/EducationTab";
 import AIProgressTab from "./ai-summary/AIProgressTab";
+import ChildStoryTab from "./ChildStoryTab";
+import CarePlanTab from "./care-plan/CarePlanTab";
+import HealthcareTab from "./healthcare/HealthcareTab";
+import SocialWorkTab from "./social-work/SocialWorkTab";
 
 interface ChildProfileProps {
   child: Child;
@@ -39,7 +43,7 @@ function InfoRow({
   multiline = false,
 }: {
   label: string;
-  value: string | undefined | null;
+  value?: string | number | null;
   multiline?: boolean;
 }) {
   return (
@@ -135,29 +139,33 @@ export default function ChildProfile({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  <StatusBadge status={child.status} />
-
                   <Badge
                     variant="outline"
-                    className={`capitalize font-medium text-xs ${
-                      genderBadgeClass[child.gender] || "border-gray-200"
+                    className={`capitalize font-semibold text-xs ${
+                      genderBadgeClass[child.gender] || "bg-gray-50 text-gray-700"
                     }`}
                   >
                     {child.gender}
                   </Badge>
 
-                  <Badge
-                    variant="secondary"
-                    className="bg-gray-100 text-gray-700 text-xs"
-                  >
-                    {age} years old
+                  <Badge variant="outline" className="text-xs font-semibold bg-gray-50 text-gray-700">
+                    {age} yrs old
                   </Badge>
+
+                  <StatusBadge status={child.status} />
+
+                  {child.educationLevel && (
+                    <Badge variant="outline" className="text-xs bg-amber-50 text-amber-800 border-amber-200">
+                      <GraduationCap className="w-3 h-3 mr-1" />
+                      {child.educationLevel}
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end flex-wrap">
-              {/* Print Profile Card button — accessible to both roles */}
+            {/* Actions */}
+            <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
               <Button
                 variant="outline"
                 size="sm"
@@ -165,7 +173,7 @@ export default function ChildProfile({
                 className="border-brand-200 text-brand-700 hover:bg-brand-50"
               >
                 <Printer className="w-4 h-4 mr-2" />
-                Print Profile Card
+                Print / Export Profile
               </Button>
 
               {can("children:edit") && (
@@ -196,24 +204,52 @@ export default function ChildProfile({
       />
 
       {/* Tabs section */}
-      <Tabs defaultValue="details" className="space-y-6 max-w-full overflow-hidden">
+      <Tabs defaultValue="story" className="space-y-6 max-w-full overflow-hidden">
         <div className="w-full overflow-x-auto no-scrollbar pb-1">
           <TabsList className="bg-gray-100 p-1 rounded-xl flex w-max min-w-full justify-start sm:justify-center">
-            <TabsTrigger value="details" className="px-3.5 sm:px-5 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
+            <TabsTrigger value="story" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
+              <span>📖</span> Child Story
+            </TabsTrigger>
+            <TabsTrigger value="care-plan" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
+              <span>🎯</span> Care Plan
+            </TabsTrigger>
+            <TabsTrigger value="healthcare" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
+              <span>🩺</span> Healthcare & Clinic
+            </TabsTrigger>
+            <TabsTrigger value="social-work" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
+              <span>🤝</span> Social Work & Visitors
+            </TabsTrigger>
+            <TabsTrigger value="details" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
               Profile Details
             </TabsTrigger>
-            <TabsTrigger value="education" className="px-3.5 sm:px-5 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
-              Education Profile & Results
+            <TabsTrigger value="education" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
+              Education & ECD
             </TabsTrigger>
-            <TabsTrigger value="timeline" className="px-3.5 sm:px-5 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
-              Admission & Event Timeline
+            <TabsTrigger value="timeline" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
+              Timeline
             </TabsTrigger>
-            <TabsTrigger value="ai-summary" className="px-3.5 sm:px-5 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
+            <TabsTrigger value="ai-summary" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-brand-600" />
               AI Summary
             </TabsTrigger>
           </TabsList>
         </div>
+
+        <TabsContent value="story" className="space-y-6">
+          <ChildStoryTab child={child} onChildUpdated={(c) => { setChild(c); onChildUpdated(c); }} />
+        </TabsContent>
+
+        <TabsContent value="care-plan" className="space-y-6">
+          <CarePlanTab child={child} />
+        </TabsContent>
+
+        <TabsContent value="healthcare" className="space-y-6">
+          <HealthcareTab child={child} />
+        </TabsContent>
+
+        <TabsContent value="social-work" className="space-y-6">
+          <SocialWorkTab child={child} />
+        </TabsContent>
 
         <TabsContent value="details" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -233,6 +269,8 @@ export default function ChildProfile({
                     <InfoRow label="Age" value={`${age} years old`} />
                     <InfoRow label="Admission Date" value={formatDate(child.admissionDate)} />
                     <InfoRow label="Status" value={child.status} />
+                    <InfoRow label="Place of Birth" value={child.birthPlace || "—"} />
+                    <InfoRow label="Education Level" value={child.educationLevel} />
                   </div>
                 </CardContent>
               </Card>
@@ -241,7 +279,7 @@ export default function ChildProfile({
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                     <Heart className="w-4 h-4 text-rose-500" />
-                    Health Information
+                    Health Overview
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0">
@@ -253,13 +291,13 @@ export default function ChildProfile({
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                     <GraduationCap className="w-4 h-4 text-amber-500" />
-                    Education & Notes
+                    Education & Background Summary
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0 space-y-4">
                   <InfoRow label="Education Level" value={child.educationLevel} />
                   <Separator />
-                  <InfoRow label="Additional Notes" value={child.notes} multiline />
+                  <InfoRow label="Family & Admission Background" value={child.familyBackground || child.notes} multiline />
                 </CardContent>
               </Card>
             </div>

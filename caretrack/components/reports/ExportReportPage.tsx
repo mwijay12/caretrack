@@ -34,7 +34,7 @@ import {
 } from "@/lib/firebase/generatedReports";
 import { getTemplateById } from "@/lib/firebase/reports";
 import { exportFilledDocx } from "@/lib/export/docxExporter";
-import { exportElementAsPDF } from "@/lib/export/pdfExporter";
+import { exportElementAsPDF, exportElementAsPNG } from "@/lib/export/pdfExporter";
 import { uploadExportedReport } from "@/lib/export/storageUploader";
 import { GeneratedReport, ReportTemplate } from "@/types";
 import { ROUTES } from "@/constants";
@@ -59,10 +59,13 @@ export default function ExportReportPage({
   // Export states
   const [isDocxExporting, setIsDocxExporting] = useState(false);
   const [isPdfExporting, setIsPdfExporting] = useState(false);
+  const [isPngExporting, setIsPngExporting] = useState(false);
   const [docxExported, setDocxExported] = useState(false);
   const [pdfExported, setPdfExported] = useState(false);
+  const [pngExported, setPngExported] = useState(false);
   const [docxProgress, setDocxProgress] = useState(0);
   const [pdfProgress, setPdfProgress] = useState(0);
+  const [pngProgress, setPngProgress] = useState(0);
 
   // ── Load report + template ───────────────────────────────
   const loadData = useCallback(async () => {
@@ -180,6 +183,32 @@ export default function ExportReportPage({
     }
   };
 
+  // ── Shared: clone element to off-screen div to bypass ScrollArea overflow:hidden
+  const cloneForCapture = (): HTMLDivElement | null => {
+    if (!previewRef.current) return null;
+    // Create a detached wrapper at full natural size
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = [
+      "position:fixed",
+      "top:0",
+      "left:-9999px",
+      "width:860px",
+      "z-index:-1",
+      "background:#ffffff",
+      "padding:0",
+      "overflow:visible",
+    ].join(";");
+    const clone = previewRef.current.cloneNode(true) as HTMLElement;
+    // Remove shadow/border so the PDF has clean edges
+    clone.style.boxShadow = "none";
+    clone.style.border = "none";
+    clone.style.borderRadius = "0";
+    clone.style.margin = "0";
+    wrapper.appendChild(clone);
+    document.body.appendChild(wrapper);
+    return wrapper;
+  };
+
   // ── Export PDF ───────────────────────────────────────────
   const handleExportPdf = async () => {
     if (!previewRef.current || !report) {
@@ -188,15 +217,22 @@ export default function ExportReportPage({
     }
 
     setIsPdfExporting(true);
-    setPdfProgress(25);
+    setPdfProgress(15);
+
+    const offscreen = cloneForCapture();
+    if (!offscreen) {
+      toast.error("Failed to prepare capture area.");
+      setIsPdfExporting(false);
+      return;
+    }
 
     try {
-      setPdfProgress(50);
+      setPdfProgress(40);
 
-      await exportElementAsPDF(previewRef.current, {
+      await exportElementAsPDF(offscreen.firstElementChild as HTMLElement, {
         fileName: getOutputFileName(),
         margin: 10,
-        quality: 2,
+        quality: 3,
       });
 
       setPdfProgress(100);
@@ -211,19 +247,56 @@ export default function ExportReportPage({
           });
           setReport((prev) => (prev ? { ...prev, status: "complete" } : prev));
         } catch {
-          // Ignore non-blocking mark complete error
+          // non-blocking
         }
       }
     } catch (err) {
       const errorObj = err as Error;
       toast.error(errorObj.message || "Failed to generate PDF file.");
     } finally {
+      document.body.removeChild(offscreen);
       setIsPdfExporting(false);
       setTimeout(() => setPdfProgress(0), 1000);
     }
   };
 
-  // ── Render states ────────────────────────────────────────
+  // ── Export PNG ───────────────────────────────────────────
+  const handleExportPng = async () => {
+    if (!previewRef.current || !report) {
+      toast.error("Cannot generate PNG — visual preview not ready.");
+      return;
+    }
+
+    setIsPngExporting(true);
+    setPngProgress(30);
+
+    const offscreen = cloneForCapture();
+    if (!offscreen) {
+      toast.error("Failed to prepare capture area.");
+      setIsPngExporting(false);
+      return;
+    }
+
+    try {
+      setPngProgress(60);
+      await exportElementAsPNG(
+        offscreen.firstElementChild as HTMLElement,
+        getOutputFileName(),
+        3
+      );
+      setPngProgress(100);
+      setPngExported(true);
+      toast.success("PNG image downloaded successfully!");
+    } catch (err) {
+      const errorObj = err as Error;
+      toast.error(errorObj.message || "Failed to generate PNG.");
+    } finally {
+      document.body.removeChild(offscreen);
+      setIsPngExporting(false);
+      setTimeout(() => setPngProgress(0), 1000);
+    }
+  };
+
 
   if (loading) return <ExportSkeleton />;
 
@@ -360,12 +433,16 @@ export default function ExportReportPage({
               <ExportActions
                 onExportDocx={handleExportDocx}
                 onExportPdf={handleExportPdf}
+                onExportPng={handleExportPng}
                 isDocxExporting={isDocxExporting}
                 isPdfExporting={isPdfExporting}
+                isPngExporting={isPngExporting}
                 docxExported={docxExported}
                 pdfExported={pdfExported}
+                pngExported={pngExported}
                 docxProgress={docxProgress}
                 pdfProgress={pdfProgress}
+                pngProgress={pngProgress}
               />
             </CardContent>
           </Card>

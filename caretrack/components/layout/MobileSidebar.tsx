@@ -11,6 +11,12 @@ import {
   ShieldCheck,
   History,
   Download,
+  Target,
+  Heart,
+  Package,
+  Presentation,
+  HeartHandshake,
+  Home,
 } from "lucide-react";
 import {
   Sheet,
@@ -31,13 +37,49 @@ const navItems = [
     managerOnly: false,
   },
   {
+    label: "Presentation Analytics",
+    href: ROUTES.ANALYTICS,
+    icon: Presentation,
+    managerOnly: false,
+  },
+  {
     label: "Children",
     href: ROUTES.CHILDREN,
     icon: Users,
     managerOnly: false,
   },
   {
-    label: "Staff",
+    label: "Care Plans",
+    href: ROUTES.CARE_PLANS,
+    icon: Target,
+    managerOnly: false,
+  },
+  {
+    label: "Healthcare & Clinic",
+    href: ROUTES.HEALTHCARE,
+    icon: Heart,
+    managerOnly: false,
+  },
+  {
+    label: "Social Work & Visitors",
+    href: ROUTES.SOCIAL_WORK,
+    icon: HeartHandshake,
+    managerOnly: false,
+  },
+  {
+    label: "Field Work",
+    href: ROUTES.FIELD_WORK,
+    icon: Home,
+    managerOnly: false,
+  },
+  {
+    label: "Consumables Stock",
+    href: ROUTES.STOCK,
+    icon: Package,
+    managerOnly: false,
+  },
+  {
+    label: "Staff & Contracts",
     href: ROUTES.STAFF,
     icon: UserCircle,
     managerOnly: false,
@@ -97,12 +139,25 @@ export default function MobileSidebar({ open, onClose }: MobileSidebarProps) {
         <SheetHeader className="px-6 py-5 border-b border-brand-800">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center">
-                <ShieldCheck className="w-5 h-5 text-white" />
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center overflow-hidden p-0.5 border border-white/20">
+                <img
+                  src="/logo1.png"
+                  alt="Jerusalem Logo"
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = "none";
+                  }}
+                />
+                <ShieldCheck className="w-5 h-5 text-white hidden" />
               </div>
-              <SheetTitle className="text-white font-bold text-lg">
-                {APP_NAME}
-              </SheetTitle>
+              <div className="flex flex-col text-left">
+                <SheetTitle className="text-white font-bold text-lg leading-tight">
+                  {APP_NAME}
+                </SheetTitle>
+                <span className="text-[10px] text-brand-300 font-medium">
+                  Jerusalem Home
+                </span>
+              </div>
             </div>
           </div>
           <div className="mt-1">

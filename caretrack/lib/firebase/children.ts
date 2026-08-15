@@ -240,3 +240,6 @@ export async function updateChildStatus(
   }
 }
 
+// Alias for convenience
+export const getAllChildren = getChildren;
+

@@ -13,8 +13,7 @@ interface AIProgressTabProps {
 }
 
 export default function AIProgressTab({ child }: AIProgressTabProps) {
-  const { profile } = useAuthContext();
-  const isManager = profile?.role === "manager";
+  const { isManager } = useAuthContext();
 
   const {
     history,

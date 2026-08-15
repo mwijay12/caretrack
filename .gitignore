@@ -1,0 +1,21 @@
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Dependencies
+node_modules/
+.next/
+out/
+build/
+
+# Logs
+*-debug.log*
+*.log
+
+# IDE & workspace artifacts
+.kilo/
+.kilocode/
+.DS_Store
+*.tsbuildinfo

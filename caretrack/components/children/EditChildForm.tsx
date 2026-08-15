@@ -31,8 +31,11 @@ const editChildSchema = z.object({
   dob: z.string().min(1, "Date of birth is required"),
   gender: z.enum(["male", "female", "other"]),
   admissionDate: z.string().min(1, "Admission date is required"),
-  healthInfo: z.string().min(5, "Please provide a brief health summary").max(1000),
   educationLevel: z.string().min(2, "Education level is required").max(100),
+  birthPlace: z.string().max(150, "Birth place is too long").optional(),
+  familyBackground: z.string().max(3000, "Background is too long").optional(),
+  lifeStory: z.string().max(5000, "Life story is too long").optional(),
+  healthInfo: z.string().min(2, "Please provide health overview").max(1000),
   status: z.enum(["active", "discharged"]),
   notes: z.string().max(1000).optional(),
 });
@@ -98,8 +101,11 @@ export default function EditChildForm({
       dob: child.dob,
       gender: child.gender,
       admissionDate: child.admissionDate,
-      healthInfo: child.healthInfo,
       educationLevel: child.educationLevel,
+      birthPlace: child.birthPlace || "",
+      familyBackground: child.familyBackground || child.notes || "",
+      lifeStory: child.lifeStory || "",
+      healthInfo: child.healthInfo || "",
       status: child.status,
       notes: child.notes || "",
     },
@@ -307,6 +313,19 @@ export default function EditChildForm({
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-0 space-y-4">
+                  <FormField
+                label="Birthplace (Alizaliwa Wapi)"
+                error={errors.birthPlace?.message}
+                hint="Hospital, village, ward, district or region where child was born"
+              >
+                <Input
+                  placeholder="e.g. Amana Hospital, Ilala, Dar es Salaam / Mbeya"
+                  disabled={isSubmitting}
+                  className="h-10"
+                  {...register("birthPlace")}
+                />
+              </FormField>
+
               <FormField
                 label="Education Level"
                 required
@@ -323,12 +342,12 @@ export default function EditChildForm({
               </FormField>
 
               <FormField
-                label="Health Information"
+                label="Health Overview & Medical Notes"
                 required
                 error={errors.healthInfo?.message}
               >
                 <Textarea
-                  rows={4}
+                  rows={3}
                   disabled={isSubmitting}
                   className={cn(
                     "resize-none",
@@ -337,16 +356,42 @@ export default function EditChildForm({
                   {...register("healthInfo")}
                 />
               </FormField>
+            </CardContent>
+          </Card>
 
+          {/* Child Story & Background Card */}
+          <Card className="border shadow-sm border-l-4 border-l-amber-500">
+            <CardHeader className="pb-3 bg-amber-50/40">
+              <CardTitle className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                <span className="text-base">📖</span> Child Story & Family Narrative (Hadithi ya Mtoto)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-4">
               <FormField
-                label="Additional Notes"
-                error={errors.notes?.message}
+                label="Family & Origin Background"
+                error={errors.familyBackground?.message}
+                hint="Family circumstance, living situation, parents/relatives background before center admission."
               >
                 <Textarea
+                  placeholder="Detailed background of the child's family and reasons for center admission..."
                   rows={3}
                   disabled={isSubmitting}
                   className="resize-none"
-                  {...register("notes")}
+                  {...register("familyBackground")}
+                />
+              </FormField>
+
+              <FormField
+                label="Structured Life Story & Aspirations"
+                error={errors.lifeStory?.message}
+                hint="Narrate the child's life journey, strengths, talents, personality, milestones, and dreams."
+              >
+                <Textarea
+                  placeholder="The child's journey, milestones, favorite hobbies, character strengths, dreams..."
+                  rows={4}
+                  disabled={isSubmitting}
+                  className="resize-none"
+                  {...register("lifeStory")}
                 />
               </FormField>
             </CardContent>

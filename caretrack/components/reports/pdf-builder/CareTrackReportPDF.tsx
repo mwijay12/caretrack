@@ -44,7 +44,7 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
   const dynamicStyles = buildDynamicStyles(layout);
   const watermarkStyle = buildWatermarkStyle(layout);
 
-  const centerName = data.centerSettings?.centerName || "CareTrack Children's Center";
+  const centerName = data.centerSettings?.centerName || "Jerusalem Children's Home";
   const refNumber = pdfRefNumber();
   const generatedAt = format(new Date(), "dd MMM yyyy 'at' HH:mm");
   const preparedDate = pdfDate(new Date().toISOString());

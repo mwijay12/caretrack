@@ -40,7 +40,8 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     router.replace(ROUTES.LOGIN);
   };
 
-  const centerTitle = settings?.centerName || "CareTrack Children's Center - Dar es Salaam";
+  const centerTitle = settings?.centerName || "Jerusalem Children's Home";
+  const logoSrc = settings?.logoURL || "/logo1.png";
   const displayName = profile?.name || user?.email || "User";
   const initials = getInitials(displayName);
   const roleLabel = isManager ? "Manager" : "Assistant";
@@ -63,10 +64,20 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
         >
           <Menu className="w-5 h-5" />
         </Button>
-        <div>
-          <p className="text-xs sm:text-sm font-bold text-gray-900 truncate max-w-[100px] xs:max-w-[140px] sm:max-w-xs md:max-w-sm tracking-tight">
-            {centerTitle}
-          </p>
+        <div className="flex items-center gap-2.5">
+          <img
+            src={logoSrc}
+            alt="Jerusalem Logo"
+            className="w-8 h-8 rounded-lg object-contain bg-slate-50 border border-slate-200 p-0.5"
+            onError={(e) => {
+              (e.target as HTMLElement).style.display = "none";
+            }}
+          />
+          <div>
+            <p className="text-xs sm:text-sm font-bold text-gray-900 truncate max-w-[120px] xs:max-w-[160px] sm:max-w-xs md:max-w-sm tracking-tight">
+              {centerTitle}
+            </p>
+          </div>
         </div>
       </div>
 

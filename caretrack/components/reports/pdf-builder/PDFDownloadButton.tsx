@@ -42,16 +42,37 @@ export default function PDFDownloadButton({
   const logDownload = async () => {
     try {
       if (!user) return;
+      const now = new Date().toISOString();
+      const reportTitle = data.reportTitle || "Monthly Progress Report";
+      const authorName = data.preparedBy || user.displayName || user.email || "Staff";
       await addDoc(collection(db, COLLECTIONS.GENERATED_REPORTS), {
-        title: data.reportTitle,
+        templateName: reportTitle,
+        title: reportTitle,
         type: "Monthly Progress Report",
-        dateFrom: data.dateFrom,
-        dateTo: data.dateTo,
-        preparedBy: data.preparedBy,
+        dateFrom: data.dateFrom || "",
+        dateTo: data.dateTo || "",
+        preparedBy: authorName,
         generatedBy: user.uid,
-        generatedAt: new Date().toISOString(),
-        childrenCount: data.children.length,
-        staffCount: data.staff.length,
+        generatedByName: authorName,
+        generatedAt: now,
+        createdAt: now,
+        status: "complete",
+        childrenCount: data.children?.length || 0,
+        staffCount: data.staff?.length || 0,
+        notes: data.notes || "",
+        centerName: data.centerSettings?.centerName || "Jerusalem Children's Home",
+        reportData: {
+          center_name: data.centerSettings?.centerName || "Jerusalem Children's Home",
+          report_date: new Date().toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+          }),
+          total_children: String(data.children?.length || 0),
+          total_staff: String(data.staff?.length || 0),
+          filled_by: authorName,
+          custom_notes: data.notes || "",
+        },
       });
       toast.success("PDF report downloaded & recorded in center history!");
     } catch (err) {

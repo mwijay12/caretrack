@@ -31,7 +31,7 @@ export async function fetchCenterSettings(): Promise<CenterSettings> {
 
     if (snapshot.exists()) {
       const data = snapshot.data();
-      const cName = data.centerName || data.name || "CareTrack Children's Center";
+      const cName = data.centerName || data.name || "Jerusalem Children's Home";
       const cAddr = data.centerAddress || data.address || "";
       const cPhone = data.centerPhone || data.phone || "";
       const cEmail = data.centerEmail || data.email || "";
@@ -48,22 +48,22 @@ export async function fetchCenterSettings(): Promise<CenterSettings> {
     }
 
     return {
-      centerName: "CareTrack Children's Center",
+      centerName: "Jerusalem Children's Home",
       centerAddress: "",
       centerPhone: "",
       centerEmail: "",
-      name: "CareTrack Children's Center",
+      name: "Jerusalem Children's Home",
       address: "",
       phone: "",
       email: "",
     };
   } catch {
     return {
-      centerName: "CareTrack Children's Center",
+      centerName: "Jerusalem Children's Home",
       centerAddress: "",
       centerPhone: "",
       centerEmail: "",
-      name: "CareTrack Children's Center",
+      name: "Jerusalem Children's Home",
       address: "",
       phone: "",
       email: "",

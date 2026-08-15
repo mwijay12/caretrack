@@ -153,13 +153,40 @@ export default function StaffProfile({
                     {staff.isActive ? "Active" : "Inactive"}
                   </Badge>
 
+                  {/* Staff Type Badge */}
                   <Badge
                     variant="outline"
-                    className="text-xs bg-violet-50 text-violet-700 border-violet-200"
+                    className={cn(
+                      "text-xs capitalize font-semibold px-2.5 py-0.5",
+                      staff.staffType === "volunteer"
+                        ? "bg-amber-50 text-amber-800 border-amber-300"
+                        : staff.staffType === "intern"
+                        ? "bg-indigo-50 text-indigo-800 border-indigo-300"
+                        : staff.staffType === "field_worker"
+                        ? "bg-teal-50 text-teal-800 border-teal-300"
+                        : "bg-violet-50 text-violet-700 border-violet-200"
+                    )}
                   >
-                    <Briefcase className="w-3 h-3 mr-1.5 inline-block" />
-                    {staff.position}
+                    {staff.staffType === "volunteer"
+                      ? "Volunteer"
+                      : staff.staffType === "intern"
+                      ? "Intern"
+                      : staff.staffType === "field_worker"
+                      ? "Field Worker"
+                      : "Permanent Staff"}
                   </Badge>
+
+                  {staff.dutyStation && (
+                    <Badge variant="secondary" className="bg-gray-100 text-gray-800 text-xs">
+                      📍 {staff.dutyStation}
+                    </Badge>
+                  )}
+
+                  {staff.contractId && (
+                    <Badge variant="outline" className="font-mono text-xs bg-purple-50 text-purple-700 border-purple-200">
+                      ID: {staff.contractId}
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
@@ -175,7 +202,7 @@ export default function StaffProfile({
                     className="border-violet-200 text-violet-700 hover:bg-violet-50"
                   >
                     <Pencil className="w-4 h-4 mr-2" />
-                    Edit
+                    Edit Profile
                   </Button>
                 )}
                 {can("staff:delete") && (
@@ -212,29 +239,49 @@ export default function StaffProfile({
           </CardContent>
         </Card>
 
-        {/* Role Information */}
-        <Card className="border shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-              <UserCircle className="w-4 h-4 text-violet-500" />
-              Role Information
+        {/* Employment Contract & Stationing */}
+        <Card className="border shadow-sm border-l-4 border-l-violet-500">
+          <CardHeader className="pb-3 bg-violet-50/40">
+            <CardTitle className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+              <Briefcase className="w-4 h-4 text-violet-600" />
+              Contract & Duty Station (Mkataba wa Kazi)
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-0 space-y-4">
-            <InfoRow
-              label="Position / Job Title"
-              value={staff.position}
-            />
+          <CardContent className="pt-4 space-y-4">
+            <InfoRow label="Duty Station / Location" value={staff.dutyStation || "Main Center - Block A"} />
             <Separator />
-            <InfoRow
-              label="Date Added"
-              value={formatDate(staff.createdAt)}
-            />
+            <div className="grid grid-cols-2 gap-4">
+              <InfoRow label="Contract ID" value={staff.contractId || "—"} />
+              <InfoRow
+                label="Staff Type"
+                value={
+                  staff.staffType === "volunteer"
+                    ? "Volunteer (Mjitoleo)"
+                    : staff.staffType === "intern"
+                    ? "Internship (Intern)"
+                    : staff.staffType === "field_worker"
+                    ? "Field Worker"
+                    : "Permanent Employee"
+                }
+              />
+            </div>
             <Separator />
-            <InfoRow
-              label="Last Updated"
-              value={formatDate(staff.updatedAt)}
-            />
+            <InfoRow label="Department / Unit" value={staff.department || "General"} />
+            {staff.supervisor && (
+              <>
+                <Separator />
+                <InfoRow label="Reporting Supervisor" value={staff.supervisor} />
+              </>
+            )}
+            {(staff.contractStartDate || staff.contractEndDate) && (
+              <>
+                <Separator />
+                <div className="grid grid-cols-2 gap-4">
+                  <InfoRow label="Contract Start" value={staff.contractStartDate ? formatDate(staff.contractStartDate) : "—"} />
+                  <InfoRow label="Contract End" value={staff.contractEndDate ? formatDate(staff.contractEndDate) : "Ongoing"} />
+                </div>
+              </>
+            )}
           </CardContent>
         </Card>
 

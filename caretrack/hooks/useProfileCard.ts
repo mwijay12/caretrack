@@ -10,8 +10,11 @@ import { getChildTimeline } from "@/lib/firebase/childTimeline";
 
 export interface ProfileCardData {
   // Child info
+  id?: string;
   childId: string;
+  name?: string;
   fullName: string;
+  dob?: string;
   dateOfBirth: string;
   age: number | null;
   gender: string;
@@ -20,6 +23,11 @@ export interface ProfileCardData {
   status: string;
   photoURL: string;
   educationLevel: string;
+  birthPlace?: string;
+  familyBackground?: string;
+  lifeStory?: string;
+  notes?: string;
+  healthInfo?: string;
   healthNotes: string;
   legalDocCount: number;
   timelineEventCount: number;
@@ -109,8 +117,11 @@ export function useProfileCard(child: Child | null): UseProfileCardReturn {
 
         // Build card data
         const data: ProfileCardData = {
+          id: child!.id,
           childId: child!.id,
+          name: child!.fullName || child!.name || "Unknown",
           fullName: child!.fullName || child!.name || "Unknown",
+          dob: dobStr || "",
           dateOfBirth: formatDate(dobStr),
           age,
           gender: child!.gender || "Not recorded",
@@ -119,6 +130,11 @@ export function useProfileCard(child: Child | null): UseProfileCardReturn {
           status: child!.status || "active",
           photoURL: child!.photoURL || "",
           educationLevel: child!.educationLevel || "Not recorded",
+          birthPlace: child!.birthPlace || "Tanzania",
+          familyBackground: child!.familyBackground || "",
+          lifeStory: child!.lifeStory || "",
+          notes: child!.notes || "",
+          healthInfo: healthSummary,
           healthNotes: healthSummary
             ? healthSummary.slice(0, 200) + (healthSummary.length > 200 ? "..." : "")
             : "",
@@ -127,11 +143,11 @@ export function useProfileCard(child: Child | null): UseProfileCardReturn {
           referenceNumber: refNumber,
 
           // Center
-          centerName: centerSettings.centerName || "CareTrack Children's Center - Dar es Salaam",
+          centerName: centerSettings.centerName || "Jerusalem Children's Home",
           centerAddress: centerSettings.centerAddress || "Plot 45, Mikocheni B, P.O. Box 9876, Dar es Salaam, Tanzania",
           centerPhone: centerSettings.centerPhone || "+255 754 123 456",
-          centerEmail: centerSettings.centerEmail || "info@carecentre-dar.or.tz",
-          centerLogoURL: centerSettings.logoURL || "",
+          centerEmail: centerSettings.centerEmail || "info@jerusalem-home.or.tz",
+          centerLogoURL: centerSettings.logoURL || "/logo1.png",
 
           // Meta
           generatedAt: format(new Date(), "dd MMMM yyyy 'at' HH:mm"),

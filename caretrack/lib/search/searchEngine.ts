@@ -249,25 +249,31 @@ export function applyReportsFilters(
 ): GeneratedReport[] {
   let result = [...reports];
 
-  if (filters.query.trim()) {
+  if (filters.query && filters.query.trim()) {
     const q = normalize(filters.query);
-    result = result.filter(
-      (r) =>
-        normalize(r.templateName).includes(q) ||
-        normalize(r.generatedByName).includes(q) ||
-        normalize(r.selectedChildName).includes(q)
-    );
+    result = result.filter((r) => {
+      const title = normalize(r.templateName || (r as any).title || "");
+      const author = normalize(r.generatedByName || (r as any).preparedBy || "");
+      const child = normalize(r.selectedChildName || "");
+      const center = normalize((r as any).centerName || "");
+      return title.includes(q) || author.includes(q) || child.includes(q) || center.includes(q);
+    });
   }
 
   if (filters.status !== "all") {
-    result = result.filter((r) => r.status === filters.status);
+    result = result.filter((r) => {
+      const status = r.status || "complete";
+      return status === filters.status;
+    });
   }
 
   result.sort((a, b) => {
+    const dateA = a.generatedAt || (a as any).createdAt || "";
+    const dateB = b.generatedAt || (b as any).createdAt || "";
     if (filters.sortBy === "newest") {
-      return (b.generatedAt || "").localeCompare(a.generatedAt || "");
+      return dateB.localeCompare(dateA);
     }
-    return (a.generatedAt || "").localeCompare(b.generatedAt || "");
+    return dateA.localeCompare(dateB);
   });
 
   return result;

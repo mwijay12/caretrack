@@ -10,14 +10,10 @@ import {
   Clock,
   AlertTriangle,
   LucideIcon,
+  Sparkles,
 } from "lucide-react";
 import { format, parseISO } from "date-fns";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -36,7 +32,31 @@ interface ExportCardProps {
   icon: LucideIcon;
   iconColor: string;
   iconBg: string;
+  accentColor?: "emerald" | "purple" | "teal" | "blue";
 }
+
+const ACCENT_MAP = {
+  emerald: {
+    btn: "bg-emerald-600 hover:bg-emerald-700",
+    header: "from-emerald-50/60 to-white border-emerald-100",
+    badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  },
+  purple: {
+    btn: "bg-purple-600 hover:bg-purple-700",
+    header: "from-purple-50/60 to-white border-purple-100",
+    badge: "bg-purple-50 text-purple-700 border-purple-200",
+  },
+  teal: {
+    btn: "bg-teal-600 hover:bg-teal-700",
+    header: "from-teal-50/60 to-white border-teal-100",
+    badge: "bg-teal-50 text-teal-700 border-teal-200",
+  },
+  blue: {
+    btn: "bg-blue-600 hover:bg-blue-700",
+    header: "from-blue-50/60 to-white border-blue-100",
+    badge: "bg-blue-50 text-blue-700 border-blue-200",
+  },
+};
 
 export default function ExportCard({
   type,
@@ -45,6 +65,7 @@ export default function ExportCard({
   icon: Icon,
   iconColor,
   iconBg,
+  accentColor = "blue",
 }: ExportCardProps) {
   const [showPreview, setShowPreview] = useState(false);
 
@@ -66,6 +87,8 @@ export default function ExportCard({
     refresh,
   } = useDataExport(type);
 
+  const accent = ACCENT_MAP[accentColor];
+
   const handleExport = async () => {
     if (selectedKeys.length === 0) {
       toast.error("Please select at least one column to export.");
@@ -77,7 +100,13 @@ export default function ExportCard({
     }
     await exportNow();
     toast.success(
-      `${recordCount} ${type} records exported as ${exportFormat.toUpperCase()}!`
+      `${recordCount} ${type} records exported as ${exportFormat.toUpperCase()}!`,
+      {
+        description:
+          exportFormat === "xlsx"
+            ? "Styled spreadsheet with colored headers & auto widths"
+            : "Universal CSV — opens in any spreadsheet app",
+      }
     );
   };
 
@@ -90,74 +119,64 @@ export default function ExportCard({
   };
 
   return (
-    <Card className="border border-gray-200 shadow-xs rounded-xl overflow-hidden">
-      <CardHeader className="pb-4 bg-white">
+    <Card className="border border-gray-200/80 shadow-sm rounded-2xl overflow-hidden">
+      {/* Colored header strip */}
+      <div className={cn("px-5 pt-5 pb-4 bg-gradient-to-r border-b", accent.header)}>
         <div className="flex items-start justify-between gap-3 flex-wrap">
           {/* Icon + title */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3.5">
             <div
               className={cn(
-                "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-gray-100",
+                "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-sm border border-white/50",
                 iconBg
               )}
             >
               <Icon className={cn("w-5 h-5", iconColor)} />
             </div>
             <div>
-              <CardTitle className="text-base font-bold text-gray-900">
-                {title}
-              </CardTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {description}
-              </p>
+              <h3 className="text-base font-bold text-gray-900">{title}</h3>
+              <p className="text-xs text-muted-foreground mt-0.5 max-w-md">{description}</p>
             </div>
           </div>
 
-          {/* Record count badge */}
+          {/* Record count + refresh */}
           <div className="flex items-center gap-2">
             {loading ? (
-              <Badge
-                variant="outline"
-                className="text-xs bg-gray-50 text-gray-400 border-gray-200"
-              >
-                Loading...
+              <Badge variant="outline" className="text-xs bg-gray-50 text-gray-400 border-gray-200 gap-1">
+                <Loader2 className="w-3 h-3 animate-spin" /> Loading…
               </Badge>
             ) : (
               <Badge
                 variant="outline"
-                className="text-xs bg-brand-50 text-brand-700 border-brand-200 font-semibold"
+                className={cn("text-xs font-bold px-2.5", accent.badge)}
               >
-                {recordCount} record{recordCount === 1 ? "" : "s"}
+                {recordCount} record{recordCount !== 1 ? "s" : ""}
               </Badge>
             )}
-
-            {/* Refresh */}
             <button
               onClick={refresh}
               disabled={loading}
               title="Refresh data"
-              className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-muted-foreground cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-white/70 transition-colors text-muted-foreground cursor-pointer"
             >
-              <RefreshCw
-                className={cn("w-3.5 h-3.5", loading && "animate-spin")}
-              />
+              <RefreshCw className={cn("w-3.5 h-3.5", loading && "animate-spin")} />
             </button>
           </div>
         </div>
 
-        {/* Last exported info */}
+        {/* Last exported */}
         {lastExported && (
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-2 pt-2 border-t border-gray-100">
-            <Clock className="w-3 h-3 text-gray-400" />
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-3 pt-3 border-t border-white/60">
+            <Clock className="w-3 h-3" />
             <span>Last exported: {formatLastExport(lastExported)}</span>
           </div>
         )}
-      </CardHeader>
+      </div>
 
-      <CardContent className="space-y-5 pt-2">
-        {/* Error notice */}
+      <CardContent className="space-y-5 pt-5 pb-5">
+        {/* Error */}
         {error && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-xl">
             <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
             <p className="text-xs text-red-700">{error}</p>
           </div>
@@ -165,11 +184,11 @@ export default function ExportCard({
 
         {/* Format selector */}
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-gray-700">Export Format</p>
-          <ExportFormatSelector
-            value={exportFormat}
-            onChange={setFormat}
-          />
+          <p className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-brand-500" />
+            Export Format
+          </p>
+          <ExportFormatSelector value={exportFormat} onChange={setFormat} />
         </div>
 
         <Separator />
@@ -189,7 +208,7 @@ export default function ExportCard({
         <button
           type="button"
           onClick={() => setShowPreview((s) => !s)}
-          className="w-full flex items-center justify-between text-xs font-semibold text-gray-700 hover:text-gray-900 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-between text-xs font-bold text-gray-700 hover:text-gray-900 transition-colors cursor-pointer group"
           disabled={loading || rows.length === 0}
         >
           <span className="flex items-center gap-1.5">
@@ -197,20 +216,21 @@ export default function ExportCard({
             {rows.length > 0 && (
               <Badge
                 variant="outline"
-                className="text-[10px] bg-gray-50 text-gray-500 border-gray-200"
+                className="text-[10px] bg-gray-50 text-gray-500 border-gray-200 font-normal"
               >
                 {rows.length} rows
               </Badge>
             )}
           </span>
-          {showPreview ? (
-            <ChevronUp className="w-4 h-4 text-gray-400" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400" />
-          )}
+          <span className="flex items-center gap-1 text-muted-foreground group-hover:text-gray-600">
+            {showPreview ? (
+              <>Hide <ChevronUp className="w-4 h-4" /></>
+            ) : (
+              <>Show <ChevronDown className="w-4 h-4" /></>
+            )}
+          </span>
         </button>
 
-        {/* Preview table */}
         {showPreview && (
           <div className="border border-gray-200 rounded-xl overflow-hidden">
             <ExportPreview
@@ -227,21 +247,16 @@ export default function ExportCard({
         {/* Export button */}
         <Button
           onClick={handleExport}
-          disabled={
-            loading ||
-            exporting ||
-            recordCount === 0 ||
-            selectedKeys.length === 0
-          }
+          disabled={loading || exporting || recordCount === 0 || selectedKeys.length === 0}
           className={cn(
-            "w-full h-11 text-sm font-bold gap-2 cursor-pointer",
-            "bg-brand-600 hover:bg-brand-700 text-white shadow-xs"
+            "w-full h-12 text-sm font-bold gap-2 cursor-pointer text-white shadow-sm transition-all",
+            accent.btn
           )}
         >
           {exporting ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Generating File...
+              Generating {exportFormat.toUpperCase()} file…
             </>
           ) : (
             <>
@@ -250,6 +265,13 @@ export default function ExportCard({
             </>
           )}
         </Button>
+
+        {/* Column selection hint */}
+        {selectedKeys.length === 0 && !loading && (
+          <p className="text-xs text-center text-amber-600">
+            ⚠️ Select at least one column above to enable export
+          </p>
+        )}
       </CardContent>
     </Card>
   );

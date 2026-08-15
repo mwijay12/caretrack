@@ -28,14 +28,17 @@ export default function StaffTable({ staff }: StaffTableProps) {
       <Table>
         <TableHeader>
           <TableRow className="bg-gray-50 hover:bg-gray-50">
-            <TableHead className="font-semibold text-gray-700 w-[260px]">
+            <TableHead className="font-semibold text-gray-700 w-[240px]">
               Staff Member
             </TableHead>
             <TableHead className="font-semibold text-gray-700">
-              Position
+              Type / Category
             </TableHead>
             <TableHead className="font-semibold text-gray-700">
-              Phone
+              Duty Station & Contract ID
+            </TableHead>
+            <TableHead className="font-semibold text-gray-700">
+              Position
             </TableHead>
             <TableHead className="font-semibold text-gray-700">
               Status
@@ -68,17 +71,50 @@ export default function StaffTable({ staff }: StaffTableProps) {
                 </div>
               </TableCell>
 
+              {/* Staff Type */}
+              <TableCell>
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    "text-[11px] font-semibold px-2 py-0.5 capitalize",
+                    member.staffType === "volunteer"
+                      ? "bg-amber-50 text-amber-800 border-amber-300"
+                      : member.staffType === "intern"
+                      ? "bg-indigo-50 text-indigo-800 border-indigo-300"
+                      : member.staffType === "field_worker"
+                      ? "bg-teal-50 text-teal-800 border-teal-300"
+                      : "bg-violet-50 text-violet-700 border-violet-200"
+                  )}
+                >
+                  {member.staffType === "volunteer"
+                    ? "Volunteer"
+                    : member.staffType === "intern"
+                    ? "Intern"
+                    : member.staffType === "field_worker"
+                    ? "Field Worker"
+                    : member.staffType === "contract"
+                    ? "Contract"
+                    : "Permanent"}
+                </Badge>
+              </TableCell>
+
+              {/* Station & Contract ID */}
+              <TableCell>
+                <div className="space-y-0.5 text-xs">
+                  <span className="font-medium text-gray-800 block">
+                    📍 {member.dutyStation || "Main Center"}
+                  </span>
+                  {member.contractId && (
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      ID: {member.contractId}
+                    </span>
+                  )}
+                </div>
+              </TableCell>
+
               {/* Position */}
               <TableCell className="text-sm text-gray-600">
                 {member.position}
-              </TableCell>
-
-              {/* Phone */}
-              <TableCell>
-                <div className="flex items-center gap-1.5 text-sm text-gray-600">
-                  <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                  <span>{member.phone || "—"}</span>
-                </div>
               </TableCell>
 
               {/* Status */}

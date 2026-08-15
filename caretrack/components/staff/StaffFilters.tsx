@@ -15,6 +15,7 @@ export interface StaffFilterState {
   search: string;
   status: string;
   position: string;
+  staffType: string;
 }
 
 interface StaffFiltersProps {
@@ -35,21 +36,22 @@ export default function StaffFilters({
   const hasActiveFilters =
     filters.search ||
     filters.status !== "all" ||
-    filters.position !== "all";
+    filters.position !== "all" ||
+    (filters.staffType && filters.staffType !== "all");
 
   const handleReset = () => {
-    onFiltersChange({ search: "", status: "all", position: "all" });
+    onFiltersChange({ search: "", status: "all", position: "all", staffType: "all" });
   };
 
   return (
     <div className="space-y-3">
       {/* Controls row */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
         {/* Search */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
-            placeholder="Search by name or position..."
+            placeholder="Search by name, position, or duty station..."
             value={filters.search}
             onChange={(e) =>
               onFiltersChange({ ...filters, search: e.target.value })
@@ -66,6 +68,26 @@ export default function StaffFilters({
           )}
         </div>
 
+        {/* Staff Category filter */}
+        <Select
+          value={filters.staffType || "all"}
+          onValueChange={(value) =>
+            onFiltersChange({ ...filters, staffType: value })
+          }
+        >
+          <SelectTrigger className="w-full sm:w-44 h-10">
+            <SelectValue placeholder="All Categories" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            <SelectItem value="permanent">Permanent Staff</SelectItem>
+            <SelectItem value="volunteer">Volunteers (Wajitoleo)</SelectItem>
+            <SelectItem value="intern">Internships (Interns)</SelectItem>
+            <SelectItem value="field_worker">Field Workers</SelectItem>
+            <SelectItem value="contract">Fixed Contract</SelectItem>
+          </SelectContent>
+        </Select>
+
         {/* Position filter */}
         <Select
           value={filters.position}
@@ -73,7 +95,7 @@ export default function StaffFilters({
             onFiltersChange({ ...filters, position: value })
           }
         >
-          <SelectTrigger className="w-full sm:w-44 h-10">
+          <SelectTrigger className="w-full sm:w-40 h-10">
             <SelectValue placeholder="All Positions" />
           </SelectTrigger>
           <SelectContent>
@@ -93,7 +115,7 @@ export default function StaffFilters({
             onFiltersChange({ ...filters, status: value })
           }
         >
-          <SelectTrigger className="w-full sm:w-36 h-10">
+          <SelectTrigger className="w-full sm:w-32 h-10">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>

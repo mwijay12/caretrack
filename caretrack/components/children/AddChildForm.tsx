@@ -39,6 +39,9 @@ const addChildSchema = z.object({
   gender: z.enum(["male", "female", "other"]),
   admissionDate: z.string().min(1, "Admission date is required"),
   educationLevel: z.string().min(2, "Education level is required").max(100),
+  birthPlace: z.string().max(150, "Birth place is too long").optional(),
+  familyBackground: z.string().max(3000, "Background is too long").optional(),
+  lifeStory: z.string().max(5000, "Life story is too long").optional(),
   healthInfo: z.string().max(1000, "Health information is too long").optional(),
   notes: z.string().max(1000, "Notes are too long").optional(),
 });
@@ -115,6 +118,9 @@ export default function AddChildForm() {
       const now = new Date().toISOString();
       const sanitizedName = stripHtml(data.fullName);
       const sanitizedEdu = stripHtml(data.educationLevel);
+      const sanitizedBirthPlace = stripHtml(data.birthPlace || "");
+      const sanitizedFamily = stripHtml(data.familyBackground || "");
+      const sanitizedStory = stripHtml(data.lifeStory || "");
       const sanitizedHealth = stripHtml(data.healthInfo || "");
       const sanitizedNotes = stripHtml(data.notes || "");
 
@@ -125,7 +131,11 @@ export default function AddChildForm() {
         gender: data.gender,
         admissionDate: data.admissionDate,
         educationLevel: sanitizedEdu,
+        birthPlace: sanitizedBirthPlace,
+        familyBackground: sanitizedFamily,
+        lifeStory: sanitizedStory,
         healthInfo: sanitizedHealth,
+        healthNotes: sanitizedHealth,
         notes: sanitizedNotes,
         status: "active" as const,
         createdAt: now,
@@ -307,33 +317,70 @@ export default function AddChildForm() {
                 </FormField>
               </div>
 
+              {/* Birth Place */}
+              <FormField
+                label="Birthplace (Alizaliwa Wapi)"
+                error={errors.birthPlace?.message}
+                hint="Hospital, village, ward, district or region where child was born"
+              >
+                <Input
+                  placeholder="e.g. Amana Hospital, Ilala, Dar es Salaam / Mbeya"
+                  disabled={isSubmitting}
+                  className="h-10"
+                  {...register("birthPlace")}
+                />
+              </FormField>
+
               {/* Health Information */}
               <FormField
-                label="Health & Medical Notes"
+                label="Health & Medical Overview"
                 error={errors.healthInfo?.message}
                 hint="Allergies, chronic conditions, required medications, etc."
               >
                 <Textarea
-                  placeholder="e.g. Asthma, allergic to peanuts..."
-                  rows={3}
+                  placeholder="e.g. Asthma, allergic to peanuts, fully vaccinated..."
+                  rows={2}
                   disabled={isSubmitting}
                   className="resize-none"
                   {...register("healthInfo")}
                 />
               </FormField>
+            </CardContent>
+          </Card>
 
-              {/* Additional Notes */}
+          {/* Child Story & Background Card */}
+          <Card className="border shadow-sm border-l-4 border-l-amber-500">
+            <CardHeader className="pb-3 bg-amber-50/40">
+              <CardTitle className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                <span className="text-base">📖</span> Child Story & Family Narrative (Hadithi ya Mtoto)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-4">
               <FormField
-                label="General Notes"
-                error={errors.notes?.message}
-                hint="Family background, special recommendations, or notes."
+                label="Family & Origin Background"
+                error={errors.familyBackground?.message}
+                hint="Family circumstance, living situation, parents/relatives background before center admission."
               >
                 <Textarea
-                  placeholder="Additional background or comments..."
+                  placeholder="Detailed background of the child's family and reasons for center admission..."
                   rows={3}
                   disabled={isSubmitting}
                   className="resize-none"
-                  {...register("notes")}
+                  {...register("familyBackground")}
+                />
+              </FormField>
+
+              <FormField
+                label="Structured Life Story & Aspirations"
+                error={errors.lifeStory?.message}
+                hint="Narrate the child's life journey, strengths, talents, personality, milestones, and dreams."
+              >
+                <Textarea
+                  placeholder="The child's journey, milestones, favorite hobbies, character strengths, dreams..."
+                  rows={4}
+                  disabled={isSubmitting}
+                  className="resize-none"
+                  {...register("lifeStory")}
                 />
               </FormField>
             </CardContent>

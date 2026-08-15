@@ -22,11 +22,11 @@ import { uploadCenterLogoCloudinary } from "@/lib/cloudinary";
 // ─── Default center settings ──────────────────────────────────────────────────
 
 export const DEFAULT_CENTER_SETTINGS: CenterSettings = {
-  centerName: "CareTrack Children's Center - Dar es Salaam",
+  centerName: "Jerusalem Children's Home",
   centerAddress: "Plot 45, Mikocheni B, P.O. Box 9876, Dar es Salaam, Tanzania",
   centerPhone: "+255 754 123 456",
-  centerEmail: "info@carecentre-dar.or.tz",
-  logoURL: "",
+  centerEmail: "info@jerusalem-home.or.tz",
+  logoURL: "/logo1.png",
   logoStoragePath: "",
   dateFormat: "DD/MM/YYYY",
   updatedAt: new Date().toISOString(),

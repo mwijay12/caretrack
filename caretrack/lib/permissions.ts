@@ -10,6 +10,23 @@ export type Permission =
   | "children:delete"
   | "children:upload_docs"
   | "children:delete_docs"
+  // Care Plans
+  | "careplans:view"
+  | "careplans:create"
+  | "careplans:edit"
+  | "careplans:delete"
+  // Healthcare
+  | "healthcare:view"
+  | "healthcare:edit"
+  // Social Work & Visitors
+  | "social_work:view"
+  | "social_work:manage"
+  // Stock / Consumables
+  | "stock:view"
+  | "stock:manage"
+  | "stock:transact"
+  // Analytics
+  | "analytics:view"
   // Staff
   | "staff:view"
   | "staff:add"
@@ -40,6 +57,23 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "children:delete",
     "children:upload_docs",
     "children:delete_docs",
+    // Care Plans — full access
+    "careplans:view",
+    "careplans:create",
+    "careplans:edit",
+    "careplans:delete",
+    // Healthcare — full access
+    "healthcare:view",
+    "healthcare:edit",
+    // Social Work — full access
+    "social_work:view",
+    "social_work:manage",
+    // Stock — full access
+    "stock:view",
+    "stock:manage",
+    "stock:transact",
+    // Analytics — full access
+    "analytics:view",
     // Staff — full access
     "staff:view",
     "staff:add",
@@ -65,6 +99,22 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "children:add",
     "children:edit",
     "children:upload_docs",
+    // Care Plans — full create & edit
+    "careplans:view",
+    "careplans:create",
+    "careplans:edit",
+    "careplans:delete",
+    // Healthcare — full view & edit
+    "healthcare:view",
+    "healthcare:edit",
+    // Social Work — full casework & visitor management
+    "social_work:view",
+    "social_work:manage",
+    // Stock — view & log transactions (usage / requisition)
+    "stock:view",
+    "stock:transact",
+    // Analytics — view
+    "analytics:view",
     // Staff — read only
     "staff:view",
     // Reports — fill and export
@@ -75,14 +125,23 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "settings:view_own",
   ],
   assistant: [
-    // Children — read only
+    // Children — read only, upload docs
     "children:view",
+    "children:upload_docs",
+    // Care Plans & Healthcare — view
+    "careplans:view",
+    "healthcare:view",
+    "social_work:view",
+    // Stock — read only
+    "stock:view",
+    "stock:transact",
+    // Analytics — read only
+    "analytics:view",
     // Staff — read only
     "staff:view",
-    // Reports — fill and export only
+    // Reports — fill only
     "reports:view",
     "reports:fill",
-    "reports:export",
     // Settings — own profile only
     "settings:view_own",
   ],

@@ -27,6 +27,8 @@ import { useOfflineWrite } from "@/hooks/useOfflineWrite";
 import { ROUTES } from "@/constants";
 import { cn } from "@/lib/utils";
 
+import { StaffType } from "@/types";
+
 // ─── Validation Schema ─────────────────────────────────────────────────────────
 
 const addStaffSchema = z.object({
@@ -38,6 +40,20 @@ const addStaffSchema = z.object({
     .string()
     .min(2, "Position is required")
     .max(100, "Position name is too long"),
+  staffType: z.enum([
+    "permanent",
+    "contract",
+    "volunteer",
+    "intern",
+    "field_worker",
+    "part_time",
+  ]),
+  contractId: z.string().max(50).optional(),
+  dutyStation: z.string().min(2, "Duty station is required").max(100),
+  department: z.string().max(100).optional(),
+  contractStartDate: z.string().optional(),
+  contractEndDate: z.string().optional(),
+  supervisor: z.string().max(100).optional(),
   phone: z
     .string()
     .min(7, "Please enter a valid phone number")
@@ -122,7 +138,10 @@ export default function AddStaffForm() {
   } = useForm<AddStaffFormValues>({
     resolver: zodResolver(addStaffSchema),
     defaultValues: {
+      staffType: "permanent",
+      dutyStation: "Main Center - Block A",
       isActive: true,
+      contractStartDate: new Date().toISOString().split("T")[0],
     },
   });
 
@@ -236,7 +255,7 @@ export default function AddStaffForm() {
           <Card className="border shadow-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold text-gray-700">
-                Staff Information
+                Personal & Role Information
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-0 space-y-4">
@@ -257,98 +276,220 @@ export default function AddStaffForm() {
                 />
               </FormField>
 
-              {/* Position */}
-              <FormField
-                label="Position / Job Title"
-                required
-                error={errors.position?.message}
-                hint="The staff member's role at the center"
-              >
-                <div className="relative">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Staff Type / Category */}
+                <FormField
+                  label="Staff Category / Type"
+                  required
+                  error={errors.staffType?.message}
+                >
+                  <Select
+                    defaultValue="permanent"
+                    onValueChange={(val: StaffType) =>
+                      setValue("staffType", val, { shouldValidate: true })
+                    }
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger className="h-10">
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="permanent">Permanent Employee</SelectItem>
+                      <SelectItem value="volunteer">Volunteer</SelectItem>
+                      <SelectItem value="intern">Internship / Student</SelectItem>
+                      <SelectItem value="field_worker">Field Worker</SelectItem>
+                      <SelectItem value="contract">Fixed Term Contract</SelectItem>
+                      <SelectItem value="part_time">Part-Time / Consultant</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormField>
+
+                {/* Position */}
+                <FormField
+                  label="Position / Job Title"
+                  required
+                  error={errors.position?.message}
+                  hint="Job title at the center"
+                >
+                  <div className="relative">
+                    <Input
+                      placeholder="e.g. Social Worker, Field Officer, Nurse"
+                      disabled={isSubmitting}
+                      className={cn(
+                        "h-10",
+                        errors.position && "border-red-400"
+                      )}
+                      {...register("position")}
+                      onFocus={() => setShowPositionHints(true)}
+                      onBlur={() =>
+                        setTimeout(() => setShowPositionHints(false), 200)
+                      }
+                    />
+                    {/* Position hints dropdown */}
+                    {showPositionHints && !positionValue && (
+                      <div className="absolute z-10 top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg overflow-hidden">
+                        <p className="text-xs text-muted-foreground px-3 py-2 border-b bg-gray-50">
+                          Common positions — click to select
+                        </p>
+                        <div className="max-h-40 overflow-y-auto">
+                          {COMMON_POSITIONS.map((pos) => (
+                            <button
+                              key={pos}
+                              type="button"
+                              className="w-full text-left px-3 py-2 text-sm hover:bg-violet-50 hover:text-violet-700 transition-colors"
+                              onMouseDown={() => {
+                                setValue("position", pos, {
+                                  shouldValidate: true,
+                                });
+                                setShowPositionHints(false);
+                              }}
+                            >
+                              {pos}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </FormField>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Phone */}
+                <FormField
+                  label="Phone Number"
+                  required
+                  error={errors.phone?.message}
+                >
                   <Input
-                    placeholder="e.g. House Parent, Social Worker, Nurse"
+                    type="tel"
+                    placeholder="e.g. +255 700 000 000"
                     disabled={isSubmitting}
                     className={cn(
                       "h-10",
-                      errors.position && "border-red-400"
+                      errors.phone && "border-red-400"
                     )}
-                    {...register("position")}
-                    onFocus={() => setShowPositionHints(true)}
-                    onBlur={() =>
-                      setTimeout(() => setShowPositionHints(false), 200)
-                    }
+                    {...register("phone")}
                   />
-                  {/* Position hints dropdown */}
-                  {showPositionHints && !positionValue && (
-                    <div className="absolute z-10 top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg overflow-hidden">
-                      <p className="text-xs text-muted-foreground px-3 py-2 border-b bg-gray-50">
-                        Common positions — click to select
-                      </p>
-                      <div className="max-h-40 overflow-y-auto">
-                        {COMMON_POSITIONS.map((pos) => (
-                          <button
-                            key={pos}
-                            type="button"
-                            className="w-full text-left px-3 py-2 text-sm hover:bg-violet-50 hover:text-violet-700 transition-colors"
-                            onMouseDown={() => {
-                              setValue("position", pos, {
-                                shouldValidate: true,
-                              });
-                              setShowPositionHints(false);
-                            }}
-                          >
-                            {pos}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </FormField>
+                </FormField>
 
-              {/* Phone */}
-              <FormField
-                label="Phone Number"
-                required
-                error={errors.phone?.message}
-                hint="Include country code for international numbers"
-              >
-                <Input
-                  type="tel"
-                  placeholder="e.g. +1 234 567 8900"
-                  disabled={isSubmitting}
-                  className={cn(
-                    "h-10",
-                    errors.phone && "border-red-400"
-                  )}
-                  {...register("phone")}
-                />
-              </FormField>
-
-              {/* Status */}
-              <FormField
-                label="Employment Status"
-                required
-                error={errors.isActive ? "Status is required" : undefined}
-              >
-                <Select
-                  defaultValue="true"
-                  onValueChange={(val) =>
-                    setValue("isActive", val === "true", {
-                      shouldValidate: true,
-                    })
-                  }
-                  disabled={isSubmitting}
+                {/* Status */}
+                <FormField
+                  label="Employment Status"
+                  required
+                  error={errors.isActive ? "Status is required" : undefined}
                 >
-                  <SelectTrigger className="h-10">
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="true">Active</SelectItem>
-                    <SelectItem value="false">Inactive</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FormField>
+                  <Select
+                    defaultValue="true"
+                    onValueChange={(val) =>
+                      setValue("isActive", val === "true", {
+                        shouldValidate: true,
+                      })
+                    }
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger className="h-10">
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="true">Active</SelectItem>
+                      <SelectItem value="false">Inactive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormField>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Employment Contract & Stationing Card */}
+          <Card className="border shadow-sm border-l-4 border-l-violet-600">
+            <CardHeader className="pb-3 bg-violet-50/40">
+              <CardTitle className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                <span className="text-base">📄</span> Employment Contract & Stationing (Mkataba wa Kazi & Kituo)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  label="Duty Station / Location (Kituo cha Kazi)"
+                  required
+                  error={errors.dutyStation?.message}
+                  hint="Where this person is stationed / deployed"
+                >
+                  <Input
+                    placeholder="e.g. Main Center Block A / Outreach Zone 3 / Morogoro Field"
+                    disabled={isSubmitting}
+                    className="h-10"
+                    {...register("dutyStation")}
+                  />
+                </FormField>
+
+                <FormField
+                  label="Contract ID / Number (Nambari ya Mkataba)"
+                  error={errors.contractId?.message}
+                  hint="Unique contract identifier"
+                >
+                  <Input
+                    placeholder="e.g. CT-VOL-2026-004 / CT-PERM-012"
+                    disabled={isSubmitting}
+                    className="h-10 font-mono text-xs uppercase"
+                    {...register("contractId")}
+                  />
+                </FormField>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  label="Department / Unit"
+                  error={errors.department?.message}
+                  hint="e.g. Social Welfare, Healthcare, Nutrition, Field Outreach"
+                >
+                  <Input
+                    placeholder="e.g. Social Welfare & Child Protection"
+                    disabled={isSubmitting}
+                    className="h-10"
+                    {...register("department")}
+                  />
+                </FormField>
+
+                <FormField
+                  label="Reporting Supervisor"
+                  error={errors.supervisor?.message}
+                >
+                  <Input
+                    placeholder="e.g. Fatma Salum / Center Director"
+                    disabled={isSubmitting}
+                    className="h-10"
+                    {...register("supervisor")}
+                  />
+                </FormField>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  label="Contract Start Date"
+                  error={errors.contractStartDate?.message}
+                >
+                  <Input
+                    type="date"
+                    disabled={isSubmitting}
+                    className="h-10"
+                    {...register("contractStartDate")}
+                  />
+                </FormField>
+
+                <FormField
+                  label="Contract End Date (if applicable)"
+                  error={errors.contractEndDate?.message}
+                >
+                  <Input
+                    type="date"
+                    disabled={isSubmitting}
+                    className="h-10"
+                    {...register("contractEndDate")}
+                  />
+                </FormField>
+              </div>
             </CardContent>
           </Card>
 

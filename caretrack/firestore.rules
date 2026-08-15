@@ -105,6 +105,62 @@ service cloud.firestore {
     }
 
     // ═══════════════════════════════════════════════════
+    // CARE PLANS COLLECTION
+    // ═══════════════════════════════════════════════════
+
+    match /carePlans/{planId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // INVENTORY & STOCK TRANSACTIONS
+    // ═══════════════════════════════════════════════════
+
+    match /inventory/{itemId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /inventoryTransactions/{transactionId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // HEALTHCARE RECORDS & PROFILES
+    // ═══════════════════════════════════════════════════
+
+    match /healthRecords/{recordId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /healthProfiles/{profileId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // SOCIAL WORK, VISITORS & INFANT DEVELOPMENT
+    // ═══════════════════════════════════════════════════
+
+    match /socialVisitors/{visitorId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /socialAffairs/{childId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /infantDevelopment/{childId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /homeVisits/{visitId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /donationPledges/{pledgeId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // ═══════════════════════════════════════════════════
     // DENY ALL OTHER COLLECTIONS
     // ═══════════════════════════════════════════════════
 

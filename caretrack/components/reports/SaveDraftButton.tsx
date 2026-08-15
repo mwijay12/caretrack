@@ -56,7 +56,7 @@ export default function SaveDraftButton({
         selectedChildId: selectedChild?.id || "",
         selectedChildName: selectedChild?.name || "",
         reportData,
-        centerName: centerName || "CareTrack Children's Center",
+        centerName: centerName || "Jerusalem Children's Home",
       });
 
       setSavedReportId(reportId);

@@ -32,6 +32,7 @@ import ProfileCardSkeleton from "./ProfileCardSkeleton";
 import PhysicalIDCard from "./PhysicalIDCard";
 import PhysicalIDCardBack from "./PhysicalIDCardBack";
 import IDCardPrintSheet from "./IDCardPrintSheet";
+import ChildSponsorshipCard from "./ChildSponsorshipCard";
 import { useProfileCard } from "@/hooks/useProfileCard";
 import {
   exportCardAsPDF,
@@ -39,10 +40,11 @@ import {
   exportIDCardAsPNG,
   exportPrintSheetAsPDF,
 } from "@/lib/print/profileCardPrinter";
+import { exportElementAsPDF, exportElementAsPNG } from "@/lib/export/pdfExporter";
 import { Child } from "@/types";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, Sparkles, Heart } from "lucide-react";
 
 interface ProfileCardModalProps {
   open: boolean;
@@ -50,7 +52,7 @@ interface ProfileCardModalProps {
   child: Child;
 }
 
-type ActiveFormat = "a4" | "id-card" | "physical-id";
+type ActiveFormat = "sponsorship" | "a4" | "id-card" | "physical-id";
 type PhysicalView = "front" | "back" | "sheet";
 
 export default function ProfileCardModal({
@@ -58,11 +60,12 @@ export default function ProfileCardModal({
   onClose,
   child,
 }: ProfileCardModalProps) {
-  const [activeFormat, setActiveFormat] = useState<ActiveFormat>("a4");
+  const [activeFormat, setActiveFormat] = useState<ActiveFormat>("sponsorship");
   const [physicalView, setPhysicalView] = useState<PhysicalView>("front");
   const [exporting, setExporting] = useState(false);
   const [exportSuccess, setExportSuccess] = useState(false);
 
+  const sponsorRef = useRef<HTMLDivElement>(null);
   const a4Ref = useRef<HTMLDivElement>(null);
   const idRef = useRef<HTMLDivElement>(null);
   const physFrontRef = useRef<HTMLDivElement>(null);
@@ -82,7 +85,12 @@ export default function ProfileCardModal({
     setExportSuccess(false);
 
     try {
-      if (activeFormat === "physical-id") {
+      if (activeFormat === "sponsorship" && sponsorRef.current) {
+        await exportElementAsPNG(
+          sponsorRef.current,
+          `${child.fullName || child.name}_Sponsorship_Card`
+        );
+      } else if (activeFormat === "physical-id") {
         if (physicalView === "back" && physBackRef.current) {
           await exportIDCardAsPNG(physBackRef.current, child.fullName || child.name, "back");
         } else if (physFrontRef.current) {
@@ -91,7 +99,7 @@ export default function ProfileCardModal({
       } else if (activeFormat === "id-card" && idRef.current) {
         await exportIDCardAsPNG(idRef.current, child.fullName || child.name, "compact");
       } else if (a4Ref.current) {
-        await exportIDCardAsPNG(a4Ref.current, child.fullName || child.name, "a4");
+        await exportElementAsPNG(a4Ref.current, `${child.fullName || child.name}_Profile_Card`);
       }
       setExportSuccess(true);
       toast.success("Crisp PNG card image downloaded!");
@@ -110,10 +118,19 @@ export default function ProfileCardModal({
     setExportSuccess(false);
 
     try {
-      if (activeFormat === "a4" && a4Ref.current) {
-        await exportCardAsPDF(a4Ref.current, {
-          fileName: child.fullName || child.name,
-          format: "a4",
+      if (activeFormat === "sponsorship" && sponsorRef.current) {
+        await exportElementAsPDF(sponsorRef.current, {
+          fileName: `${child.fullName || child.name}_Sponsorship_Dossier`,
+          margin: 8,
+          quality: 2.5,
+        });
+        setExportSuccess(true);
+        toast.success("Sponsorship Dossier PDF downloaded!");
+      } else if (activeFormat === "a4" && a4Ref.current) {
+        await exportElementAsPDF(a4Ref.current, {
+          fileName: `${child.fullName || child.name}_Profile_A4`,
+          margin: 8,
+          quality: 2.5,
         });
         setExportSuccess(true);
         toast.success("A4 card PDF downloaded!");
@@ -163,7 +180,7 @@ export default function ProfileCardModal({
         <DialogHeader className="px-6 pt-5 pb-4 border-b border-gray-100 shrink-0">
           <DialogTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
             <FileText className="w-4 h-4 text-brand-600" />
-            Profile Card — {child.fullName || child.name}
+            Profile & Sponsorship Dossier — {child.fullName || child.name}
           </DialogTitle>
         </DialogHeader>
 
@@ -177,11 +194,18 @@ export default function ProfileCardModal({
             >
               <TabsList className="bg-gray-100 border border-gray-200 p-1 h-auto rounded-lg">
                 <TabsTrigger
+                  value="sponsorship"
+                  className="text-xs px-3 py-1.5 rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-brand-700 flex items-center gap-1.5"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-brand-600" />
+                  Sponsor Dossier (Hadithi)
+                </TabsTrigger>
+                <TabsTrigger
                   value="a4"
                   className="text-xs px-3 py-1.5 rounded-md data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-brand-700 flex items-center gap-1.5"
                 >
                   <FileText className="w-3 h-3" />
-                  Full A4
+                  Full A4 Profile
                 </TabsTrigger>
                 <TabsTrigger
                   value="id-card"
@@ -328,6 +352,16 @@ export default function ProfileCardModal({
               </div>
             ) : cardData ? (
               <div className="w-full max-w-full overflow-x-auto flex justify-center">
+                {/* Child Sponsorship Dossier preview */}
+                <div
+                  className={cn(
+                    "shadow-xl rounded-sm overflow-hidden bg-white max-w-full overflow-x-auto my-2",
+                    activeFormat !== "sponsorship" && "hidden"
+                  )}
+                >
+                  <ChildSponsorshipCard ref={sponsorRef} data={cardData} />
+                </div>
+
                 {/* A4 preview */}
                 <div
                   className={cn(

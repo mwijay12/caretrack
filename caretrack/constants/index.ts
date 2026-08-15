@@ -3,13 +3,20 @@ export const APP_DESCRIPTION = "Children's Home Center Management System";
 
 export const ROLES = {
   MANAGER: "manager",
+  SOCIAL_WORKER: "social_worker",
   ASSISTANT: "assistant",
 } as const;
 
 export const ROUTES = {
   LOGIN: "/login",
   DASHBOARD: "/dashboard",
+  ANALYTICS: "/dashboard/analytics",
   CHILDREN: "/dashboard/children",
+  CARE_PLANS: "/dashboard/care-plans",
+  HEALTHCARE: "/dashboard/healthcare",
+  SOCIAL_WORK: "/dashboard/social-work",
+  FIELD_WORK: "/dashboard/field-work",
+  STOCK: "/dashboard/stock",
   STAFF: "/dashboard/staff",
   ACCOUNTS: "/dashboard/accounts",
   REPORTS: "/dashboard/reports",
@@ -42,6 +49,16 @@ export const COLLECTIONS = {
   TEMPLATES: "reportTemplates",
   GENERATED_REPORTS: "generatedReports",
   SETTINGS: "settings",
+  CARE_PLANS: "carePlans",
+  INVENTORY: "inventory",
+  INVENTORY_TRANSACTIONS: "inventoryTransactions",
+  HEALTH_RECORDS: "healthRecords",
+  HEALTH_PROFILES: "healthProfiles",
+  SOCIAL_VISITORS: "socialVisitors",
+  SOCIAL_AFFAIRS: "socialAffairs",
+  INFANT_DEVELOPMENT: "infantDevelopment",
+  HOME_VISITS: "homeVisits",
+  DONATION_PLEDGES: "donationPledges",
   CHILD_TIMELINE: "timeline",
   CHILD_EDUCATION: "education",
   CHILD_AI_SUMMARIES: "aiSummaries",

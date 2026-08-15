@@ -46,7 +46,7 @@ async function applyOperation(operation: QueuedOperation): Promise<void> {
     syncedFromQueue: true,
   };
 
-  if (type.startsWith("ADD_")) {
+  if (type.startsWith("ADD_") || type.startsWith("LOG_") || type.startsWith("CREATE_")) {
     await addDoc(collection(db, collectionPath), writeData);
   } else if (documentId) {
     const docRef = doc(db, collectionPath, documentId);

@@ -15,6 +15,7 @@ import { useState } from "react";
 import { Database, Sparkles, AlertCircle, WifiOff } from "lucide-react";
 import { seedInitialDatabase } from "@/lib/firebase/seed";
 import { useAuthContext } from "@/context/AuthContext";
+import PresentationCharts from "@/components/analytics/PresentationCharts";
 
 function AccessAlertHandler() {
   const searchParams = useSearchParams();
@@ -146,8 +147,13 @@ export default function DashboardPage() {
         <StatsGrid stats={dashboardStats} loading={false} />
       </div>
 
+      {/* Presentation Charts & Analytics Overview */}
+      <div className="animate-fade-in-up" style={{ animationDelay: '400ms', animationFillMode: 'both' }}>
+        <PresentationCharts />
+      </div>
+
       {/* Bottom section — recent admissions + quick actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in-up" style={{ animationDelay: '450ms', animationFillMode: 'both' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in-up" style={{ animationDelay: '500ms', animationFillMode: 'both' }}>
         <div className="lg:col-span-2">
           <RecentAdmissions admissions={recentAdmissionsList} loading={false} />
         </div>

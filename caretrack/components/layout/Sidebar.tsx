@@ -15,6 +15,12 @@ import {
   ChevronLeft,
   ChevronRight,
   RefreshCw,
+  Target,
+  Heart,
+  Package,
+  Presentation,
+  HeartHandshake,
+  Home,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { APP_NAME, ROUTES } from "@/constants";
@@ -28,13 +34,49 @@ const navItems = [
     managerOnly: false,
   },
   {
+    label: "Presentation Analytics",
+    href: ROUTES.ANALYTICS,
+    icon: Presentation,
+    managerOnly: false,
+  },
+  {
     label: "Children",
     href: ROUTES.CHILDREN,
     icon: Users,
     managerOnly: false,
   },
   {
-    label: "Staff",
+    label: "Care Plans",
+    href: ROUTES.CARE_PLANS,
+    icon: Target,
+    managerOnly: false,
+  },
+  {
+    label: "Healthcare & Clinic",
+    href: ROUTES.HEALTHCARE,
+    icon: Heart,
+    managerOnly: false,
+  },
+  {
+    label: "Social Work & Visitors",
+    href: ROUTES.SOCIAL_WORK,
+    icon: HeartHandshake,
+    managerOnly: false,
+  },
+  {
+    label: "Field Work",
+    href: ROUTES.FIELD_WORK,
+    icon: Home,
+    managerOnly: false,
+  },
+  {
+    label: "Consumables Stock",
+    href: ROUTES.STOCK,
+    icon: Package,
+    managerOnly: false,
+  },
+  {
+    label: "Staff & Contracts",
     href: ROUTES.STAFF,
     icon: UserCircle,
     managerOnly: false,
@@ -111,13 +153,27 @@ export default function Sidebar() {
       {/* Header & Logo */}
       <div className="flex items-center justify-between h-16 px-4 border-b border-brand-800">
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center shrink-0 shadow-sm transition-transform hover:scale-105">
-            <ShieldCheck className="w-5 h-5 text-white" />
+          <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 shadow-sm transition-transform hover:scale-105 overflow-hidden p-0.5 border border-white/20">
+            <img
+              src="/logo1.png"
+              alt="Jerusalem Logo"
+              className="w-full h-full object-contain"
+              onError={(e) => {
+                // If image fails, replace with Shield icon
+                (e.target as HTMLElement).style.display = "none";
+              }}
+            />
+            <ShieldCheck className="w-5 h-5 text-white hidden" />
           </div>
           {!collapsed && (
-            <span className="text-lg font-bold tracking-tight whitespace-nowrap opacity-100 transition-opacity duration-200">
-              {APP_NAME}
-            </span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-base font-bold tracking-tight whitespace-nowrap opacity-100 transition-opacity duration-200 text-white">
+                {APP_NAME}
+              </span>
+              <span className="text-[10px] text-brand-300 font-medium truncate">
+                Jerusalem Home
+              </span>
+            </div>
           )}
         </div>
 

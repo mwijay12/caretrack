@@ -8,72 +8,86 @@ import {
   UserCircle,
   FileText,
   Zap,
+  Target,
+  Heart,
+  Package,
+  Presentation,
+  HeartHandshake,
+  Sparkles,
+  Home,
 } from "lucide-react";
 import { useAuthContext } from "@/context/AuthContext";
 import { ROUTES } from "@/constants";
 
 export default function QuickActions() {
   const router = useRouter();
-  const { isManager } = useAuthContext();
+  const { isManager, isSocialWorker } = useAuthContext();
 
-  // Manager actions — full control
-  const managerActions = [
+  const actions = [
+    {
+      label: "Executive Analytics",
+      description: "Live charts & presentation",
+      icon: Presentation,
+      href: ROUTES.ANALYTICS,
+      color: "bg-indigo-600 hover:bg-indigo-700 text-white",
+    },
+    {
+      label: "Donor & Visual Reports",
+      description: "Infographics & sponsorship dossiers",
+      icon: Sparkles,
+      href: ROUTES.REPORTS,
+      color: "bg-blue-600 hover:bg-blue-700 text-white",
+    },
+    {
+      label: "Field Work",
+      description: "Offline community home visits",
+      icon: Home,
+      href: ROUTES.FIELD_WORK,
+      color: "bg-emerald-700 hover:bg-emerald-800 text-white",
+    },
+    {
+      label: "Care Plans",
+      description: "Education goals & milestones",
+      icon: Target,
+      href: ROUTES.CARE_PLANS,
+      color: "bg-teal-600 hover:bg-teal-700 text-white",
+    },
+    {
+      label: "Social Work & Visitors",
+      description: "Visitor logs & media consent",
+      icon: HeartHandshake,
+      href: ROUTES.SOCIAL_WORK,
+      color: "bg-purple-600 hover:bg-purple-700 text-white",
+    },
+    {
+      label: "Healthcare & Clinic",
+      description: "Medical records & appointments",
+      icon: Heart,
+      href: ROUTES.HEALTHCARE,
+      color: "bg-rose-600 hover:bg-rose-700 text-white",
+    },
+    {
+      label: "Consumables Stock",
+      description: "Salt, rice, pantry supplies",
+      icon: Package,
+      href: ROUTES.STOCK,
+      color: "bg-emerald-600 hover:bg-emerald-700 text-white",
+    },
     {
       label: "Add Child",
-      description: "Register a new child",
+      description: "Register a child profile",
       icon: UserPlus,
       href: `${ROUTES.CHILDREN}/new`,
       color: "bg-brand-600 hover:bg-brand-700 text-white",
     },
     {
-      label: "Add Staff",
-      description: "Register a new staff member",
-      icon: UserCircle,
-      href: `${ROUTES.STAFF}/new`,
-      color: "bg-violet-600 hover:bg-violet-700 text-white",
-    },
-    {
-      label: "View Children",
-      description: "Browse all children",
-      icon: Users,
-      href: ROUTES.CHILDREN,
-      color: "bg-emerald-600 hover:bg-emerald-700 text-white",
-    },
-    {
-      label: "Reports",
-      description: "Generate a report",
-      icon: FileText,
-      href: ROUTES.REPORTS,
-      color: "bg-orange-500 hover:bg-orange-600 text-white",
-    },
-  ];
-
-  // Assistant actions — read + report fill only
-  const assistantActions = [
-    {
-      label: "View Children",
-      description: "Browse all children",
-      icon: Users,
-      href: ROUTES.CHILDREN,
-      color: "bg-brand-600 hover:bg-brand-700 text-white",
-    },
-    {
-      label: "View Staff",
-      description: "Browse staff members",
+      label: "Staff & Contracts",
+      description: "Manage staff & volunteers",
       icon: UserCircle,
       href: ROUTES.STAFF,
       color: "bg-violet-600 hover:bg-violet-700 text-white",
     },
-    {
-      label: "Fill Report",
-      description: "Complete a report",
-      icon: FileText,
-      href: ROUTES.REPORTS,
-      color: "bg-orange-500 hover:bg-orange-600 text-white",
-    },
   ];
-
-  const actions = isManager ? managerActions : assistantActions;
 
   return (
     <Card className="border shadow-sm">

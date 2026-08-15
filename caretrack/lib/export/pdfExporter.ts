@@ -1,104 +1,202 @@
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { saveAs } from "file-saver";
 
 export interface PDFExportOptions {
   fileName: string;
   margin?: number;
   quality?: number;
+  orientation?: "portrait" | "landscape";
+  format?: "a4" | "letter";
 }
 
+/**
+ * High-Resolution Multi-Page PDF Exporter
+ * Captures an HTML element at retina quality and slices it cleanly
+ * into A4-sized pages — suitable for printing and official distribution.
+ */
 export async function exportElementAsPDF(
   element: HTMLElement,
   options: PDFExportOptions
 ): Promise<Blob> {
-  const { fileName, margin = 10, quality = 2 } = options;
+  const {
+    fileName,
+    margin = 8,
+    quality = 3,
+    orientation = "portrait",
+    format = "a4",
+  } = options;
 
-  // 1. Capture HTML element as canvas
+  // ── 1. Take a high-DPI snapshot of the element ───────────────────────────
   const canvas = await html2canvas(element, {
     scale: quality,
     useCORS: true,
     allowTaint: false,
     backgroundColor: "#ffffff",
     logging: false,
-    windowWidth: element.scrollWidth,
+    // Capture the full scrollable area, not just the visible viewport
+    windowWidth: element.scrollWidth || 1200,
     windowHeight: element.scrollHeight,
+    x: 0,
+    y: 0,
+    scrollX: 0,
+    scrollY: 0,
+    imageTimeout: 30000,
+    onclone: (clonedDoc) => {
+      // Force background-color on cloned element so CORS taint doesn't bleed
+      const clonedEl = clonedDoc.querySelector("[data-pdf-target]");
+      if (clonedEl) {
+        (clonedEl as HTMLElement).style.backgroundColor = "#ffffff";
+      }
+    },
   });
 
-  // 2. Calculate dimensions for A4
-  const imgData = canvas.toDataURL("image/jpeg", 0.95);
+  // ── 2. Set up jsPDF ──────────────────────────────────────────────────────
   const pdf = new jsPDF({
-    orientation: "portrait",
+    orientation,
     unit: "mm",
-    format: "a4",
+    format,
+    compress: true,
   });
 
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const pageHeight = pdf.internal.pageSize.getHeight();
-  const usableWidth = pageWidth - margin * 2;
-  const usableHeight = pageHeight - margin * 2;
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
+  const usableW = pageW - margin * 2;
+  const usableH = pageH - margin * 2;
 
-  // 3. Calculate image dimensions to fit A4
-  const imgWidth = canvas.width;
-  const imgHeight = canvas.height;
-  const ratio = imgWidth / usableWidth;
-  const scaledHeight = imgHeight / ratio;
+  const pxPerMm = canvas.width / usableW;
+  const scaledTotalH = canvas.height / pxPerMm;
 
-  // 4. Handle multi-page if content is taller than one page
-  if (scaledHeight <= usableHeight) {
-    pdf.addImage(imgData, "JPEG", margin, margin, usableWidth, scaledHeight);
-  } else {
-    let yPosition = 0;
-    const pageContentHeight = usableHeight * ratio;
+  // ── 3. Add a professional header footer to each page ──────────────────────
+  const drawPageChrome = (pageNum: number, totalPages: number) => {
+    // Thin brand line at top
+    pdf.setDrawColor(29, 78, 216); // brand blue
+    pdf.setLineWidth(0.6);
+    pdf.line(margin, margin - 2, pageW - margin, margin - 2);
 
-    while (yPosition < imgHeight) {
-      const pageCanvas = document.createElement("canvas");
-      pageCanvas.width = imgWidth;
-      pageCanvas.height = Math.min(
-        pageContentHeight,
-        imgHeight - yPosition
-      );
+    // Footer: generated timestamp + page number
+    pdf.setFontSize(7);
+    pdf.setTextColor(156, 163, 175); // gray-400
+    const timestamp = new Date().toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+    pdf.text(
+      `Jerusalem Children's Home — CareTrack Report — ${timestamp}`,
+      margin,
+      pageH - margin + 3,
+      { align: "left" }
+    );
+    pdf.text(`Page ${pageNum} of ${totalPages}`, pageW - margin, pageH - margin + 3, {
+      align: "right",
+    });
 
-      const ctx = pageCanvas.getContext("2d");
-      if (ctx) {
-        ctx.drawImage(
-          canvas,
-          0,
-          yPosition,
-          imgWidth,
-          pageCanvas.height,
-          0,
-          0,
-          imgWidth,
-          pageCanvas.height
-        );
-      }
+    // Footer line
+    pdf.setDrawColor(229, 231, 235); // gray-200
+    pdf.setLineWidth(0.3);
+    pdf.line(margin, pageH - margin + 1, pageW - margin, pageH - margin + 1);
+  };
 
-      const pageImgData = pageCanvas.toDataURL("image/jpeg", 0.95);
-      const pageImgHeight = pageCanvas.height / ratio;
+  // ── 4. Slice canvas into pages ───────────────────────────────────────────
+  const pxPerPage = usableH * pxPerMm;
+  const totalPages = Math.ceil(canvas.height / pxPerPage);
 
-      if (yPosition > 0) {
-        pdf.addPage();
-      }
+  for (let page = 0; page < totalPages; page++) {
+    if (page > 0) pdf.addPage();
 
-      pdf.addImage(
-        pageImgData,
-        "JPEG",
-        margin,
-        margin,
-        usableWidth,
-        pageImgHeight
-      );
+    const yStart = page * pxPerPage;
+    const sliceH = Math.min(pxPerPage, canvas.height - yStart);
 
-      yPosition += pageContentHeight;
+    // Create a slice canvas for this page
+    const sliceCanvas = document.createElement("canvas");
+    sliceCanvas.width = canvas.width;
+    sliceCanvas.height = Math.ceil(sliceH);
+
+    const ctx = sliceCanvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+      ctx.drawImage(canvas, 0, yStart, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
     }
+
+    // Use PNG for first-pass quality, JPEG for sub-pages to save size
+    const format = page === 0 ? "PNG" : "JPEG";
+    const quality2 = page === 0 ? 1.0 : 0.92;
+    const imgData =
+      format === "PNG"
+        ? sliceCanvas.toDataURL("image/png")
+        : sliceCanvas.toDataURL("image/jpeg", quality2);
+
+    const scaledSliceH = sliceH / pxPerMm;
+    pdf.addImage(imgData, format, margin, margin, usableW, scaledSliceH);
+
+    drawPageChrome(page + 1, totalPages);
   }
 
-  // 5. Save PDF to device
-  const safeName = fileName.endsWith(".pdf")
-    ? fileName
-    : `${fileName}.pdf`;
+  // ── 5. Document metadata ─────────────────────────────────────────────────
+  pdf.setProperties({
+    title: fileName.replace(/[_-]/g, " "),
+    subject: "CareTrack Official Report",
+    author: "CareTrack Management System",
+    creator: "Jerusalem Children's Home — CareTrack",
+    keywords: "caretrack, report, children, welfare",
+  });
+
+  const safeName = fileName.endsWith(".pdf") ? fileName : `${fileName}.pdf`;
   pdf.save(safeName);
 
-  // 6. Return as Blob for optional upload
   return pdf.output("blob");
+}
+
+/**
+ * High-Resolution PNG Exporter
+ * 3× retina scaling, pure white background, transparent canvas border stripped.
+ */
+export async function exportElementAsPNG(
+  element: HTMLElement,
+  fileName: string,
+  quality = 3
+): Promise<void> {
+  const canvas = await html2canvas(element, {
+    scale: quality,
+    useCORS: true,
+    allowTaint: false,
+    backgroundColor: "#ffffff",
+    logging: false,
+    windowWidth: element.scrollWidth || 1200,
+    windowHeight: element.scrollHeight,
+    x: 0,
+    y: 0,
+    scrollX: 0,
+    scrollY: 0,
+    imageTimeout: 30000,
+  });
+
+  // Add 16px white padding around the image so it doesn't look clipped
+  const padded = document.createElement("canvas");
+  const PAD = 32 * quality; // px at retina scale
+  padded.width = canvas.width + PAD * 2;
+  padded.height = canvas.height + PAD * 2;
+
+  const ctx = padded.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#f8fafc"; // slate-50 background
+    ctx.fillRect(0, 0, padded.width, padded.height);
+    ctx.drawImage(canvas, PAD, PAD);
+  }
+
+  const safeName = fileName
+    .replace(/[^a-zA-Z0-9_\-\s]/g, "")
+    .replace(/\s+/g, "_")
+    .substring(0, 60);
+
+  padded.toBlob(
+    (blob) => {
+      if (blob) {
+        saveAs(blob, safeName.endsWith(".png") ? safeName : `${safeName}.png`);
+      }
+    },
+    "image/png"
+  );
 }
