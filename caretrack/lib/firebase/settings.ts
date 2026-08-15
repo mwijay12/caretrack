@@ -23,10 +23,23 @@ import { DEFAULT_SIDEBAR_SETTINGS } from "@/lib/sidebarConfig";
 // ─── Default center settings ──────────────────────────────────────────────────
 
 export const DEFAULT_CENTER_SETTINGS: CenterSettings = {
-  centerName: "Jerusalem Children's Home",
-  centerAddress: "Plot 45, Mikocheni B, P.O. Box 9876, Dar es Salaam, Tanzania",
-  centerPhone: "+255 754 123 456",
-  centerEmail: "info@jerusalem-home.or.tz",
+  centerName: "Jerusalem Children's Home Foundation",
+  centerAddress: "Plot no 232, Block 15, Kiziza Street, Kigamboni, Kibada, Dar es Salaam, Tanzania",
+  centerPhone: "+255 754 711 218",
+  centerEmail: "jjcjerusalem@gmail.com",
+  website: "https://jerusalem.or.tz",
+  founder: "Madam Upendo Nelson Ngoda",
+  mission: "To offer a favourable living condition, together with accessibility of welfare services to children living at Jerusalem Children centre.",
+  vision: "To be home where children living in difficult situations get a chance of starting the new life from early childhood (new life, new beginning).",
+  tagline: "Bringing hope and new beginnings to every child in need. You're the hope of others.",
+  services: [
+    "Child Care",
+    "Emotional Care",
+    "Psychological Care",
+    "Healthcare & Nutrition",
+    "Education Support & Sunray School",
+    "Community Outreach & Reintegration"
+  ],
   logoURL: "/logo1.png",
   logoStoragePath: "",
   dateFormat: "DD/MM/YYYY",

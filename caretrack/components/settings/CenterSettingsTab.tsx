@@ -11,6 +11,10 @@ import {
   Mail,
   Loader2,
   CheckCircle2,
+  Globe,
+  UserCheck,
+  Target,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -46,6 +50,11 @@ const centerSchema = z.object({
     .email("Invalid email address")
     .optional()
     .or(z.literal("")),
+  website: z.string().max(100, "Website URL too long").optional(),
+  founder: z.string().max(100, "Founder name too long").optional(),
+  mission: z.string().max(500, "Mission text too long").optional(),
+  vision: z.string().max(500, "Vision text too long").optional(),
+  tagline: z.string().max(200, "Tagline too long").optional(),
 });
 
 type CenterFormValues = z.infer<typeof centerSchema>;
@@ -63,6 +72,11 @@ export default function CenterSettingsTab() {
       centerAddress: "",
       centerPhone: "",
       centerEmail: "",
+      website: "",
+      founder: "",
+      mission: "",
+      vision: "",
+      tagline: "",
     },
   });
 
@@ -73,6 +87,17 @@ export default function CenterSettingsTab() {
         centerAddress: settings.centerAddress || "",
         centerPhone: settings.centerPhone || "",
         centerEmail: settings.centerEmail || "",
+        website: settings.website || "https://jerusalem.or.tz",
+        founder: settings.founder || "Madam Upendo Nelson Ngoda",
+        mission:
+          settings.mission ||
+          "To offer a favourable living condition, together with accessibility of welfare services to children living at Jerusalem Children centre.",
+        vision:
+          settings.vision ||
+          "To be home where children living in difficult situations get a chance of starting the new life from early childhood.(new life ,new beggining)",
+        tagline:
+          settings.tagline ||
+          "Bringing hope and new beginnings to every child in need. You're the hope of others.",
       });
     }
   }, [settings, form]);
@@ -84,6 +109,11 @@ export default function CenterSettingsTab() {
       centerAddress: values.centerAddress || "",
       centerPhone: values.centerPhone || "",
       centerEmail: values.centerEmail || "",
+      website: values.website || "",
+      founder: values.founder || "",
+      mission: values.mission || "",
+      vision: values.vision || "",
+      tagline: values.tagline || "",
     });
 
     if (ok) {
@@ -97,7 +127,7 @@ export default function CenterSettingsTab() {
 
   if (loading) {
     return (
-      <div className="space-y-6 max-w-2xl">
+      <div className="space-y-6 max-w-3xl">
         {[1, 2].map((i) => (
           <div
             key={i}
@@ -109,16 +139,16 @@ export default function CenterSettingsTab() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 max-w-3xl">
       {/* Logo upload card */}
       <Card className="border shadow-sm">
         <CardHeader className="pb-4">
           <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
             <Building2 className="w-4 h-4 text-brand-500" />
-            Center Logo
+            Center Logo &amp; Identity
           </CardTitle>
           <CardDescription className="text-xs text-muted-foreground">
-            This logo will appear on report headers, exports, and previews.
+            This logo will appear on official report headers, documents, and exports.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -135,19 +165,13 @@ export default function CenterSettingsTab() {
         <CardHeader className="pb-4">
           <CardTitle className="text-base font-semibold text-gray-800 flex items-center gap-2">
             <Building2 className="w-4 h-4 text-brand-500" />
-            Organization Details
+            Organization &amp; Center Profile
           </CardTitle>
           <CardDescription className="text-xs text-muted-foreground">
-            These details auto-populate into report templates and official exports.
+            Official details for Jerusalem Children&apos;s Home Foundation used on generated documents.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {error && !saving && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-xs text-red-700">{error}</p>
-            </div>
-          )}
-
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
@@ -159,71 +183,84 @@ export default function CenterSettingsTab() {
                 name="centerName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-gray-700">
-                      Center Name *
+                    <FormLabel className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-gray-400" />
+                      Center / Organization Name
                     </FormLabel>
                     <FormControl>
-                      <div className="relative">
-                        <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Input
+                        placeholder="e.g. Jerusalem Children's Home Foundation"
+                        className="text-xs h-9"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+
+              {/* Founder & Website */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="founder"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                        <UserCheck className="w-3.5 h-3.5 text-gray-400" />
+                        Founder Name
+                      </FormLabel>
+                      <FormControl>
                         <Input
+                          placeholder="e.g. Madam Upendo Nelson Ngoda"
+                          className="text-xs h-9"
                           {...field}
-                          placeholder="e.g. Al Noor Children's Home"
-                          className="pl-10 h-10 text-sm border-gray-200 focus:border-brand-400"
-                          disabled={saving}
                         />
-                      </div>
-                    </FormControl>
-                    <FormMessage className="text-xs" />
-                  </FormItem>
-                )}
-              />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
+                  )}
+                />
 
-              {/* Address */}
-              <FormField
-                control={form.control}
-                name="centerAddress"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-gray-700">
-                      Center Address
-                    </FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <MapPin className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-                        <Textarea
+                <FormField
+                  control={form.control}
+                  name="website"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                        <Globe className="w-3.5 h-3.5 text-gray-400" />
+                        Official Website
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="https://jerusalem.or.tz"
+                          className="text-xs h-9"
                           {...field}
-                          placeholder="123 Main Street, City, Country"
-                          rows={2}
-                          className="pl-10 text-sm border-gray-200 focus:border-brand-400 resize-none"
-                          disabled={saving}
                         />
-                      </div>
-                    </FormControl>
-                    <FormMessage className="text-xs" />
-                  </FormItem>
-                )}
-              />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-              {/* Phone & Email Grid */}
+              {/* Phone and Email */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="centerPhone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-gray-700">
-                        Official Phone
+                      <FormLabel className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5 text-gray-400" />
+                        Phone Number
                       </FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                          <Input
-                            {...field}
-                            placeholder="+1 234 567 8900"
-                            className="pl-10 h-10 text-sm border-gray-200 focus:border-brand-400"
-                            disabled={saving}
-                          />
-                        </div>
+                        <Input
+                          placeholder="+255 754 711 218"
+                          className="text-xs h-9"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage className="text-xs" />
                     </FormItem>
@@ -235,19 +272,17 @@ export default function CenterSettingsTab() {
                   name="centerEmail"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-gray-700">
-                        Official Email
+                      <FormLabel className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-gray-400" />
+                        Contact Email
                       </FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                          <Input
-                            {...field}
-                            placeholder="info@center.org"
-                            className="pl-10 h-10 text-sm border-gray-200 focus:border-brand-400"
-                            disabled={saving}
-                          />
-                        </div>
+                        <Input
+                          type="email"
+                          placeholder="jjcjerusalem@gmail.com"
+                          className="text-xs h-9"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage className="text-xs" />
                     </FormItem>
@@ -255,44 +290,118 @@ export default function CenterSettingsTab() {
                 />
               </div>
 
-              {/* Action buttons */}
-              <div className="flex items-center gap-3 pt-2">
+              {/* Address */}
+              <FormField
+                control={form.control}
+                name="centerAddress"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-gray-400" />
+                      Physical Address
+                    </FormLabel>
+                    <FormControl>
+                      <Textarea
+                        rows={2}
+                        placeholder="Plot no 232, Block 15, Kiziza Street, Kigamboni, Kibada, Dar es Salaam, Tanzania"
+                        className="text-xs resize-none"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+
+              {/* Mission & Vision */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <FormField
+                  control={form.control}
+                  name="mission"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                        <Target className="w-3.5 h-3.5 text-gray-400" />
+                        Center Mission
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea
+                          rows={3}
+                          placeholder="To offer a favourable living condition, together with accessibility of welfare services..."
+                          className="text-xs resize-none"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="vision"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-gray-400" />
+                        Center Vision
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea
+                          rows={3}
+                          placeholder="To be home where children living in difficult situations get a chance of starting the new life..."
+                          className="text-xs resize-none"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Tagline */}
+              <FormField
+                control={form.control}
+                name="tagline"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-gray-700">
+                      Center Motto / Tagline
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Bringing hope and new beginnings to every child in need. You're the hope of others."
+                        className="text-xs h-9"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+
+              {/* Submit button */}
+              <div className="flex items-center gap-3 pt-3">
                 <Button
                   type="submit"
                   disabled={saving}
-                  className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold h-10 px-6"
+                  className="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold h-9 px-4 gap-2 shadow-xs"
                 >
                   {saving ? (
-                    <div className="flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Saving...
-                    </div>
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Saving changes…
+                    </>
                   ) : saveSuccess ? (
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4" />
-                      Saved!
-                    </div>
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
+                      Saved Successfully!
+                    </>
                   ) : (
-                    "Save Center Info"
+                    "Save Center Settings"
                   )}
                 </Button>
-
-                {form.formState.isDirty && !saving && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      form.reset({
-                        centerName: settings?.centerName || "",
-                        centerAddress: settings?.centerAddress || "",
-                        centerPhone: settings?.centerPhone || "",
-                        centerEmail: settings?.centerEmail || "",
-                      })
-                    }
-                    className="text-xs text-muted-foreground hover:text-gray-700 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                )}
               </div>
             </form>
           </Form>

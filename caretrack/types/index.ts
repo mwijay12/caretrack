@@ -251,6 +251,12 @@ export interface CenterSettings {
   centerAddress: string;
   centerPhone: string;
   centerEmail: string;
+  website?: string;
+  founder?: string;
+  mission?: string;
+  vision?: string;
+  tagline?: string;
+  services?: string[];
   logoURL: string;
   logoStoragePath: string;
   dateFormat: "DD/MM/YYYY" | "MM/DD/YYYY";

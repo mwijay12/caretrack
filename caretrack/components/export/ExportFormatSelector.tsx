@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Table2, Check } from "lucide-react";
+import { FileText, Table2, Check, FileCheck } from "lucide-react";
 import { ExportFormat } from "@/constants";
 import { cn } from "@/lib/utils";
 
@@ -11,22 +11,8 @@ interface ExportFormatSelectorProps {
 
 const FORMATS = [
   {
-    id: "csv" as ExportFormat,
-    label: "CSV",
-    sublabel: "Comma Separated Values",
-    description: "Universal format — opens in Excel, Google Sheets & Numbers",
-    badge: "Universal",
-    badgeColor: "bg-sky-100 text-sky-700",
-    icon: FileText,
-    iconColor: "text-sky-600",
-    activeClass:
-      "border-sky-400 bg-sky-50/80 shadow-sm shadow-sky-100",
-    idleClass:
-      "border-gray-200 hover:border-sky-200 hover:bg-sky-50/40",
-  },
-  {
     id: "xlsx" as ExportFormat,
-    label: "Excel",
+    label: "Excel Spreadsheet",
     sublabel: "Microsoft Excel (.xlsx)",
     description: "Styled spreadsheet with colored headers, borders & auto-widths",
     badge: "Recommended",
@@ -38,6 +24,34 @@ const FORMATS = [
     idleClass:
       "border-gray-200 hover:border-emerald-200 hover:bg-emerald-50/40",
   },
+  {
+    id: "csv" as ExportFormat,
+    label: "CSV Spreadsheet",
+    sublabel: "Comma Separated Values",
+    description: "Universal data format — opens in Excel, Google Sheets & Numbers",
+    badge: "Universal",
+    badgeColor: "bg-sky-100 text-sky-700",
+    icon: FileText,
+    iconColor: "text-sky-600",
+    activeClass:
+      "border-sky-400 bg-sky-50/80 shadow-sm shadow-sky-100",
+    idleClass:
+      "border-gray-200 hover:border-sky-200 hover:bg-sky-50/40",
+  },
+  {
+    id: "doc" as ExportFormat,
+    label: "Official Center Document",
+    sublabel: "Letterhead & Detailed Dossier",
+    description: "Formatted document with official center details, mission, founder, & verified tables",
+    badge: "Official Brief",
+    badgeColor: "bg-violet-100 text-violet-700",
+    icon: FileCheck,
+    iconColor: "text-violet-600",
+    activeClass:
+      "border-violet-400 bg-violet-50/80 shadow-sm shadow-violet-100",
+    idleClass:
+      "border-gray-200 hover:border-violet-200 hover:bg-violet-50/40",
+  },
 ] as const;
 
 export default function ExportFormatSelector({
@@ -45,7 +59,7 @@ export default function ExportFormatSelector({
   onChange,
 }: ExportFormatSelectorProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
       {FORMATS.map((fmt) => {
         const Icon = fmt.icon;
         const isSelected = value === fmt.id;
@@ -56,7 +70,7 @@ export default function ExportFormatSelector({
             type="button"
             onClick={() => onChange(fmt.id)}
             className={cn(
-              "relative flex items-start gap-3 p-3.5 rounded-xl border-2 text-left",
+              "relative flex items-start gap-3 p-3 rounded-xl border-2 text-left",
               "transition-all duration-200 cursor-pointer group",
               isSelected ? fmt.activeClass : fmt.idleClass
             )}
@@ -71,16 +85,16 @@ export default function ExportFormatSelector({
             {/* Icon */}
             <div
               className={cn(
-                "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-all",
+                "w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-all",
                 isSelected ? "bg-white shadow-sm" : "bg-gray-100 group-hover:bg-white"
               )}
             >
-              <Icon className={cn("w-4.5 h-4.5", fmt.iconColor)} />
+              <Icon className={cn("w-4 h-4", fmt.iconColor)} />
             </div>
 
             {/* Labels */}
-            <div className="flex-1 min-w-0 pr-4">
-              <div className="flex items-center gap-2 flex-wrap mb-0.5">
+            <div className="flex-1 min-w-0 pr-3">
+              <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
                 <span
                   className={cn(
                     "text-xs font-bold",
@@ -89,16 +103,16 @@ export default function ExportFormatSelector({
                 >
                   {fmt.label}
                 </span>
-                <span
-                  className={cn(
-                    "text-[9px] font-semibold px-1.5 py-0.5 rounded-full",
-                    fmt.badgeColor
-                  )}
-                >
-                  {fmt.badge}
-                </span>
               </div>
-              <p className="text-[11px] text-muted-foreground leading-snug">
+              <p
+                className={cn(
+                  "text-[10px] font-mono leading-tight mb-1",
+                  isSelected ? "text-gray-700" : "text-gray-500"
+                )}
+              >
+                {fmt.sublabel}
+              </p>
+              <p className="text-[10px] text-muted-foreground leading-snug line-clamp-2">
                 {fmt.description}
               </p>
             </div>

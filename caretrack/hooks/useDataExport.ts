@@ -19,6 +19,8 @@ import {
 } from "@/lib/export/exportTransformers";
 import { exportToCSV } from "@/lib/export/csvExporter";
 import { exportToXLSX } from "@/lib/export/xlsxExporter";
+import { downloadCenterDossier } from "@/lib/export/centerDocumentExporter";
+import { getCenterSettings } from "@/lib/firebase/settings";
 import { format } from "date-fns";
 import { useAuthContext } from "@/context/AuthContext";
 import { logAction } from "@/lib/audit/logger";
@@ -156,8 +158,16 @@ export function useDataExport(type: ExportType): UseDataExportReturn {
 
       if (exportFormat === "csv") {
         exportToCSV(headers, rows, selectedKeys, fileName);
-      } else {
+      } else if (exportFormat === "xlsx") {
         exportToXLSX(headers, rows, selectedKeys, fileName, sheetName);
+      } else {
+        const centerSettings = await getCenterSettings();
+        await downloadCenterDossier({
+          settings: centerSettings,
+          children: type === "children" ? (rawData as Child[]) : undefined,
+          staff: type === "staff" ? (rawData as StaffProfile[]) : undefined,
+          generatedBy: profile?.name || user?.email || "Manager",
+        }, fileName);
       }
 
       // Save last export time

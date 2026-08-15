@@ -39,7 +39,7 @@ export const LAST_EXPORT_KEYS = {
 } as const;
 
 export type ExportType = "children" | "staff" | "reports";
-export type ExportFormat = "csv" | "xlsx";
+export type ExportFormat = "csv" | "xlsx" | "doc";
 
 export const COLLECTIONS = {
   USERS: "users",
