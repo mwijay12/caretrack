@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ShieldCheck,
+  Layers,
 } from "lucide-react";
 import {
   Sheet,
@@ -24,6 +25,15 @@ interface MobileSidebarProps {
   onOpenChange?: (open: boolean) => void;
 }
 
+// Routes accessible directly on the mobile bottom floating pill bar
+const BOTTOM_NAV_HREFS: Set<string> = new Set([
+  ROUTES.DASHBOARD,
+  ROUTES.CHILDREN,
+  ROUTES.REPORTS,
+  ROUTES.ANALYTICS,
+  ROUTES.SETTINGS,
+]);
+
 export default function MobileSidebar({
   open,
   onClose,
@@ -42,9 +52,14 @@ export default function MobileSidebar({
     }
   };
 
-  const visibleNavItems = resolveVisibleNavItems(
+  const allVisibleNavItems = resolveVisibleNavItems(
     role,
     settings?.sidebarSettings
+  );
+
+  // Smart mobile filter: Only show specialized modules not already in bottom nav
+  const mobileDrawerItems = allVisibleNavItems.filter(
+    (item) => !BOTTOM_NAV_HREFS.has(item.href)
   );
 
   return (
@@ -81,7 +96,7 @@ export default function MobileSidebar({
         </SheetHeader>
 
         {/* Role indicator */}
-        <div className="px-5 py-2 border-b border-brand-800/80 bg-brand-950/40">
+        <div className="px-5 py-2 border-b border-brand-800/80 bg-brand-950/40 flex items-center justify-between">
           <p className="text-[10px] text-brand-400 font-semibold uppercase tracking-wider">
             {isManager
               ? "Manager Portal"
@@ -89,11 +104,19 @@ export default function MobileSidebar({
               ? "Social Worker Portal"
               : "Assistant Portal"}
           </p>
+          <span className="text-[9px] text-brand-300 bg-brand-800/60 px-1.5 py-0.5 rounded">
+            Specialized Modules
+          </span>
         </div>
 
-        {/* Nav Links */}
+        {/* Nav Links — Specialized Modules Only */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {visibleNavItems.map((item) => {
+          <div className="px-3 pb-2 flex items-center gap-1.5 text-[10px] font-bold text-brand-400 uppercase tracking-wider">
+            <Layers className="w-3 h-3" />
+            <span>Operations &amp; Case Management</span>
+          </div>
+
+          {mobileDrawerItems.map((item) => {
             const isActive =
               pathname === item.href ||
               (item.href !== ROUTES.DASHBOARD &&
