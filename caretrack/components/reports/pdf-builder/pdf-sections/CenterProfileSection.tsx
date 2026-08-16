@@ -41,6 +41,10 @@ const styles = StyleSheet.create({
     color: "#1e293b",
     lineHeight: 1.35,
   },
+  boldLabel: {
+    fontFamily: "Helvetica-Bold",
+    color: "#0f172a",
+  },
   gridRow: {
     flexDirection: "row",
     gap: 8,
@@ -130,7 +134,7 @@ export default function CenterProfileSection({
             &ldquo;{vision}&rdquo;
           </Text>
           <Text style={[styles.quoteText, { marginTop: 3 }]}>
-            <strong>Mission:</strong> &ldquo;{mission}&rdquo;
+            <Text style={styles.boldLabel}>Mission: </Text>&ldquo;{mission}&rdquo;
           </Text>
         </View>
 
@@ -139,26 +143,26 @@ export default function CenterProfileSection({
           <View style={styles.gridCol}>
             <Text style={styles.colHeader}>Physical Location &amp; Contacts</Text>
             <Text style={styles.colContent}>
-              <strong>Address:</strong> {address}
+              <Text style={styles.boldLabel}>Address: </Text>{address}
             </Text>
             <Text style={styles.colContent}>
-              <strong>Phone:</strong> {phone}
+              <Text style={styles.boldLabel}>Phone: </Text>{phone}
             </Text>
             <Text style={styles.colContent}>
-              <strong>Email:</strong> {email}
+              <Text style={styles.boldLabel}>Email: </Text>{email}
             </Text>
             <Text style={styles.colContent}>
-              <strong>Website:</strong> {website}
+              <Text style={styles.boldLabel}>Website: </Text>{website}
             </Text>
           </View>
 
           <View style={styles.gridCol}>
             <Text style={styles.colHeader}>Welfare Services &amp; Key Events</Text>
             <Text style={styles.colContent}>
-              &bull; <strong>Welfare Services:</strong> Child Care, Emotional Care, Psychological Care, Sunray School Education, Clinic Healthcare.
+              &bull; <Text style={styles.boldLabel}>Welfare Services: </Text>Child Care, Emotional Care, Psychological Care, Sunray School Education, Clinic Healthcare.
             </Text>
             <Text style={[styles.colContent, { marginTop: 2 }]}>
-              &bull; <strong>Annual Flagship Events:</strong> Jerusalem Marathon Season 5 (July 18, 2026), Visitors Days, Kids Distribution Days.
+              &bull; <Text style={styles.boldLabel}>Annual Flagship Events: </Text>Jerusalem Marathon Season 5 (July 18, 2026), Visitors Days, Kids Distribution Days.
             </Text>
           </View>
         </View>

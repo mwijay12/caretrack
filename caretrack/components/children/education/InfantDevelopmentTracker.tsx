@@ -111,7 +111,7 @@ export default function InfantDevelopmentTracker({ child }: InfantDevelopmentTra
         weaningStatus: weaningStatus.trim(),
         sleepRoutine: sleepRoutine.trim(),
         pottyTrainingStatus: pottyStatus,
-        caregiverNotes: caregiverNotes.trim() || undefined,
+        caregiverNotes: caregiverNotes.trim() || "",
         milestones,
       };
 

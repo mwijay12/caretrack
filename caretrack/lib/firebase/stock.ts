@@ -179,9 +179,12 @@ export async function recordStockTransaction(
   try {
     const txRef = collection(db, COLLECTIONS.INVENTORY_TRANSACTIONS);
     const now = new Date().toISOString();
+    const cleanTransaction = Object.fromEntries(
+      Object.entries(transaction).filter(([_, v]) => v !== undefined)
+    );
 
     const docRef = await addDoc(txRef, {
-      ...transaction,
+      ...cleanTransaction,
       date: now,
     });
 

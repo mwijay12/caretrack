@@ -202,11 +202,14 @@ export async function updateInfantProfile(
 ): Promise<void> {
   try {
     const ref = doc(db, COLLECTIONS.INFANT_DEVELOPMENT, childId);
+    const cleanData = Object.fromEntries(
+      Object.entries(data).filter(([_, v]) => v !== undefined)
+    );
     await setDoc(
       ref,
       {
         childId,
-        ...data,
+        ...cleanData,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
