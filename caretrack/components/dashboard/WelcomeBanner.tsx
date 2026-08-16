@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useAuthContext } from "@/context/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,6 +12,12 @@ import {
   FileText,
   Sparkles,
   ArrowRight,
+  Users,
+  Heart,
+  Package,
+  Target,
+  Plus,
+  ArrowUpRight,
 } from "lucide-react";
 import { ROUTES } from "@/constants";
 
@@ -23,136 +30,148 @@ function getGreeting(): string {
 
 function formatTodayDate(): string {
   return new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
+    weekday: "short",
+    month: "short",
     day: "numeric",
   });
 }
 
 export default function WelcomeBanner() {
-  const { profile, isManager } = useAuthContext();
-  const firstName = profile?.name?.split(" ")[0] || "there";
+  const { user, profile, isManager, isSocialWorker } = useAuthContext();
+  const [activeFilter, setActiveFilter] = useState<"all" | "children" | "health" | "stock">("all");
+
+  const displayName = profile?.name || user?.displayName || user?.email?.split("@")[0] || "Staff";
+  const firstName = displayName.split(" ")[0];
+  const roleTitle = isManager ? "Center Manager" : isSocialWorker ? "Senior Social Worker" : "Care Staff";
 
   return (
     <div className="space-y-4">
-      {/* Banner */}
-      <div className="bg-gradient-to-r from-brand-700 via-brand-600 to-blue-700 rounded-xl p-6 text-white shadow-md relative overflow-hidden">
-        {/* Subtle decorative glow */}
-        <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+      {/* Modern App Header Banner */}
+      <div className="bg-gradient-to-br from-blue-700 via-indigo-700 to-slate-900 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden">
+        {/* Glow circles */}
+        <div className="absolute -right-10 -bottom-10 w-60 h-60 bg-blue-400/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-20 w-40 h-40 bg-purple-500/20 rounded-full blur-2xl pointer-events-none" />
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 mb-1">
-              <Badge
-                variant="secondary"
-                className="bg-brand-500/80 text-white border-brand-400/50 text-xs backdrop-blur-sm"
-              >
-                <Shield className="w-3 h-3 mr-1" />
-                {isManager ? "Manager Portal" : "Assistant Portal"}
-              </Badge>
-              <Badge
-                variant="outline"
-                className="bg-emerald-500/20 text-emerald-200 border-emerald-400/40 text-[10px]"
-              >
-                <Sparkles className="w-2.5 h-2.5 mr-1" />
-                System Active
-              </Badge>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap mb-1">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-bold tracking-wider uppercase backdrop-blur-md border border-white/20">
+                <Shield className="w-3 h-3 inline mr-1" />
+                {roleTitle}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200 text-[10px] font-bold border border-emerald-400/30">
+                Jerusalem Children&apos;s Home
+              </span>
             </div>
-            <h2 className="text-2xl font-bold tracking-tight">
+
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               {getGreeting()}, {firstName} 👋
             </h2>
-            <p className="text-brand-100 text-sm max-w-xl">
-              {isManager
-                ? "Welcome to CareTrack. You have full access to manage center records, children profiles, staff, accounts, and official reports."
-                : "Welcome to CareTrack. You can view center records, update children information, and complete monthly reports."}
+            <p className="text-blue-100/90 text-xs sm:text-sm max-w-xl font-medium leading-relaxed">
+              Managing 50+ resident children, health clinics, and daily welfare operations in Kigamboni, Kibada.
             </p>
+
+            {/* Quick Filter Chips (Reference Structure) */}
+            <div className="flex items-center gap-2 pt-2 overflow-x-auto pb-1 no-scrollbar">
+              {[
+                { id: "all", label: "Overview", count: "50+ Kids" },
+                { id: "children", label: "Residents", count: "54" },
+                { id: "health", label: "Clinic Logs", count: "24" },
+                { id: "stock", label: "Pantry", count: "11 Items" },
+              ].map((chip) => (
+                <button
+                  key={chip.id}
+                  onClick={() => setActiveFilter(chip.id as any)}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer select-none flex items-center gap-1 shrink-0 ${
+                    activeFilter === chip.id
+                      ? "bg-white text-slate-900 shadow-md scale-105"
+                      : "bg-white/10 text-white/80 hover:bg-white/20 border border-white/10"
+                  }`}
+                >
+                  <span>{chip.label}</span>
+                  <span className={`text-[10px] opacity-75 font-normal`}>({chip.count})</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 text-brand-200 shrink-0 self-start sm:self-auto bg-black/10 px-3 py-1.5 rounded-lg backdrop-blur-sm border border-white/10">
-            <Clock className="w-4 h-4 text-brand-300" />
-            <span className="text-xs font-medium">{formatTodayDate()}</span>
+          <div className="flex items-center gap-2 text-blue-100 shrink-0 self-start sm:self-auto bg-white/10 px-3.5 py-2 rounded-2xl backdrop-blur-md border border-white/15">
+            <Clock className="w-4 h-4 text-blue-200" />
+            <span className="text-xs font-bold">{formatTodayDate()}</span>
           </div>
         </div>
       </div>
 
-      {/* Quick Onboarding Guide Card */}
-      {isManager && (
-        <div className="bg-blue-50/80 border border-blue-200/80 rounded-xl p-4">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-brand-600 text-white flex items-center justify-center text-xs font-bold">
-                🚀
-              </div>
-              <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
-                Getting Started Onboarding Guide
-              </h3>
+      {/* Modern Bento Quick Widgets (Reference Style) */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        {/* Widget 1: Child Welfare & Registry */}
+        <Link
+          href={ROUTES.CHILDREN}
+          className="group relative bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-4 text-white shadow-md hover:shadow-xl transition-all duration-200 flex flex-col justify-between h-32 active:scale-98"
+        >
+          <div className="flex items-center justify-between">
+            <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+              <Users className="w-4 h-4 text-white" />
             </div>
-            <span className="text-[11px] text-brand-700 font-medium">
-              CareTrack Setup Steps
-            </span>
+            <ArrowUpRight className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Step 1 */}
-            <Link
-              href={ROUTES.SETTINGS}
-              className="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-gray-200 hover:border-brand-300 hover:shadow-sm transition-all group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
-                <Building2 className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-gray-800 group-hover:text-brand-600 transition-colors flex items-center gap-1">
-                  1. Center Setup
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </p>
-                <p className="text-[11px] text-muted-foreground truncate">
-                  Set center logo & address
-                </p>
-              </div>
-            </Link>
-
-            {/* Step 2 */}
-            <Link
-              href={`${ROUTES.CHILDREN}`}
-              className="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-gray-200 hover:border-brand-300 hover:shadow-sm transition-all group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <UserPlus className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-gray-800 group-hover:text-brand-600 transition-colors flex items-center gap-1">
-                  2. Add Children
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </p>
-                <p className="text-[11px] text-muted-foreground truncate">
-                  Register children profiles
-                </p>
-              </div>
-            </Link>
-
-            {/* Step 3 */}
-            <Link
-              href={ROUTES.REPORTS}
-              className="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-gray-200 hover:border-brand-300 hover:shadow-sm transition-all group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                <FileText className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-gray-800 group-hover:text-brand-600 transition-colors flex items-center gap-1">
-                  3. Generate Reports
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </p>
-                <p className="text-[11px] text-muted-foreground truncate">
-                  Fill & export DOCX/PDF
-                </p>
-              </div>
-            </Link>
+          <div>
+            <p className="text-xs text-blue-100 font-semibold">50+ Residents</p>
+            <h3 className="text-sm font-extrabold text-white">Children Profiles</h3>
           </div>
-        </div>
-      )}
+        </Link>
+
+        {/* Widget 2: Healthcare Clinic */}
+        <Link
+          href={ROUTES.HEALTHCARE}
+          className="group relative bg-gradient-to-br from-rose-600 to-pink-700 rounded-2xl p-4 text-white shadow-md hover:shadow-xl transition-all duration-200 flex flex-col justify-between h-32 active:scale-98"
+        >
+          <div className="flex items-center justify-between">
+            <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+              <Heart className="w-4 h-4 text-white" />
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
+          </div>
+          <div>
+            <p className="text-xs text-pink-100 font-semibold">Pediatric Clinic</p>
+            <h3 className="text-sm font-extrabold text-white">Health Records</h3>
+          </div>
+        </Link>
+
+        {/* Widget 3: Consumables Pantry */}
+        <Link
+          href={ROUTES.STOCK}
+          className="group relative bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 text-white shadow-md hover:shadow-xl transition-all duration-200 flex flex-col justify-between h-32 active:scale-98"
+        >
+          <div className="flex items-center justify-between">
+            <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+              <Package className="w-4 h-4 text-white" />
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
+          </div>
+          <div>
+            <p className="text-xs text-amber-100 font-semibold">Pantry &amp; Stock</p>
+            <h3 className="text-sm font-extrabold text-white">Food Supplies</h3>
+          </div>
+        </Link>
+
+        {/* Widget 4: Official PDF Reports */}
+        <Link
+          href={ROUTES.REPORTS}
+          className="group relative bg-gradient-to-br from-purple-600 to-violet-800 rounded-2xl p-4 text-white shadow-md hover:shadow-xl transition-all duration-200 flex flex-col justify-between h-32 active:scale-98"
+        >
+          <div className="flex items-center justify-between">
+            <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+              <FileText className="w-4 h-4 text-white" />
+            </div>
+            <ArrowUpRight className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
+          </div>
+          <div>
+            <p className="text-xs text-purple-100 font-semibold">Print-Ready PDF</p>
+            <h3 className="text-sm font-extrabold text-white">Report Designer</h3>
+          </div>
+        </Link>
+      </div>
     </div>
   );
 }

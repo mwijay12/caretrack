@@ -407,19 +407,41 @@ export const DEMO_CHILDREN_DATA = [
     lifeStory: "Mastering custom furniture crafting and center maintenance repairs.",
     status: "active",
   },
-  // Additional 30+ authentic children records for the full 50+ center registry
+  // Additional 34 authentic children records for the full 50+ center registry
   ...Array.from({ length: 34 }).map((_, idx) => {
     const isFemale = idx % 2 === 0;
     const firstNamesF = ["Zuhura", "Rehema", "Amina", "Eunice", "Miriam", "Salma", "Faith", "Lilian", "Agnes", "Pendo", "Esther", "Doreen", "Happy", "Upendo", "Beatrice", "Saada", "Farida"];
     const firstNamesM = ["Juma", "Salum", "Said", "Frank", "Emanuel", "Brian", "Joshua", "Gideon", "Musa", "Erick", "Peter", "Selemani", "Hamisi", "Alex", "Godfrey", "Joseph", "Daniel"];
     const lastNames = ["Massawe", "Kweka", "Swai", "Mollel", "Makena", "Shirima", "Komba", "Mwambungu", "Nyagawa", "Msigwa", "Mushi", "Omari", "Bakari", "Said", "Ally", "Juma", "Joseph"];
     
+    const femalePhotos = [
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1595454223600-91fbdd7dd34d?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80",
+    ];
+
+    const malePhotos = [
+      "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80",
+    ];
+
     const fName = isFemale ? firstNamesF[idx % firstNamesF.length] : firstNamesM[idx % firstNamesM.length];
     const lName = lastNames[idx % lastNames.length];
     const fullName = `${fName} ${lName}`;
     const birthYear = 2012 + (idx % 12); // Ages 2 to 14
     const dob = `${birthYear}-${String((idx % 12) + 1).padStart(2, "0")}-${String((idx % 25) + 1).padStart(2, "0")}`;
     const gradeLevel = birthYear >= 2023 ? "Daycare Playgroup" : birthYear >= 2021 ? "PP2 (Sunray Pre-Primary)" : birthYear >= 2017 ? `Grade ${2026 - birthYear - 5} (Sunray Primary)` : "Form 1 (Kigamboni Secondary)";
+    const photoUrl = isFemale ? femalePhotos[idx % femalePhotos.length] : malePhotos[idx % malePhotos.length];
 
     return {
       name: fullName,
@@ -429,9 +451,7 @@ export const DEMO_CHILDREN_DATA = [
       gender: isFemale ? "female" : "male",
       admissionDate: `202${(idx % 4) + 1}-0${(idx % 8) + 1}-10`,
       educationLevel: gradeLevel,
-      photoURL: isFemale 
-        ? "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80"
-        : "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=400&q=80",
+      photoURL: photoUrl,
       healthNotes: "Routine pediatric wellness check completed. Vitals stable.",
       healthInfo: "Routine pediatric wellness check completed. Vitals stable.",
       birthPlace: "Kigamboni Health Centre, Dar es Salaam",

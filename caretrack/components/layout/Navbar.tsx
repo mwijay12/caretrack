@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Menu, LogOut, User, ChevronDown, Shield } from "lucide-react";
+import { Menu, LogOut, User, ChevronDown, Shield, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuthContext } from "@/context/AuthContext";
 import { useCenterSettings } from "@/hooks/useCenterSettings";
+import { useGlobalSearch } from "@/hooks/useGlobalSearch";
 import { signOut } from "@/lib/firebase/auth";
 import { clearSessionCookie } from "@/lib/cookies";
 import { getInitials } from "@/lib/utils";
@@ -31,8 +32,9 @@ interface NavbarProps {
 
 export default function Navbar({ onMenuClick }: NavbarProps) {
   const router = useRouter();
-  const { user, profile, isManager, loading } = useAuthContext();
+  const { user, profile, isManager, isSocialWorker, loading } = useAuthContext();
   const { settings } = useCenterSettings();
+  const { setIsOpen: setOpenSearch } = useGlobalSearch();
 
   const handleLogout = async () => {
     clearSessionCookie();
@@ -42,29 +44,33 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
   const centerTitle = settings?.centerName || "Jerusalem Children's Home";
   const logoSrc = settings?.logoURL || "/logo1.png";
-  const displayName = profile?.name || user?.email || "User";
+  const displayName = profile?.name || user?.displayName || user?.email?.split("@")[0] || "Staff Member";
   const initials = getInitials(displayName);
-  const roleLabel = isManager ? "Manager" : "Assistant";
+  const userPhoto = profile?.photoURL || user?.photoURL || "";
+
+  const roleLabel = isManager ? "Manager" : isSocialWorker ? "Social Worker" : "Staff";
   const roleBadgeClass = isManager
-    ? "bg-brand-100 text-brand-700 border-brand-200"
-    : "bg-gray-100 text-gray-600 border-gray-200";
+    ? "bg-purple-100 text-purple-700 border-purple-200"
+    : isSocialWorker
+    ? "bg-blue-100 text-blue-700 border-blue-200"
+    : "bg-emerald-100 text-emerald-700 border-emerald-200";
 
   return (
-    <header className="h-16 border-b bg-white flex items-center justify-between px-4 md:px-6 sticky top-0 z-30 shadow-sm">
+    <header className="h-16 border-b bg-white flex items-center justify-between px-3.5 sm:px-6 sticky top-0 z-30 shadow-2xs">
       {/* Search Palette Modal */}
       <SearchPalette />
 
-      {/* Left side */}
+      {/* Left side: Mobile Menu + Center Branding */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         <Button
           variant="ghost"
           size="icon"
-          className="md:hidden h-9 w-9"
+          className="md:hidden h-9 w-9 text-slate-700 hover:bg-slate-100"
           onClick={onMenuClick}
         >
           <Menu className="w-5 h-5" />
         </Button>
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <img
             src={logoSrc}
             alt="Jerusalem Logo"
@@ -74,21 +80,34 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             }}
           />
           <div>
-            <p className="text-xs sm:text-sm font-bold text-gray-900 truncate max-w-[120px] xs:max-w-[160px] sm:max-w-xs md:max-w-sm tracking-tight">
+            <p className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight hidden sm:block">
               {centerTitle}
+            </p>
+            <p className="text-xs font-bold text-slate-900 tracking-tight sm:hidden">
+              Jerusalem Center
             </p>
           </div>
         </div>
       </div>
 
-      {/* Middle — Global Search Input */}
-      <div className="flex-1 flex justify-center px-2 sm:px-4 min-w-0">
+      {/* Middle: Desktop Global Search Bar */}
+      <div className="hidden sm:flex flex-1 justify-center px-4 max-w-md">
         <SearchInput />
       </div>
 
-      {/* Right side */}
-      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-        {/* Sync Health Badge (queue issues / pending counts) */}
+      {/* Right side: Mobile Search Icon + Sync + Notification Bell + User Avatar */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        {/* Mobile Search Trigger Icon */}
+        <button
+          type="button"
+          onClick={() => setOpenSearch(true)}
+          className="sm:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors"
+          title="Search records"
+        >
+          <Search className="w-4 h-4 text-slate-600" />
+        </button>
+
+        {/* Sync Health Badge */}
         <div className="hidden md:inline-flex">
           <SyncHealthBadge />
         </div>
@@ -101,36 +120,36 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
         {/* Real-time Notification Bell */}
         <NotificationBell />
 
-        {/* User Dropdown */}
+        {/* User Dropdown Profile */}
         {!loading && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-2.5 pl-2 pr-1 py-1.5 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none">
-                <Avatar className="w-8 h-8">
+              <button className="flex items-center gap-2 pl-1.5 pr-1 py-1 rounded-xl hover:bg-slate-100 transition-colors focus:outline-none cursor-pointer">
+                <Avatar className="w-8 h-8 ring-2 ring-blue-500/20">
                   <AvatarImage
-                    src={profile?.photoURL || ""}
+                    src={userPhoto}
                     alt={displayName}
                   />
-                  <AvatarFallback className="bg-brand-600 text-white text-xs font-bold">
+                  <AvatarFallback className="bg-gradient-to-tr from-blue-600 to-indigo-600 text-white text-xs font-bold">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
-                <div className="hidden sm:flex flex-col items-start">
-                  <span className="text-sm font-medium text-gray-900 leading-tight max-w-[120px] truncate">
+                <div className="hidden sm:flex flex-col items-start text-left">
+                  <span className="text-xs font-bold text-slate-900 leading-tight max-w-[110px] truncate">
                     {displayName}
                   </span>
-                  <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${roleBadgeClass} leading-tight`}>
+                  <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${roleBadgeClass} leading-tight mt-0.5`}>
                     {roleLabel}
                   </span>
                 </div>
-                <ChevronDown className="w-4 h-4 text-gray-400 hidden sm:block" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
               </button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="font-normal">
+            <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-xl border-slate-200">
+              <DropdownMenuLabel className="font-normal px-2 py-1.5">
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-semibold text-gray-900 truncate">
+                  <p className="text-sm font-bold text-slate-900 truncate">
                     {displayName}
                   </p>
                   <p className="text-xs text-muted-foreground truncate">
@@ -138,10 +157,10 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                   </p>
                   <Badge
                     variant="outline"
-                    className={`text-[10px] w-fit mt-1 ${roleBadgeClass}`}
+                    className={`text-[10px] font-semibold w-fit mt-1 ${roleBadgeClass}`}
                   >
                     <Shield className="w-2.5 h-2.5 mr-1" />
-                    {roleLabel}
+                    {roleLabel} &bull; Firebase Verified
                   </Badge>
                 </div>
               </DropdownMenuLabel>
@@ -150,20 +169,20 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
               <DropdownMenuItem
                 onClick={() => router.push(ROUTES.SETTINGS)}
-                className="cursor-pointer"
+                className="cursor-pointer text-xs font-medium text-slate-700"
               >
-                <User className="w-4 h-4 mr-2 text-gray-500" />
-                My Profile
+                <User className="w-4 h-4 mr-2 text-slate-500" />
+                My Profile &amp; Settings
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />
 
               <DropdownMenuItem
                 onClick={handleLogout}
-                className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50"
+                className="cursor-pointer text-xs font-medium text-red-600 focus:text-red-700 focus:bg-red-50"
               >
                 <LogOut className="w-4 h-4 mr-2" />
-                Sign Out
+                Log out of System
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
