@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAuthContext } from "@/context/AuthContext";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Shield,
   Clock,
@@ -18,8 +19,10 @@ import {
   Target,
   Plus,
   ArrowUpRight,
+  BookOpen,
 } from "lucide-react";
 import { ROUTES } from "@/constants";
+import SystemTutorialModal from "@/components/tutorials/SystemTutorialModal";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -39,6 +42,7 @@ function formatTodayDate(): string {
 export default function WelcomeBanner() {
   const { user, profile, isManager, isSocialWorker } = useAuthContext();
   const [activeFilter, setActiveFilter] = useState<"all" | "children" | "health" | "stock">("all");
+  const [showTutorialModal, setShowTutorialModal] = useState(false);
 
   const displayName = profile?.name || user?.displayName || user?.email?.split("@")[0] || "Staff";
   const firstName = displayName.split(" ")[0];
@@ -46,6 +50,12 @@ export default function WelcomeBanner() {
 
   return (
     <div className="space-y-4">
+      {/* Interactive System Tutorials Modal */}
+      <SystemTutorialModal
+        open={showTutorialModal}
+        onOpenChange={setShowTutorialModal}
+      />
+
       {/* Modern App Header Banner */}
       <div className="bg-gradient-to-br from-blue-700 via-indigo-700 to-slate-900 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden">
         {/* Glow circles */}
@@ -71,7 +81,7 @@ export default function WelcomeBanner() {
               Managing 50+ resident children, health clinics, and daily welfare operations in Kigamboni, Kibada.
             </p>
 
-            {/* Quick Filter Chips (Reference Structure) */}
+            {/* Quick Filter Chips */}
             <div className="flex items-center gap-2 pt-2 overflow-x-auto pb-1 no-scrollbar">
               {[
                 { id: "all", label: "Overview", count: "50+ Kids" },
@@ -95,14 +105,26 @@ export default function WelcomeBanner() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-blue-100 shrink-0 self-start sm:self-auto bg-white/10 px-3.5 py-2 rounded-2xl backdrop-blur-md border border-white/15">
-            <Clock className="w-4 h-4 text-blue-200" />
-            <span className="text-xs font-bold">{formatTodayDate()}</span>
+          <div className="flex flex-row sm:flex-col items-start sm:items-end gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 text-blue-100 bg-white/10 px-3.5 py-1.5 rounded-xl backdrop-blur-md border border-white/15">
+              <Clock className="w-4 h-4 text-blue-200" />
+              <span className="text-xs font-bold">{formatTodayDate()}</span>
+            </div>
+
+            {/* Quick Tutorials Launch Button */}
+            <Button
+              onClick={() => setShowTutorialModal(true)}
+              size="sm"
+              className="bg-white text-slate-900 hover:bg-blue-50 font-extrabold text-xs shadow-md rounded-xl gap-1.5 cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+              Mwongozo / Tutorials
+            </Button>
           </div>
         </div>
       </div>
 
-      {/* Modern Bento Quick Widgets (Reference Style) */}
+      {/* Modern Bento Quick Widgets */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         {/* Widget 1: Child Welfare & Registry */}
         <Link

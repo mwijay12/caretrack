@@ -17,6 +17,10 @@ import {
   Baby,
   ShieldCheck,
   RotateCcw,
+  BookOpen,
+  HelpCircle,
+  PlayCircle,
+  Target,
 } from "lucide-react";
 import {
   Card,
@@ -32,6 +36,7 @@ import { toast } from "sonner";
 import { seedInitialDatabase, wipeDemoDatabase, checkDatabaseEmpty } from "@/lib/firebase/seed";
 import { useAuthContext } from "@/context/AuthContext";
 import { useDashboardStats } from "@/hooks/useDashboardStats";
+import SystemTutorialModal from "@/components/tutorials/SystemTutorialModal";
 
 export default function DemoManagementTab() {
   const { user } = useAuthContext();
@@ -42,6 +47,7 @@ export default function DemoManagementTab() {
   const [seedProgress, setSeedProgress] = useState(0);
   const [wipeProgress, setWipeProgress] = useState(0);
   const [showWipeDialog, setShowWipeDialog] = useState(false);
+  const [showTutorialModal, setShowTutorialModal] = useState(false);
 
   const checkDb = async () => {
     const empty = await checkDatabaseEmpty();
@@ -66,7 +72,7 @@ export default function DemoManagementTab() {
         toast.success("Presentation Demo Data loaded successfully!", {
           id: toastId,
           description:
-            "54 Children & Babies (50+ active residents), 12 Staff (Founder Madam Upendo, David Mwijay, House Mothers, Pediatrician), Health records, and Pantry stock loaded.",
+            "54 Children & Babies (50+ active residents), 12 Staff (Founder Madam Upendo, David Mwijay, House Mothers, Doctor), 18 Care Plans, and Pantry stock loaded.",
           duration: 7000,
         });
         setSeedProgress(100);
@@ -98,12 +104,17 @@ export default function DemoManagementTab() {
       if (res.success) {
         toast.success("Database cleanly wiped!", {
           id: toastId,
-          description: `Deleted ${res.totalDeleted} demo documents. The system is fresh and ready for live real data.`,
+          description: `Deleted ${res.totalDeleted} demo documents. The system is fresh and ready for live real data. Opening Quick Start Tutorial...`,
           duration: 7000,
         });
         setShowWipeDialog(false);
         setWipeProgress(100);
         await checkDb();
+
+        // Auto-launch the tutorial modal to guide the user on starting fresh
+        setTimeout(() => {
+          setShowTutorialModal(true);
+        }, 800);
       } else {
         toast.error(res.message, { id: toastId });
       }
@@ -120,6 +131,12 @@ export default function DemoManagementTab() {
 
   return (
     <div className="space-y-6 max-w-4xl">
+      {/* Interactive Tutorials & Guide Modal */}
+      <SystemTutorialModal
+        open={showTutorialModal}
+        onOpenChange={setShowTutorialModal}
+      />
+
       {/* ── Status Banner ── */}
       <div className="p-5 rounded-2xl border bg-gradient-to-br from-indigo-50/70 via-purple-50/50 to-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-4">
@@ -129,15 +146,15 @@ export default function DemoManagementTab() {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-bold text-gray-900">
-                Presentation Demo & Live Mode Control
+                Presentation Demo &amp; Live Mode Control
               </h2>
               {dashboardStats.totalChildren > 0 ? (
-                <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs gap-1">
+                <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs gap-1 font-bold">
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                   Demo Dataset Active ({dashboardStats.totalChildren} Kids, {dashboardStats.totalStaff} Staff)
                 </Badge>
               ) : (
-                <Badge className="bg-blue-100 text-blue-800 border-blue-300 text-xs gap-1">
+                <Badge className="bg-blue-100 text-blue-800 border-blue-300 text-xs gap-1 font-bold">
                   <Database className="w-3 h-3 text-blue-600" />
                   Clean Live System (Empty)
                 </Badge>
@@ -149,12 +166,23 @@ export default function DemoManagementTab() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          {/* Quick Tutorials Launch Button */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowTutorialModal(true)}
+            className="text-xs text-indigo-700 border-indigo-200 hover:bg-indigo-50 font-bold gap-1.5 shadow-xs cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
+            Mwongozo &amp; Tutorials
+          </Button>
+
           <Button
             variant="outline"
             size="sm"
             onClick={checkDb}
-            className="text-xs text-gray-600 gap-1.5"
+            className="text-xs text-gray-600 gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Refresh Status
@@ -172,26 +200,26 @@ export default function DemoManagementTab() {
               Populate Presentation Demo Suite
             </CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
-              Loads 10 Tanzanian children & babies with photos, 9 staff (Social Worker David Mwijay, House Mothers, Doctor), healthcare records, and pantry stock.
+              Loads 54 Tanzanian children &amp; babies with authentic photos, 12 staff (Madam Upendo Ngoda, David Mwijay, House Mothers, Doctor), 18 Care Plans, healthcare logs, and pantry stock.
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-4 space-y-4">
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="flex items-center gap-1.5 text-gray-700 bg-white p-2 rounded-lg border">
                 <Baby className="w-4 h-4 text-pink-500 shrink-0" />
-                <span>10 Kids & Babies</span>
+                <span className="font-bold">54 Kids &amp; Babies</span>
               </div>
               <div className="flex items-center gap-1.5 text-gray-700 bg-white p-2 rounded-lg border">
                 <Users className="w-4 h-4 text-indigo-500 shrink-0" />
-                <span>9 Diverse Staff</span>
+                <span className="font-bold">12 Verified Staff</span>
               </div>
               <div className="flex items-center gap-1.5 text-gray-700 bg-white p-2 rounded-lg border">
-                <Stethoscope className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Health & Vitals Logs</span>
+                <Target className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span className="font-bold">18 Child Care Plans</span>
               </div>
               <div className="flex items-center gap-1.5 text-gray-700 bg-white p-2 rounded-lg border">
                 <Boxes className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>Pantry Stock & Alerts</span>
+                <span className="font-bold">11 Pantry Supplies</span>
               </div>
             </div>
 
@@ -207,7 +235,7 @@ export default function DemoManagementTab() {
             <Button
               onClick={handleSeedDemoData}
               disabled={seeding || wiping}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs h-10 gap-2 shadow-sm"
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs h-10 gap-2 shadow-sm cursor-pointer"
             >
               {seeding ? (
                 <>
@@ -242,7 +270,7 @@ export default function DemoManagementTab() {
                 Ready for Live Deployment
               </p>
               <p className="text-[11px] text-red-700/90 leading-relaxed">
-                When your demo or presentation is approved, click below to wipe all mock data. Your system will immediately be 100% clean for real children and staff onboarding.
+                When your demo or presentation is approved, click below to wipe all mock data. Your system will immediately be 100% clean and launch the interactive setup tutorials.
               </p>
             </div>
 
@@ -260,10 +288,10 @@ export default function DemoManagementTab() {
                 variant="outline"
                 onClick={() => setShowWipeDialog(true)}
                 disabled={seeding || wiping || isEmpty === true}
-                className="w-full border-red-300 text-red-700 hover:bg-red-50 font-semibold text-xs h-10 gap-2"
+                className="w-full border-red-300 text-red-700 hover:bg-red-50 font-semibold text-xs h-10 gap-2 cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
-                Wipe All Demo Data
+                Wipe All Demo Data &amp; Reset System
               </Button>
             ) : (
               <div className="p-3 border border-red-300 bg-white rounded-xl space-y-2 shadow-sm animate-fade-in">
@@ -271,14 +299,14 @@ export default function DemoManagementTab() {
                   ⚠️ Confirm Reset Database?
                 </p>
                 <p className="text-[11px] text-gray-600">
-                  This will delete all children, staff, healthcare, care plans, and stock records.
+                  This will delete all demo children, staff, healthcare, care plans, and stock records, and launch the Step-by-Step Tutorial.
                 </p>
                 <div className="flex gap-2 pt-1">
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => setShowWipeDialog(false)}
-                    className="flex-1 text-xs h-8"
+                    className="flex-1 text-xs h-8 cursor-pointer"
                   >
                     Cancel
                   </Button>
@@ -286,14 +314,14 @@ export default function DemoManagementTab() {
                     size="sm"
                     onClick={handleWipeDemoData}
                     disabled={wiping}
-                    className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs h-8 gap-1.5"
+                    className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs h-8 gap-1.5 cursor-pointer"
                   >
                     {wiping ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
                       <Trash2 className="w-3.5 h-3.5" />
                     )}
-                    Confirm Wipe
+                    Confirm Wipe &amp; Start Fresh
                   </Button>
                 </div>
               </div>
@@ -318,7 +346,7 @@ export default function DemoManagementTab() {
             <div className="p-3 rounded-xl bg-violet-50/50 border border-violet-100 space-y-1">
               <span className="font-bold text-violet-900 flex items-center gap-1.5">
                 <Baby className="w-3.5 h-3.5 text-violet-600" />
-                Infant & Toddler Development Tracker
+                Infant &amp; Toddler Development Tracker
               </span>
               <p className="text-gray-600 text-[11px] leading-relaxed">
                 Open <strong>Baby Zawadi Mussa (7 mo)</strong> or <strong>Ethan Emmanuel (2 yr)</strong> to show early childhood milestones, weaning schedules, sensory play, and motherly care by <strong>Mama Beatrice Mushi</strong>.
@@ -328,7 +356,7 @@ export default function DemoManagementTab() {
             <div className="p-3 rounded-xl bg-teal-50/50 border border-teal-100 space-y-1">
               <span className="font-bold text-teal-900 flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-teal-600" />
-                Social Work & Field Reintegration
+                Social Work &amp; Field Reintegration
               </span>
               <p className="text-gray-600 text-[11px] leading-relaxed">
                 Demonstrate <strong>David Mwijay</strong> (<code>mwijaydavie@gmail.com</code>) conducting supervised family visits with <strong>Bibi Fatuma</strong> and offline mobile home visits in Chamazi and Mbweni.
@@ -338,7 +366,7 @@ export default function DemoManagementTab() {
             <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-1">
               <span className="font-bold text-emerald-900 flex items-center gap-1.5">
                 <Stethoscope className="w-3.5 h-3.5 text-emerald-600" />
-                Pediatric Healthcare & Clinic Records
+                Pediatric Healthcare &amp; Clinic Records
               </span>
               <p className="text-gray-600 text-[11px] leading-relaxed">
                 Show <strong>Dr. Grace Mrema&apos;s</strong> clinical records, blood pressure, child growth percentiles, prescription renewals, and asthma management for <strong>Neema Ally</strong>.
@@ -348,7 +376,7 @@ export default function DemoManagementTab() {
             <div className="p-3 rounded-xl bg-amber-50/50 border border-amber-100 space-y-1">
               <span className="font-bold text-amber-900 flex items-center gap-1.5">
                 <Boxes className="w-3.5 h-3.5 text-amber-600" />
-                Consumables Pantry & Low Stock Alerts
+                Consumables Pantry &amp; Low Stock Alerts
               </span>
               <p className="text-gray-600 text-[11px] leading-relaxed">
                 Highlight the live <strong>Low Stock Alert</strong> on <strong>Table Salt (Chumvi)</strong>, daily kitchen meal distributions, and matching donor pledges with <strong>Rotary Club Mikocheni</strong>.
