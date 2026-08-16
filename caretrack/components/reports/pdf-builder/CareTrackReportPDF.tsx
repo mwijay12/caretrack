@@ -10,6 +10,7 @@ import CenterProfileSection from "./pdf-sections/CenterProfileSection";
 import ChildrenTable from "./pdf-sections/ChildrenTable";
 import StaffSection from "./pdf-sections/StaffSection";
 import NotesSection from "./pdf-sections/NotesSection";
+import SignaturesSection from "./pdf-sections/SignaturesSection";
 import { Child, StaffProfile, CenterSettings } from "@/types";
 import { pdfDate, pdfRefNumber } from "@/lib/pdf/pdfHelpers";
 import { format } from "date-fns";
@@ -122,7 +123,7 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
         {/* Watermark overlay */}
         {layout.watermark.enabled && (
           <Text style={watermarkStyle.watermark}>
-            {layout.watermark.text}
+            {layout.watermark.text || "CONFIDENTIAL"}
           </Text>
         )}
 
@@ -177,15 +178,21 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
           />
         )}
 
-        {/* Notes & Summary */}
-        {data.includeNotes && (
+        {/* Notes & Summary (if present) */}
+        {data.includeNotes && data.notes && (
           <NotesSection
             notes={data.notes}
-            preparedBy={data.preparedBy}
-            preparedDate={preparedDate}
             accentColor={layout.accentColor}
           />
         )}
+
+        {/* Official Authorization & Signatures (ALWAYS RENDERED) */}
+        <SignaturesSection
+          preparedBy={data.preparedBy}
+          preparedDate={preparedDate}
+          accentColor={layout.accentColor}
+          founderName={data.centerSettings?.founder || "Madam Upendo Nelson Ngoda"}
+        />
       </Page>
     </Document>
   );

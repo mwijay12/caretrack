@@ -163,17 +163,7 @@ export const ALL_NAV_MODULES: NavModuleDefinition[] = [
     category: "reports_admin",
     defaultEnabled: true,
     defaultAllowedRoles: ["manager", "social_worker"],
-    description: "Statutory government reports, case summaries, and Word/PDF generation.",
-  },
-  {
-    id: "pdf_builder",
-    label: "PDF Builder",
-    href: ROUTES.PDF_BUILDER,
-    icon: Printer,
-    category: "reports_admin",
-    defaultEnabled: true,
-    defaultAllowedRoles: ["manager", "social_worker"],
-    description: "Official branded PDF builder with executive templates and donor updates.",
+    description: "Statutory government reports, PDF report designer, case summaries, and exports.",
   },
   {
     id: "accounts",

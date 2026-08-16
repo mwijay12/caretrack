@@ -155,6 +155,34 @@ export default function ReportsListPage() {
         }
       />
 
+      {/* Hero PDF Report Builder Banner */}
+      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold tracking-wider uppercase backdrop-blur-xs">
+              Vector Charts &amp; Layout Designer
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[10px] font-semibold">
+              Official Jerusalem Center Format
+            </span>
+          </div>
+          <h2 className="text-lg font-bold text-white tracking-tight">
+            PDF Report Builder &amp; Designer
+          </h2>
+          <p className="text-xs text-blue-100 max-w-xl">
+            Design custom reports, select themes, toggle demographic pie charts &amp; age breakdown bars, and generate print-ready PDFs with official signature seals.
+          </p>
+        </div>
+
+        <Link href={ROUTES.PDF_BUILDER} className="shrink-0">
+          <Button className="bg-white hover:bg-blue-50 text-blue-800 font-bold text-xs h-10 px-5 shadow-sm rounded-xl gap-2 transition-transform active:scale-95 cursor-pointer">
+            <FileCheck className="w-4 h-4 text-blue-700" />
+            <span>Launch PDF Designer</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Button>
+        </Link>
+      </div>
+
       {/* Tabs */}
       <Tabs defaultValue="monthly" className="space-y-6">
         <TabsList className="bg-gray-100 p-1 rounded-xl flex flex-wrap gap-1">

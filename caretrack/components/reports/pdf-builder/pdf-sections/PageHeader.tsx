@@ -15,6 +15,31 @@ export default function PageHeader({
   headerStyle = "stripe",
   showPageNumbers = true,
 }: PageHeaderProps) {
+  if (headerStyle === "none") {
+    if (!showPageNumbers) return null;
+    return (
+      <View
+        style={{
+          position: "absolute",
+          top: 12,
+          right: 40,
+          flexDirection: "row",
+          justifyContent: "flex-end",
+        }}
+        fixed
+      >
+        <Text
+          style={{
+            fontFamily: "Helvetica",
+            fontSize: 7.5,
+            color: "#94a3b8",
+          }}
+          render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+        />
+      </View>
+    );
+  }
+
   const isStripe = headerStyle === "stripe";
   const isLine = headerStyle === "line";
 
@@ -24,38 +49,38 @@ export default function PageHeader({
       top: 0,
       left: 0,
       right: 0,
-      height: 40,
+      height: 38,
       backgroundColor: isStripe ? accentColor : "#ffffff",
-      borderBottomWidth: isLine ? 2 : 0,
+      borderBottomWidth: isLine ? 2.5 : 0,
       borderBottomColor: accentColor,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      paddingHorizontal: 40,
+      paddingHorizontal: 36,
     },
     headerLeft: {
       fontFamily: "Helvetica-Bold",
       fontSize: 8,
-      color: isStripe ? "rgba(255,255,255,0.9)" : accentColor,
+      color: isStripe ? "#ffffff" : accentColor,
       letterSpacing: 0.5,
     },
     pageNumber: {
       fontFamily: "Helvetica-Bold",
-      fontSize: 8,
-      color: isStripe ? "#ffffff" : "#6b7280",
+      fontSize: 7.5,
+      color: isStripe ? "rgba(255,255,255,0.9)" : "#64748b",
     },
   });
 
   return (
     <View style={styles.header} fixed>
       <Text style={styles.headerLeft}>
-        {centerName.toUpperCase()} · CARETRACK
+        {centerName.toUpperCase()} &bull; CARETRACK
       </Text>
       {showPageNumbers ? (
         <Text
           style={styles.pageNumber}
           render={({ pageNumber, totalPages }) =>
-            `${reportTitle} · Page ${pageNumber} of ${totalPages}`
+            `${reportTitle} &bull; Page ${pageNumber} of ${totalPages}`
           }
         />
       ) : (

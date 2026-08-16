@@ -66,7 +66,7 @@ export default function DemoManagementTab() {
         toast.success("Presentation Demo Data loaded successfully!", {
           id: toastId,
           description:
-            "10 Children & Babies, 9 Staff (David Mwijay, House Mothers, Doctor), Health & Infant records, Field visits, Care plans, and Pantry stock loaded.",
+            "54 Children & Babies (50+ active residents), 12 Staff (Founder Madam Upendo, David Mwijay, House Mothers, Pediatrician), Health records, and Pantry stock loaded.",
           duration: 7000,
         });
         setSeedProgress(100);

@@ -74,7 +74,7 @@ export default function LayoutDesignerPanel({
   saveConfig,
   resetToDefault,
 }: UseLayoutConfigReturn) {
-  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
 
   return (
     <Card className="border shadow-sm">

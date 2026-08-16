@@ -256,12 +256,13 @@ export default function ExportCard({
           {exporting ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Generating {exportFormat.toUpperCase()} file…
+              <span>Generating {exportFormat.toUpperCase()}…</span>
             </>
           ) : (
             <>
               <Download className="w-4 h-4" />
-              Export {recordCount} {title} as {exportFormat.toUpperCase()}
+              <span className="sm:hidden">Export {exportFormat.toUpperCase()} ({recordCount})</span>
+              <span className="hidden sm:inline">Export {recordCount} {title} as {exportFormat.toUpperCase()}</span>
             </>
           )}
         </Button>

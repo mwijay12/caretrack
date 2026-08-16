@@ -185,19 +185,22 @@ export function buildDynamicStyles(config: PDFLayoutConfig) {
 }
 
 export function buildWatermarkStyle(config: PDFLayoutConfig) {
+  const opacity = config.watermark.opacity > 0.02 ? config.watermark.opacity : 0.12;
+  const accent = config.accentColor || "#1e293b";
+
   return StyleSheet.create({
     watermark: {
       position: "absolute" as const,
-      top: "35%",
-      left: "-10%",
-      width: "120%",
+      top: 260,
+      left: -20,
+      width: 580,
       textAlign: "center" as const,
       fontFamily: getBoldFont(config.fontStyle),
-      fontSize: 72,
-      color: "#000000",
-      opacity: config.watermark.opacity,
-      transform: "rotate(-45deg)",
-      letterSpacing: 12,
+      fontSize: 54,
+      color: accent,
+      opacity: opacity,
+      transform: "rotate(-35deg)",
+      letterSpacing: 8,
     },
   });
 }

@@ -250,31 +250,49 @@ export default function PDFPreviewPanel({
         </CardHeader>
 
         {/* Large High-Res PDF Viewer */}
-        <CardContent className="p-0 flex-1 bg-slate-900/90 relative min-h-[750px] h-[calc(100vh-210px)]">
-          <object
-            data={getPdfSrcWithParams(pdfUrl)}
-            type="application/pdf"
-            className="w-full h-full border-0 rounded-b-2xl"
-          >
-            <iframe
-              src={getPdfSrcWithParams(pdfUrl)}
-              title="CareTrack PDF Live Preview"
-              className="w-full h-full border-0"
+        <CardContent className="p-0 flex-1 bg-slate-100/90 relative min-h-[780px] h-[calc(100vh-180px)] flex flex-col">
+          {/* Mobile Quick Action Banner */}
+          <div className="sm:hidden px-3 py-2 bg-blue-50 border-b border-blue-100 flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-blue-900 flex items-center gap-1">
+              <Eye className="w-3 h-3 text-blue-600" />
+              Scroll to preview full report
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleOpenInNewWindow}
+              className="h-7 text-[10px] font-bold px-2 border-blue-300 text-blue-700 bg-white"
             >
-              <div className="p-8 text-center text-white space-y-4">
-                <p className="text-sm font-semibold">
-                  Your browser does not support embedded PDF viewing.
-                </p>
-                <Button
-                  onClick={handleOpenInNewWindow}
-                  className="bg-brand-600 hover:bg-brand-700 text-white font-bold"
-                >
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  Open PDF in New Tab
-                </Button>
-              </div>
-            </iframe>
-          </object>
+              Open Full Tab
+            </Button>
+          </div>
+
+          <div className="flex-1 w-full h-full min-h-[720px]">
+            <object
+              data={getPdfSrcWithParams(pdfUrl)}
+              type="application/pdf"
+              className="w-full h-full min-h-[720px] border-0 rounded-b-2xl"
+            >
+              <iframe
+                src={getPdfSrcWithParams(pdfUrl)}
+                title="CareTrack PDF Live Preview"
+                className="w-full h-full min-h-[720px] border-0 rounded-b-2xl"
+              >
+                <div className="p-8 text-center text-slate-800 space-y-4">
+                  <p className="text-sm font-semibold">
+                    Your browser does not support embedded PDF viewing.
+                  </p>
+                  <Button
+                    onClick={handleOpenInNewWindow}
+                    className="bg-brand-600 hover:bg-brand-700 text-white font-bold"
+                  >
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    Open PDF in New Tab
+                  </Button>
+                </div>
+              </iframe>
+            </object>
+          </div>
         </CardContent>
       </Card>
 
