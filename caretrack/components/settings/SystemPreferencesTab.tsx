@@ -170,7 +170,7 @@ export default function SystemPreferencesTab() {
           <Button
             onClick={handleSave}
             disabled={saving}
-            className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold h-10 px-6 mt-2 cursor-pointer"
+            className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold h-10 px-6 mt-2 cursor-pointer"
           >
             {saving ? (
               t("action_saving", "Saving...")
@@ -186,25 +186,125 @@ export default function SystemPreferencesTab() {
         </CardContent>
       </Card>
 
-      {/* ── 3. App Version Info & Onboarding Revisit ── */}
-      <Card className="border shadow-sm">
-        <CardContent className="p-4">
+      {/* ── 3. System Environment & Engine Specifications (Next.js 16 & Tech Stack) ── */}
+      <Card className="border border-blue-200 shadow-sm overflow-hidden">
+        <CardHeader className="bg-gradient-to-r from-blue-50/60 to-white pb-4 border-b border-blue-100">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2">
+              <Info className="w-4 h-4 text-blue-600" />
+              {t("sys_engine_title", "System Environment & Engine Specifications")}
+            </CardTitle>
+            <Badge className="bg-blue-100 text-blue-800 border-blue-200 text-xs font-bold">
+              Next.js 16 (Turbopack)
+            </Badge>
+          </div>
+          <CardDescription className="text-xs text-muted-foreground">
+            {t(
+              "sys_engine_desc",
+              "Runtime framework, build engine, and data protection governance architecture."
+            )}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="p-3 rounded-xl bg-gray-50/80 border border-gray-100">
+              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                {isSwahili ? "Mfumo wa Wavuti (Framework)" : "Web Framework"}
+              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <p className="text-sm font-bold text-gray-900">Next.js 16.2.10</p>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                  Turbopack Engine
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-gray-50/80 border border-gray-100">
+              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                {isSwahili ? "Injini ya Muonekano (Frontend Runtime)" : "Frontend Runtime"}
+              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <p className="text-sm font-bold text-gray-900">React 19.0.0</p>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                  Server Components
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-gray-50/80 border border-gray-100">
+              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                {isSwahili ? "Toleo la Mfumo (Platform Release)" : "Platform Release"}
+              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <p className="text-sm font-bold text-gray-900">CareTrack Enterprise v2.0.0</p>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                  Bilingual &amp; PDPC
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-gray-50/80 border border-gray-100">
+              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                {isSwahili ? "Hifadhidata ya Wingu (Database Architecture)" : "Database Architecture"}
+              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <p className="text-sm font-bold text-gray-900">Cloud Firestore</p>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                  Distributed NoSQL
+                </span>
+              </div>
+            </div>
+          </div>
+
           <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-start gap-3">
               <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-semibold text-blue-900">
-                  CareTrack v2.0.0 (Feature Expansion &amp; Bilingual Support)
+                  {isSwahili
+                    ? "Uzingatiaji wa Sheria ya PDPC 2022 (Tanzania)"
+                    : "Tanzania PDPC Act 2022 Data Protection Compliance"}
                 </p>
                 <p className="text-xs text-blue-700 mt-0.5">
                   {isSwahili
-                    ? "Mfumo umewezeshwa kubadili lugha papo hapo kati ya Kiswahili na Kiingereza."
-                    : "Full instant bilingual language switching enabled between English and Swahili."}
+                    ? "Mfumo umewezeshwa kubadili lugha papo hapo kati ya Kiswahili na Kiingereza kulingana na matakwa ya kisheria."
+                    : "Instant bilingual switching enabled with cryptographic audit logging and role-based access control."}
                 </p>
               </div>
             </div>
 
             <OnboardingRevisitButton />
+          </div>
+
+          {/* ── Altraware Technologies Corporate Credits ── */}
+          <div className="p-4 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-950 text-white shadow-sm border border-blue-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold tracking-tight text-white">
+                    Altraware Technologies
+                  </span>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                    Official Engineering Suite
+                  </span>
+                </div>
+                <p className="text-xs text-blue-200/80 mt-1">
+                  CareTrack Enterprise System Architecture, Offline Resilience &amp; Regulatory Compliance
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 text-xs shrink-0">
+                <div className="text-left sm:text-right">
+                  <p className="text-[11px] font-bold text-white">David Erick Mwijage</p>
+                  <p className="text-[10px] text-blue-300">Product Owner &amp; Technical Lead</p>
+                </div>
+                <div className="h-6 w-px bg-blue-700/60 hidden sm:block" />
+                <div className="text-left sm:text-right">
+                  <p className="text-[11px] font-bold text-white">Clemence Ngunda</p>
+                  <p className="text-[10px] text-blue-300">Commercial Lead &amp; Operations</p>
+                </div>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>

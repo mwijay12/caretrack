@@ -26,10 +26,12 @@ import QueueEmptyState from "./QueueEmptyState";
 import { useOfflineQueue } from "@/hooks/useOfflineQueue";
 import { useSyncHistory } from "@/hooks/useSyncHistory";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
+import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 
 export default function SyncStatusPage() {
   const { isOnline } = useNetworkStatus();
+  const { t, isSwahili } = useLanguage();
   const {
     operations,
     counts,
@@ -57,10 +59,10 @@ export default function SyncStatusPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-xl font-bold text-gray-900">
-            Offline Sync Dashboard
+            {t("sync_title")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Manage pending offline operations, resolve conflicts, and view sync history
+            {t("sync_subtitle")}
           </p>
         </div>
 
@@ -75,7 +77,7 @@ export default function SyncStatusPage() {
             <RefreshCw
               className={cn("w-3.5 h-3.5 mr-1.5", (loading || syncing) && "animate-spin")}
             />
-            Refresh
+            {t("sync_btn_refresh")}
           </Button>
 
           <Button
@@ -85,17 +87,17 @@ export default function SyncStatusPage() {
               syncing ||
               (counts.pending === 0 && counts.failed === 0)
             }
-            className="h-9 text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white gap-1.5"
+            className="h-9 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white gap-1.5 shadow-sm"
           >
             {syncing ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Syncing...
+                {t("sync_syncing")}
               </>
             ) : (
               <>
                 <RefreshCw className="w-3.5 h-3.5" />
-                Sync Now
+                {t("sync_btn_sync_now")}
               </>
             )}
           </Button>
@@ -108,10 +110,10 @@ export default function SyncStatusPage() {
           <WifiOff className="w-5 h-5 text-amber-600 shrink-0" />
           <div>
             <p className="text-sm font-semibold text-amber-800">
-              Working Offline
+              {t("sync_banner_offline_title")}
             </p>
             <p className="text-xs text-amber-700 mt-0.5">
-              All child and staff profile modifications are saved locally and will sync automatically when internet connectivity restores.
+              {t("sync_banner_offline_desc")}
             </p>
           </div>
         </div>
@@ -121,32 +123,32 @@ export default function SyncStatusPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           {
-            label: "Pending",
+            label: t("sync_kpi_pending"),
             count: counts.pending,
             icon: Clock,
             color: "text-amber-600",
             bg: "bg-amber-50 border-amber-200",
           },
           {
-            label: "Conflicts",
+            label: t("sync_kpi_conflicts"),
             count: counts.conflict,
             icon: AlertTriangle,
             color: "text-orange-600",
             bg: "bg-orange-50 border-orange-200",
           },
           {
-            label: "Failed",
+            label: t("sync_kpi_failed"),
             count: counts.failed,
             icon: XCircle,
             color: "text-red-600",
             bg: "bg-red-50 border-red-200",
           },
           {
-            label: "Synced",
+            label: t("sync_kpi_synced"),
             count: counts.completed,
             icon: CheckCircle2,
-            color: "text-emerald-600",
-            bg: "bg-emerald-50 border-emerald-200",
+            color: "text-blue-600",
+            bg: "bg-blue-50 border-blue-200",
           },
         ].map((stat) => {
           const Icon = stat.icon;
@@ -155,7 +157,7 @@ export default function SyncStatusPage() {
               key={stat.label}
               className={cn(
                 "border shadow-sm",
-                stat.count > 0 && stat.label !== "Synced" ? stat.bg : "border-gray-200"
+                stat.count > 0 && stat.label !== t("sync_kpi_synced") ? stat.bg : "border-gray-200"
               )}
             >
               <CardContent className="p-4">
@@ -191,7 +193,7 @@ export default function SyncStatusPage() {
                   value="all"
                   className="text-xs px-3 py-1.5 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
                 >
-                  All Operations ({operations.length})
+                  {t("sync_tab_all")} ({operations.length})
                 </TabsTrigger>
 
                 {conflictOps.length > 0 && (
@@ -199,7 +201,7 @@ export default function SyncStatusPage() {
                     value="conflicts"
                     className="text-xs px-3 py-1.5 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-orange-700 font-semibold"
                   >
-                    ⚡ Conflicts ({conflictOps.length})
+                    ⚡ {t("sync_tab_conflicts")} ({conflictOps.length})
                   </TabsTrigger>
                 )}
 
@@ -208,15 +210,15 @@ export default function SyncStatusPage() {
                     value="failed"
                     className="text-xs px-3 py-1.5 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-red-700 font-semibold"
                   >
-                    ✗ Failed ({failedOps.length})
+                    ✗ {t("sync_tab_failed")} ({failedOps.length})
                   </TabsTrigger>
                 )}
 
                 <TabsTrigger
                   value="completed"
-                  className="text-xs px-3 py-1.5 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-emerald-700"
+                  className="text-xs px-3 py-1.5 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm text-blue-700"
                 >
-                  ✓ Synced ({completedOps.length})
+                  ✓ {t("sync_tab_synced")} ({completedOps.length})
                 </TabsTrigger>
               </TabsList>
 
@@ -256,14 +258,14 @@ export default function SyncStatusPage() {
                   <CardContent className="p-0">
                     <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                       <span className="text-xs text-muted-foreground">
-                        {failedOps.length} failed operation{failedOps.length === 1 ? "" : "s"}
+                        {failedOps.length} {isSwahili ? (failedOps.length === 1 ? "kazi iliyoshindikana" : "kazi zilizoshindikana") : (failedOps.length === 1 ? "failed operation" : "failed operations")}
                       </span>
                       <button
                         onClick={clearFailed}
                         className="text-xs text-red-500 hover:text-red-700 flex items-center gap-1 font-medium"
                       >
                         <Trash2 className="w-3 h-3" />
-                        Clear Failed
+                        {t("sync_clear_failed")}
                       </button>
                     </div>
                     <div className="px-4 divide-y divide-gray-50">
@@ -287,13 +289,13 @@ export default function SyncStatusPage() {
                   <CardContent className="p-0">
                     <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                       <span className="text-xs text-muted-foreground">
-                        {completedOps.length} completed operation{completedOps.length === 1 ? "" : "s"}
+                        {completedOps.length} {isSwahili ? (completedOps.length === 1 ? "kazi iliyosawazishwa" : "kazi zilizosawazishwa") : (completedOps.length === 1 ? "completed operation" : "completed operations")}
                       </span>
                       <button
                         onClick={clearCompleted}
                         className="text-xs text-muted-foreground hover:text-gray-700 font-medium"
                       >
-                        Clear Completed
+                        {t("sync_clear_completed")}
                       </button>
                     </div>
                     <ScrollArea className="h-64">

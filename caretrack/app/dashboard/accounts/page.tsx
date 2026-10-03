@@ -18,6 +18,7 @@ import CreateAccountDialog from "@/components/accounts/CreateAccountDialog";
 import ManagerGuard from "@/components/auth/ManagerGuard";
 import { getAllUsers } from "@/lib/firebase/firestore";
 import { UserProfile } from "@/types";
+import { useLanguage } from "@/context/LanguageContext";
 
 // ─── Summary stat card ─────────────────────────────────────────────────────────
 
@@ -56,6 +57,7 @@ function AccountStatCard({
 // ─── Page Content Component ───────────────────────────────────────────────────
 
 function AccountsPageContent() {
+  const { t, isSwahili } = useLanguage();
   const [accounts, setAccounts] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,11 +70,11 @@ function AccountsPageContent() {
       setAccounts(data);
     } catch (err) {
       const errorObj = err as Error;
-      setError(errorObj.message || "Failed to load accounts.");
+      setError(errorObj.message || (isSwahili ? "Imeshindwa kupakia akaunti." : "Failed to load accounts."));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isSwahili]);
 
   useEffect(() => {
     fetchAccounts();
@@ -101,8 +103,8 @@ function AccountsPageContent() {
     <div className="space-y-6">
       {/* Page header */}
       <PageHeader
-        title="Account Management"
-        description="Manage system user accounts and access levels"
+        title={t("accounts_title", "Account Management")}
+        description={t("accounts_subtitle", "Manage system user accounts and access levels")}
         icon={ShieldCheck}
         action={
           <div className="flex items-center gap-2">
@@ -111,13 +113,14 @@ function AccountsPageContent() {
               size="sm"
               onClick={fetchAccounts}
               disabled={loading}
+              className="cursor-pointer"
             >
               <RefreshCw
                 className={`w-4 h-4 mr-2 ${
                   loading ? "animate-spin" : ""
                 }`}
               />
-              Refresh
+              {t("accounts_btn_refresh", "Refresh")}
             </Button>
             <CreateAccountDialog
               onAccountCreated={handleAccountCreated}
@@ -130,19 +133,19 @@ function AccountsPageContent() {
       {!loading && !error && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <AccountStatCard
-            label="Total Accounts"
+            label={t("accounts_kpi_total", "Total Accounts")}
             value={totalAccounts}
             icon={Users}
-            color="bg-violet-100 text-violet-700"
+            color="bg-blue-100 text-blue-700"
           />
           <AccountStatCard
-            label="Active Accounts"
+            label={t("accounts_kpi_active", "Active Accounts")}
             value={activeAccounts}
             icon={UserCheck}
             color="bg-emerald-100 text-emerald-600"
           />
           <AccountStatCard
-            label="Inactive Accounts"
+            label={t("accounts_kpi_inactive", "Inactive Accounts")}
             value={inactiveAccounts}
             icon={UserX}
             color="bg-gray-100 text-gray-500"
@@ -156,16 +159,16 @@ function AccountsPageContent() {
           <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-red-800">
-              Failed to load accounts
+              {isSwahili ? "Imeshindwa kupakia akaunti za watumiaji" : "Failed to load accounts"}
             </p>
             <p className="text-sm text-red-600 mt-0.5">{error}</p>
             <Button
               variant="link"
               size="sm"
-              className="text-red-700 p-0 h-auto mt-1"
+              className="text-red-700 p-0 h-auto mt-1 cursor-pointer"
               onClick={fetchAccounts}
             >
-              Try again
+              {isSwahili ? "Jaribu tena" : "Try again"}
             </Button>
           </div>
         </div>
@@ -181,10 +184,7 @@ function AccountsPageContent() {
           <div className="flex items-start gap-2.5 p-3 bg-amber-50 border border-amber-200 rounded-lg">
             <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <p className="text-xs text-amber-800 leading-relaxed">
-              <strong>Security notice:</strong> Only grant Manager
-              access to trusted senior staff. Managers have full
-              control over all system data including the ability to
-              delete records.
+              <strong>{isSwahili ? "Tahadhari ya Usalama:" : "Security notice:"}</strong> {t("accounts_security_notice", "Only grant Manager access to trusted senior staff. Managers have full control over all system data including the ability to delete records.")}
             </p>
           </div>
 

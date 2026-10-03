@@ -8,6 +8,7 @@ import {
   OPERATION_CONFIG,
   STATUS_CONFIG,
 } from "@/lib/offline/queuedOperations";
+import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 
 interface QueuedOperationRowProps {
@@ -24,6 +25,7 @@ export default function QueuedOperationRow({
   onDiscard,
   onResolveConflict,
 }: QueuedOperationRowProps) {
+  const { isSwahili } = useLanguage();
   const opConfig = OPERATION_CONFIG[operation.type];
   const statusConfig = STATUS_CONFIG[operation.status];
 
@@ -61,7 +63,7 @@ export default function QueuedOperationRow({
           <span className="text-[10px] text-muted-foreground">{timeAgo}</span>
           {operation.attempts > 0 && (
             <span className="text-[10px] text-muted-foreground">
-              · {operation.attempts} attempt{operation.attempts === 1 ? "" : "s"}
+              · {operation.attempts} {isSwahili ? (operation.attempts === 1 ? "jaribio" : "majaribio") : (operation.attempts === 1 ? "attempt" : "attempts")}
             </span>
           )}
         </div>
@@ -76,20 +78,22 @@ export default function QueuedOperationRow({
         {operation.status === "conflict" && (
           <div className="mt-1.5 space-y-1">
             <p className="text-[10px] text-orange-700 font-medium">
-              Server was updated since you queued this change.
+              {isSwahili
+                ? "Kumbukumbu ya seva ilisasishwa tangu ulipoweka foleni hii."
+                : "Server was updated since you queued this change."}
             </p>
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => onResolveConflict(operation, "overwrite")}
                 className="text-[10px] px-2 py-0.5 bg-orange-600 text-white rounded font-semibold hover:bg-orange-700 transition-colors"
               >
-                Overwrite server
+                {isSwahili ? "Badilisha ya seva" : "Overwrite server"}
               </button>
               <button
                 onClick={() => onResolveConflict(operation, "discard")}
                 className="text-[10px] px-2 py-0.5 bg-gray-200 text-gray-700 rounded font-semibold hover:bg-gray-300 transition-colors"
               >
-                Discard mine
+                {isSwahili ? "Ondoa yangu" : "Discard mine"}
               </button>
             </div>
           </div>
@@ -100,7 +104,7 @@ export default function QueuedOperationRow({
         <button
           onClick={() => onDiscard(operation.id)}
           className="p-0.5 rounded hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600 shrink-0 mt-0.5"
-          title="Discard operation"
+          title={isSwahili ? "Futa kazi hii" : "Discard operation"}
         >
           <X className="w-3 h-3" />
         </button>

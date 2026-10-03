@@ -62,6 +62,7 @@ import {
   getCachedChildrenForOffline,
 } from "@/lib/firebase/fieldWork";
 import { useAuthContext } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import { useOfflineQueue } from "@/hooks/useOfflineQueue";
 import { useOfflineWrite } from "@/hooks/useOfflineWrite";
@@ -70,6 +71,7 @@ import { toast } from "sonner";
 
 export default function FieldWorkDesk() {
   const { user, profile } = useAuthContext();
+  const { t, isSwahili } = useLanguage();
   const { isOnline } = useNetworkStatus();
   const { operations, counts, syncing, syncNow } = useOfflineQueue();
   const { executeWrite } = useOfflineWrite();
@@ -271,7 +273,7 @@ export default function FieldWorkDesk() {
       <div
         className={`p-4 rounded-2xl border transition-all ${
           isOnline
-            ? "bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border-emerald-200"
+            ? "bg-gradient-to-r from-blue-500/10 via-sky-500/10 to-indigo-500/10 border-blue-200"
             : "bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-rose-500/15 border-amber-300 shadow-md"
         }`}
       >
@@ -280,7 +282,7 @@ export default function FieldWorkDesk() {
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold ${
                 isOnline
-                  ? "bg-emerald-100 text-emerald-700 border border-emerald-300"
+                  ? "bg-blue-100 text-blue-700 border border-blue-300"
                   : "bg-amber-100 text-amber-800 border border-amber-300 animate-pulse"
               }`}
             >
@@ -290,23 +292,23 @@ export default function FieldWorkDesk() {
               <div className="flex items-center gap-2">
                 <h3 className="text-sm sm:text-base font-bold text-gray-900">
                   {isOnline
-                    ? "Field Work Cloud Connected"
-                    : "Offline Field Mode Active"}
+                    ? t("fw_cloud_connected")
+                    : t("fw_offline_active")}
                 </h3>
                 <Badge
                   className={`text-[10px] ${
                     isOnline
-                      ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                      ? "bg-blue-100 text-blue-800 border-blue-300"
                       : "bg-amber-100 text-amber-900 border-amber-400"
                   }`}
                 >
-                  {isOnline ? "Live Sync Ready" : "Local Storage Cached"}
+                  {isOnline ? t("fw_live_ready") : t("fw_cached_badge")}
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {isOnline
-                  ? "Conduct community visits and sync reports in real-time to center headquarters."
-                  : "You can freely record family tracing visits in rural villages. Reports will automatically sync once internet returns."}
+                  ? t("fw_banner_online_desc")
+                  : t("fw_banner_offline_desc")}
               </p>
             </div>
           </div>
@@ -321,17 +323,17 @@ export default function FieldWorkDesk() {
                 className="text-xs font-semibold border-amber-300 text-amber-900 bg-amber-50 hover:bg-amber-100"
               >
                 <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${syncing ? "animate-spin" : ""}`} />
-                Sync {counts.pending} Pending
+                {t("fw_btn_sync_pending").replace("{count}", counts.pending.toString())}
               </Button>
             )}
 
             <Button
               size="sm"
               onClick={() => setVisitModalOpen(true)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm"
             >
               <Plus className="w-4 h-4 mr-1.5" />
-              New Home Visit
+              {t("fw_btn_new_visit")}
             </Button>
           </div>
         </div>
@@ -340,29 +342,29 @@ export default function FieldWorkDesk() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Card className="border shadow-sm p-4 bg-white">
-          <p className="text-xs font-semibold text-emerald-700 uppercase">Community Visits</p>
-          <p className="text-2xl font-bold text-emerald-950 mt-1">{visits.length}</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Family assessments conducted</p>
+          <p className="text-xs font-semibold text-blue-700 uppercase">{t("fw_kpi_visits")}</p>
+          <p className="text-2xl font-bold text-blue-950 mt-1">{visits.length}</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">{t("fw_kpi_visits_sub")}</p>
         </Card>
 
         <Card className="border shadow-sm p-4 bg-white">
-          <p className="text-xs font-semibold text-blue-700 uppercase">High Reintegration</p>
+          <p className="text-xs font-semibold text-blue-700 uppercase">{t("fw_kpi_reintegration")}</p>
           <p className="text-2xl font-bold text-blue-950 mt-1">
             {visits.filter((v) => v.reintegrationViability === "high").length}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Stable home environments</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">{t("fw_kpi_reintegration_sub")}</p>
         </Card>
 
         <Card className="border shadow-sm p-4 bg-white">
-          <p className="text-xs font-semibold text-amber-700 uppercase">Pending Offline Queue</p>
+          <p className="text-xs font-semibold text-amber-700 uppercase">{t("fw_kpi_queue")}</p>
           <p className="text-2xl font-bold text-amber-950 mt-1">{counts.pending}</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Queued on device</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">{t("fw_kpi_queue_sub")}</p>
         </Card>
 
         <Card className="border shadow-sm p-4 bg-white">
-          <p className="text-xs font-semibold text-purple-700 uppercase">Cached Children</p>
+          <p className="text-xs font-semibold text-purple-700 uppercase">{t("fw_kpi_cached")}</p>
           <p className="text-2xl font-bold text-purple-950 mt-1">{children.length}</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Available for offline search</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">{t("fw_kpi_cached_sub")}</p>
         </Card>
       </div>
 
@@ -371,11 +373,11 @@ export default function FieldWorkDesk() {
         <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <Home className="w-4 h-4 text-emerald-600" />
-              Community Home Visits & Family Tracing Register
+              <Home className="w-4 h-4 text-blue-600" />
+              {t("fw_register_title")}
             </CardTitle>
             <CardDescription className="text-xs">
-              Field worker assessments, household viability, and follow-up reintegration plans
+              {t("fw_register_desc")}
             </CardDescription>
           </div>
 
@@ -383,7 +385,7 @@ export default function FieldWorkDesk() {
             <div className="relative w-48 sm:w-60">
               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
               <Input
-                placeholder="Search village, child, guardian..."
+                placeholder={t("fw_search_placeholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-8 text-xs h-9 bg-white"
@@ -392,10 +394,10 @@ export default function FieldWorkDesk() {
 
             <Select value={selectedChildFilter} onValueChange={setSelectedChildFilter}>
               <SelectTrigger className="w-40 text-xs h-9 bg-white">
-                <SelectValue placeholder="All Children" />
+                <SelectValue placeholder={t("fw_filter_all_children")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all" className="text-xs">All Children</SelectItem>
+                <SelectItem value="all" className="text-xs">{t("fw_filter_all_children")}</SelectItem>
                 {children.map((c) => (
                   <SelectItem key={c.id} value={c.id} className="text-xs">
                     {c.fullName || c.name}
@@ -413,14 +415,14 @@ export default function FieldWorkDesk() {
             </div>
           ) : filteredVisits.length === 0 ? (
             <div className="py-12 text-center text-muted-foreground text-xs">
-              No home visits recorded yet. Click <strong>"New Home Visit"</strong> to start an assessment.
+              {t("fw_no_visits")}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredVisits.map((v) => (
                 <Card
                   key={v.id}
-                  className="border border-gray-200 hover:border-emerald-300 transition-colors p-4 space-y-3 bg-white"
+                  className="border border-gray-200 hover:border-blue-300 transition-colors p-4 space-y-3 bg-white"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -429,17 +431,17 @@ export default function FieldWorkDesk() {
                         <Badge
                           className={`text-[10px] ${
                             v.reintegrationViability === "high"
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                              : v.reintegrationViability === "medium"
                               ? "bg-blue-50 text-blue-700 border-blue-200"
+                              : v.reintegrationViability === "medium"
+                              ? "bg-sky-50 text-sky-700 border-sky-200"
                               : "bg-amber-50 text-amber-700 border-amber-200"
                           }`}
                         >
-                          Reintegration: {v.reintegrationViability.toUpperCase()}
+                          {t("fw_reintegration_prefix")}: {v.reintegrationViability.toUpperCase()}
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                        <MapPin className="w-3 h-3 text-emerald-600" />
+                        <MapPin className="w-3 h-3 text-blue-600" />
                         {v.villageStreet}
                       </p>
                     </div>
@@ -447,11 +449,11 @@ export default function FieldWorkDesk() {
                     <div className="flex items-center gap-1">
                       {v.isSyncedOffline ? (
                         <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300 text-[10px]">
-                          Offline
+                          {t("fw_badge_offline")}
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300 text-[10px]">
-                          Cloud Synced
+                        <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-300 text-[10px]">
+                          {t("fw_badge_cloud")}
                         </Badge>
                       )}
                       <Button
@@ -468,26 +470,28 @@ export default function FieldWorkDesk() {
                   <div className="grid grid-cols-2 gap-2 text-xs bg-gray-50 p-2.5 rounded-lg border border-gray-100">
                     <div>
                       <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
-                        Guardian / Mkuu wa Kaya
+                        {t("fw_guardian_label")}
                       </span>
                       <strong className="text-gray-800">{v.householdHeadName}</strong>
                       <p className="text-[11px] text-gray-500">{v.relationshipToChild}</p>
                     </div>
                     <div>
                       <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
-                        Living Conditions
+                        {t("fw_living_conditions")}
                       </span>
                       <Badge
                         variant="outline"
                         className={`text-[10px] capitalize ${
                           v.livingConditionRating === "good"
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : v.livingConditionRating === "adequate"
                             ? "bg-blue-50 text-blue-700 border-blue-200"
+                            : v.livingConditionRating === "adequate"
+                            ? "bg-sky-50 text-sky-700 border-sky-200"
                             : "bg-rose-50 text-rose-700 border-rose-200"
                         }`}
                       >
-                        {v.livingConditionRating}
+                        {isSwahili
+                          ? (v.livingConditionRating === "good" ? "Nzuri" : v.livingConditionRating === "adequate" ? "Inaridhisha" : v.livingConditionRating === "concerning" ? "Inatilia Shaka" : "Hatari")
+                          : v.livingConditionRating}
                       </Badge>
                     </div>
                   </div>
@@ -495,7 +499,7 @@ export default function FieldWorkDesk() {
                   {v.supportNeedsIdentified && v.supportNeedsIdentified.length > 0 && (
                     <div className="space-y-1">
                       <span className="text-[10px] text-muted-foreground uppercase font-semibold block">
-                        Support Needs Identified:
+                        {t("fw_support_needs")}
                       </span>
                       <div className="flex flex-wrap gap-1">
                         {v.supportNeedsIdentified.map((need, idx) => (
@@ -516,17 +520,17 @@ export default function FieldWorkDesk() {
                       {v.keyObservations}
                     </p>
                     {v.actionPlan && (
-                      <p className="text-[11px] text-emerald-800 bg-emerald-50/70 p-2 rounded border border-emerald-100">
-                        <strong>Action Plan:</strong> {v.actionPlan}
+                      <p className="text-[11px] text-blue-800 bg-blue-50/70 p-2 rounded border border-blue-100">
+                        <strong>{t("fw_action_plan")}</strong> {v.actionPlan}
                       </p>
                     )}
                   </div>
 
                   <div className="pt-2 border-t flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>Visited: {formatDate(v.visitDate)} by {v.fieldWorkerName}</span>
+                    <span>{t("fw_visited_by")}: {formatDate(v.visitDate)} {t("fw_by")} {v.fieldWorkerName}</span>
                     {v.nextRecommendedVisitDate && (
-                      <span className="text-emerald-700 font-semibold">
-                        Next: {formatDate(v.nextRecommendedVisitDate)}
+                      <span className="text-blue-700 font-semibold">
+                        {t("fw_next_visit")}: {formatDate(v.nextRecommendedVisitDate)}
                       </span>
                     )}
                   </div>
@@ -542,25 +546,25 @@ export default function FieldWorkDesk() {
         <DialogContent className="max-w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-base font-bold flex items-center gap-2">
-              <Home className="w-4 h-4 text-emerald-600" />
-              Record Community Home Visit
+              <Home className="w-4 h-4 text-blue-600" />
+              {t("fw_modal_title")}
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Fill out household assessment. Works completely offline when network is disconnected.
+              {t("fw_modal_desc")}
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSaveVisit} className="space-y-3.5 mt-2">
             <div className="space-y-1">
-              <Label className="text-xs font-semibold">Child Being Assessed *</Label>
+              <Label className="text-xs font-semibold">{t("fw_form_child")}</Label>
               <Select value={selectedChildId} onValueChange={setSelectedChildId}>
                 <SelectTrigger className="text-xs">
-                  <SelectValue placeholder="Select child" />
+                  <SelectValue placeholder={t("fw_form_child")} />
                 </SelectTrigger>
                 <SelectContent>
                   {children.map((c) => (
                     <SelectItem key={c.id} value={c.id} className="text-xs">
-                      {c.fullName || c.name} (Born: {c.birthPlace || "TZ"})
+                      {c.fullName || c.name} ({isSwahili ? "Kuzaliwa" : "Born"}: {c.birthPlace || "TZ"})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -569,7 +573,7 @@ export default function FieldWorkDesk() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Guardian / Household Head *</Label>
+                <Label className="text-xs font-semibold">{t("fw_form_guardian")}</Label>
                 <Input
                   value={householdHeadName}
                   onChange={(e) => setHouseholdHeadName(e.target.value)}
@@ -580,17 +584,27 @@ export default function FieldWorkDesk() {
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Relationship</Label>
+                <Label className="text-xs font-semibold">{t("fw_form_relationship")}</Label>
                 <Select value={relationship} onValueChange={setRelationship}>
                   <SelectTrigger className="text-xs">
-                    <SelectValue placeholder="Relationship" />
+                    <SelectValue placeholder={t("fw_form_relationship")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Grandparent" className="text-xs">Grandparent</SelectItem>
-                    <SelectItem value="Aunt / Uncle" className="text-xs">Aunt / Uncle</SelectItem>
-                    <SelectItem value="Biological Parent" className="text-xs">Biological Parent</SelectItem>
-                    <SelectItem value="Older Sibling" className="text-xs">Older Sibling</SelectItem>
-                    <SelectItem value="Foster Parent" className="text-xs">Foster Parent</SelectItem>
+                    <SelectItem value="Grandparent" className="text-xs">
+                      {isSwahili ? "Bibi / Babu" : "Grandparent"}
+                    </SelectItem>
+                    <SelectItem value="Aunt / Uncle" className="text-xs">
+                      {isSwahili ? "Shangazi / Mjomba" : "Aunt / Uncle"}
+                    </SelectItem>
+                    <SelectItem value="Biological Parent" className="text-xs">
+                      {isSwahili ? "Mzazi wa Kumzaa" : "Biological Parent"}
+                    </SelectItem>
+                    <SelectItem value="Older Sibling" className="text-xs">
+                      {isSwahili ? "Kaka / Dada Mkubwa" : "Older Sibling"}
+                    </SelectItem>
+                    <SelectItem value="Foster Parent" className="text-xs">
+                      {isSwahili ? "Mlezi wa Hiari" : "Foster Parent"}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -598,7 +612,7 @@ export default function FieldWorkDesk() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Village / Street Address *</Label>
+                <Label className="text-xs font-semibold">{t("fw_form_village")}</Label>
                 <Input
                   value={villageStreet}
                   onChange={(e) => setVillageStreet(e.target.value)}
@@ -609,7 +623,7 @@ export default function FieldWorkDesk() {
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Guardian Phone Number</Label>
+                <Label className="text-xs font-semibold">{t("fw_form_phone")}</Label>
                 <Input
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
@@ -621,34 +635,50 @@ export default function FieldWorkDesk() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Living Conditions Rating</Label>
+                <Label className="text-xs font-semibold">{t("fw_form_living_rating")}</Label>
                 <Select value={livingRating} onValueChange={(v) => setLivingRating(v as any)}>
                   <SelectTrigger className="text-xs">
-                    <SelectValue placeholder="Rating" />
+                    <SelectValue placeholder={t("fw_form_living_rating")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="good" className="text-xs">Good (Clean, secure shelter)</SelectItem>
-                    <SelectItem value="adequate" className="text-xs">Adequate (Basic shelter)</SelectItem>
-                    <SelectItem value="concerning" className="text-xs">Concerning (Overcrowded, leaks)</SelectItem>
-                    <SelectItem value="critical" className="text-xs">Critical (Unsafe for child)</SelectItem>
+                    <SelectItem value="good" className="text-xs">
+                      {isSwahili ? "Nzuri (Safi, makazi salama)" : "Good (Clean, secure shelter)"}
+                    </SelectItem>
+                    <SelectItem value="adequate" className="text-xs">
+                      {isSwahili ? "Inaridhisha (Makazi ya kawaida)" : "Adequate (Basic shelter)"}
+                    </SelectItem>
+                    <SelectItem value="concerning" className="text-xs">
+                      {isSwahili ? "Inatilia Shaka (Msongamano, inavuja)" : "Concerning (Overcrowded, leaks)"}
+                    </SelectItem>
+                    <SelectItem value="critical" className="text-xs">
+                      {isSwahili ? "Hatari (Si salama kwa mtoto)" : "Critical (Unsafe for child)"}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Reintegration Viability</Label>
+                <Label className="text-xs font-semibold">{t("fw_form_reintegration")}</Label>
                 <Select
                   value={reintegrationViability}
                   onValueChange={(v) => setReintegrationViability(v as any)}
                 >
                   <SelectTrigger className="text-xs">
-                    <SelectValue placeholder="Viability" />
+                    <SelectValue placeholder={t("fw_form_reintegration")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="high" className="text-xs">High (Ready for holiday visits)</SelectItem>
-                    <SelectItem value="medium" className="text-xs">Medium (Requires support)</SelectItem>
-                    <SelectItem value="low" className="text-xs">Low (Not viable now)</SelectItem>
-                    <SelectItem value="not_recommended" className="text-xs">Not Recommended</SelectItem>
+                    <SelectItem value="high" className="text-xs">
+                      {isSwahili ? "Kubwa (Yuko tayari kwa likizo)" : "High (Ready for holiday visits)"}
+                    </SelectItem>
+                    <SelectItem value="medium" className="text-xs">
+                      {isSwahili ? "Wastani (Inahitaji usaidizi)" : "Medium (Requires support)"}
+                    </SelectItem>
+                    <SelectItem value="low" className="text-xs">
+                      {isSwahili ? "Ndogo (Haikidhi kwa sasa)" : "Low (Not viable now)"}
+                    </SelectItem>
+                    <SelectItem value="not_recommended" className="text-xs">
+                      {isSwahili ? "Haipendekezwi" : "Not Recommended"}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -656,7 +686,7 @@ export default function FieldWorkDesk() {
 
             {/* Support Needs Checkbox pills */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Support Needs Identified</Label>
+              <Label className="text-xs font-semibold">{t("fw_support_needs")}</Label>
               <div className="flex flex-wrap gap-1.5">
                 {availableNeeds.map((need) => (
                   <button
@@ -665,7 +695,7 @@ export default function FieldWorkDesk() {
                     onClick={() => toggleSupportNeed(need)}
                     className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
                       supportNeeds.includes(need)
-                        ? "bg-emerald-600 text-white border-emerald-600"
+                        ? "bg-blue-600 text-white border-blue-600"
                         : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
                     }`}
                   >
@@ -677,22 +707,22 @@ export default function FieldWorkDesk() {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs font-semibold">Key Caseworker Observations *</Label>
+              <Label className="text-xs font-semibold">{t("fw_form_observations")}</Label>
               <Textarea
                 value={keyObservations}
                 onChange={(e) => setKeyObservations(e.target.value)}
-                placeholder="Describe the visit atmosphere, child's relationship with guardian, emotional state..."
+                placeholder={t("fw_form_observations_placeholder")}
                 rows={2}
                 className="text-xs"
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs font-semibold">Social Worker Action Plan</Label>
+              <Label className="text-xs font-semibold">{t("fw_form_action_plan")}</Label>
               <Textarea
                 value={actionPlan}
                 onChange={(e) => setActionPlan(e.target.value)}
-                placeholder="Next steps: School transfer, food assistance package, home repairs..."
+                placeholder={t("fw_form_action_plan_placeholder")}
                 rows={2}
                 className="text-xs"
               />
@@ -700,7 +730,7 @@ export default function FieldWorkDesk() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Date of Visit</Label>
+                <Label className="text-xs font-semibold">{t("fw_form_date")}</Label>
                 <Input
                   type="date"
                   value={visitDate}
@@ -710,7 +740,7 @@ export default function FieldWorkDesk() {
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Next Recommended Visit</Label>
+                <Label className="text-xs font-semibold">{t("fw_form_next_date")}</Label>
                 <Input
                   type="date"
                   value={nextVisitDate}
@@ -728,15 +758,15 @@ export default function FieldWorkDesk() {
                 onClick={() => setVisitModalOpen(false)}
                 className="text-xs"
               >
-                Cancel
+                {t("action_cancel")}
               </Button>
               <Button
                 type="submit"
                 size="sm"
                 disabled={submitting}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
               >
-                {submitting ? "Saving..." : isOnline ? "Sync & Save Report" : "Save to Offline Device Memory"}
+                {submitting ? t("action_saving") : isOnline ? t("fw_form_btn_save_online") : t("fw_form_btn_save_offline")}
               </Button>
             </div>
           </form>

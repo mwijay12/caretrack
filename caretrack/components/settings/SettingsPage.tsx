@@ -61,9 +61,9 @@ export default function SettingsPage() {
           {isManager && (
             <TabsTrigger
               value="sidebar"
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-violet-700 data-[state=active]:text-violet-800 cursor-pointer"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-blue-700 data-[state=active]:text-blue-800 cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-violet-600" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
               {t("settings_tab_sidebar", "Sidebar & Modules")}
             </TabsTrigger>
           )}
@@ -72,9 +72,9 @@ export default function SettingsPage() {
           {isManager && (
             <TabsTrigger
               value="demo"
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-indigo-700 data-[state=active]:text-indigo-800 cursor-pointer"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-blue-700 data-[state=active]:text-blue-800 cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
               {t("settings_tab_demo", "Demo Suite")}
             </TabsTrigger>
           )}

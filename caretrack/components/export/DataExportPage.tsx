@@ -33,14 +33,21 @@ import { db } from "@/lib/firebase/config";
 import { COLLECTIONS } from "@/constants";
 import { Child, StaffProfile, ConsumableItem } from "@/types";
 
+import { useLanguage } from "@/context/LanguageContext";
+
 export default function DataExportPage() {
   const { settings } = useCenterSettings();
+  const { t, isSwahili } = useLanguage();
   const [exportingDossier, setExportingDossier] = useState(false);
 
   const handleDownloadDossier = async () => {
     setExportingDossier(true);
-    const centerTitle = settings?.centerName || "Care Center";
-    const toastId = toast.loading(`Generating Official ${centerTitle} Dossier...`);
+    const centerTitle = settings?.centerName || "CareTrack";
+    const toastId = toast.loading(
+      isSwahili
+        ? `Inazalisha Nyaraka Rasmi za ${centerTitle}...`
+        : `Generating Official ${centerTitle} Dossier...`
+    );
 
     try {
       // Fetch children, staff, and stock
@@ -58,16 +65,28 @@ export default function DataExportPage() {
         children,
         staff,
         stock,
-        generatedBy: "Center Management",
+        generatedBy: isSwahili ? "Uongozi wa Kituo" : "Center Management",
       }, `${cleanFileName}_Executive_Dossier_${new Date().toISOString().slice(0, 10)}`);
 
-      toast.success("Official Center Dossier generated & downloaded!", {
-        id: toastId,
-        description: "Includes official letterhead, leadership details, mission, vision, children, staff, and stock tables.",
-      });
+      toast.success(
+        isSwahili
+          ? "Nyaraka Rasmi za Kituo zimezalishwa na kupakuliwa!"
+          : "Official Center Dossier generated & downloaded!",
+        {
+          id: toastId,
+          description: isSwahili
+            ? "Inajumuisha kichwa cha barua cha kituo, viongozi, dira, dhima, orodha ya watoto, wafanyakazi, na stoo."
+            : "Includes official letterhead, leadership details, mission, vision, children, staff, and stock tables.",
+        }
+      );
     } catch (err) {
       const e = err as Error;
-      toast.error(`Failed to generate dossier: ${e.message}`, { id: toastId });
+      toast.error(
+        isSwahili
+          ? `Imeshindwa kuzalisha nyaraka: ${e.message}`
+          : `Failed to generate dossier: ${e.message}`,
+        { id: toastId }
+      );
     } finally {
       setExportingDossier(false);
     }
@@ -77,13 +96,16 @@ export default function DataExportPage() {
     <div className="space-y-8 pb-14">
       {/* Page Header */}
       <PageHeader
-        title="Data Backup & Export"
-        description="Export system records as styled Excel spreadsheets, CSV data, or Official Center Document Dossiers for government compliance, board reviews, and donor briefs."
+        title={t("export_title", "Data Backup & Export")}
+        description={t(
+          "export_subtitle",
+          "Export system records as styled Excel spreadsheets, CSV data, or Official Center Document Dossiers for government compliance, board reviews, and donor briefs."
+        )}
         icon={Download}
       />
 
       {/* Official Center Document Format Banner & Generator */}
-      <Card className="border-2 border-brand-300 shadow-md bg-gradient-to-br from-brand-900 via-brand-950 to-indigo-950 text-white overflow-hidden relative">
+      <Card className="border border-blue-300 shadow-md bg-gradient-to-br from-blue-900 via-blue-950 to-slate-950 text-white overflow-hidden relative">
         <div
           className="absolute inset-0 opacity-15"
           style={{
@@ -96,41 +118,44 @@ export default function DataExportPage() {
             <div className="space-y-2 max-w-2xl">
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge className="bg-white/20 hover:bg-white/30 text-white border-white/30 text-[10px] font-bold">
-                  Official Center Document Format
+                  {t("export_dossier_badge", "Official Center Document Format")}
                 </Badge>
-                <Badge className="bg-amber-400 text-amber-950 border-none text-[10px] font-bold">
-                  Compliance Ready
+                <Badge className="bg-blue-500 text-white border-none text-[10px] font-bold">
+                  {t("export_dossier_compliance", "Compliance Ready")}
                 </Badge>
               </div>
 
               <h2 className="text-xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
-                <Building2 className="w-6 h-6 text-brand-300" />
-                {settings?.centerName || "Children's Care Center"} — Official Dossier
+                <Building2 className="w-6 h-6 text-blue-300" />
+                {settings?.centerName || "CareTrack"} — {t("export_dossier_title", "Official Dossier")}
               </h2>
 
-              <p className="text-xs text-brand-200/90 leading-relaxed">
-                Generates a comprehensive executive document formatted with official letterhead, leadership details (<strong>{settings?.founder || settings?.directorName || "Center Administration"}</strong>), mission, vision, leadership roster, full child admissions registry, staff contracts, and pantry stock.
+              <p className="text-xs text-blue-100/90 leading-relaxed">
+                {t(
+                  "export_dossier_desc",
+                  "Generates a comprehensive executive document formatted with official letterhead, leadership details, mission, vision, leadership roster, full child admissions registry, staff contracts, and pantry stock."
+                )}
               </p>
 
               {/* Verified details strip */}
-              <div className="flex flex-wrap items-center gap-y-1 gap-x-4 pt-1 text-[11px] text-brand-200">
+              <div className="flex flex-wrap items-center gap-y-1 gap-x-4 pt-1 text-[11px] text-blue-200">
                 <span className="flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-brand-300" />
+                  <MapPin className="w-3.5 h-3.5 text-blue-300" />
                   {settings?.centerAddress || "Tanzania"}
                 </span>
                 <span className="flex items-center gap-1">
-                  <Phone className="w-3.5 h-3.5 text-brand-300" />
+                  <Phone className="w-3.5 h-3.5 text-blue-300" />
                   {settings?.centerPhone || "+255 754 711 218"}
                 </span>
                 {settings?.centerEmail && (
                   <span className="flex items-center gap-1">
-                    <Mail className="w-3.5 h-3.5 text-brand-300" />
+                    <Mail className="w-3.5 h-3.5 text-blue-300" />
                     {settings.centerEmail}
                   </span>
                 )}
                 {settings?.website && (
                   <span className="flex items-center gap-1">
-                    <Globe className="w-3.5 h-3.5 text-brand-300" />
+                    <Globe className="w-3.5 h-3.5 text-blue-300" />
                     {settings.website.replace(/^https?:\/\//, "")}
                   </span>
                 )}
@@ -140,17 +165,17 @@ export default function DataExportPage() {
             <Button
               onClick={handleDownloadDossier}
               disabled={exportingDossier}
-              className="bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xs h-11 px-5 gap-2 shadow-lg shrink-0 transition-transform active:scale-95"
+              className="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs h-11 px-5 gap-2 shadow-lg shrink-0 transition-transform active:scale-95 cursor-pointer"
             >
               {exportingDossier ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-amber-950" />
-                  Building Official Dossier…
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  {t("export_dossier_loading", "Building Official Dossier…")}
                 </>
               ) : (
                 <>
-                  <FileCheck className="w-4.5 h-4.5 text-amber-950" />
-                  Export Official Center Dossier (.doc / .html)
+                  <FileCheck className="w-4.5 h-4.5 text-white" />
+                  {t("export_dossier_btn", "Export Official Center Dossier (.doc / .html)")}
                 </>
               )}
             </Button>
@@ -173,14 +198,16 @@ export default function DataExportPage() {
           </div>
           <div>
             <p className="text-sm font-bold text-blue-900 mb-1 flex items-center gap-2">
-              Secure Client-Side Export
+              {t("export_secure_title", "Secure Client-Side Export")}
               <span className="text-[10px] font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
-                Instant
+                {t("export_secure_instant", "Instant")}
               </span>
             </p>
             <p className="text-xs text-blue-800/80 leading-relaxed max-w-2xl">
-              All files are generated <strong>directly on your device</strong> from live Firestore data.
-              Choose between <strong>Excel (.xlsx)</strong> with styled headers, <strong>Universal CSV</strong>, or <strong>Official Document (.doc)</strong> format with full center descriptions.
+              {t(
+                "export_secure_desc",
+                "All files are generated directly on your device from live Firestore data. Choose between Excel (.xlsx) with styled headers, Universal CSV, or Official Document (.doc) format with full center descriptions."
+              )}
             </p>
           </div>
         </div>
@@ -189,14 +216,33 @@ export default function DataExportPage() {
       {/* What you'll get strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Document Format", desc: "Official letterhead & center info", icon: FileText },
-          { label: "Styled Excel", desc: "Colored headers & auto-widths", icon: FileSpreadsheet },
-          { label: "Universal CSV", desc: "Google Sheets & Numbers ready", icon: Globe },
-          { label: "Full Audit Trail", desc: "Every export logged for compliance", icon: Lock },
+          {
+            label: t("export_strip_doc_title", "Document Format"),
+            desc: t("export_strip_doc_desc", "Official letterhead & center info"),
+            icon: FileText,
+          },
+          {
+            label: t("export_strip_excel_title", "Styled Excel"),
+            desc: t("export_strip_excel_desc", "Colored headers & auto-widths"),
+            icon: FileSpreadsheet,
+          },
+          {
+            label: t("export_strip_csv_title", "Universal CSV"),
+            desc: t("export_strip_csv_desc", "Google Sheets & Numbers ready"),
+            icon: Globe,
+          },
+          {
+            label: t("export_strip_audit_title", "Full Audit Trail"),
+            desc: t("export_strip_audit_desc", "Every export logged for compliance"),
+            icon: Lock,
+          },
         ].map((f) => {
           const Icon = f.icon;
           return (
-            <div key={f.label} className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-gray-100 shadow-xs">
+            <div
+              key={f.label}
+              className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-gray-100 shadow-xs"
+            >
               <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600 shrink-0">
                 <Icon className="w-4 h-4" />
               </span>
@@ -211,9 +257,9 @@ export default function DataExportPage() {
 
       {/* Section heading */}
       <div className="flex items-center gap-2">
-        <Sparkles className="w-4 h-4 text-brand-600" />
+        <Sparkles className="w-4 h-4 text-blue-600" />
         <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
-          Module-Specific Exports
+          {t("export_modules_heading", "Module-Specific Exports")}
         </h2>
         <div className="flex-1 h-px bg-gray-200" />
       </div>
@@ -222,32 +268,41 @@ export default function DataExportPage() {
       <div className="space-y-5">
         <ExportCard
           type="children"
-          title="Children Profiles"
-          description="Export comprehensive child records including admission details, age, status, birthplaces, and life story backgrounds."
+          title={t("export_card_children_title", "Children Profiles")}
+          description={t(
+            "export_card_children_desc",
+            "Export comprehensive child records including admission details, age, status, birthplaces, and life story backgrounds."
+          )}
           icon={Users}
-          iconColor="text-emerald-600"
-          iconBg="bg-emerald-50"
-          accentColor="emerald"
+          iconColor="text-blue-600"
+          iconBg="bg-blue-50"
+          accentColor="blue"
         />
 
         <ExportCard
           type="staff"
-          title="Staff & Governance Records"
-          description="Export registered staff profiles, contact information, duty stations, contract IDs, and employment roles."
+          title={t("export_card_staff_title", "Staff & Governance Records")}
+          description={t(
+            "export_card_staff_desc",
+            "Export registered staff profiles, contact information, duty stations, contract IDs, and employment roles."
+          )}
           icon={UserCircle}
-          iconColor="text-purple-600"
-          iconBg="bg-purple-50"
-          accentColor="purple"
+          iconColor="text-blue-600"
+          iconBg="bg-blue-50"
+          accentColor="blue"
         />
 
         <ExportCard
           type="reports"
-          title="Generated Reports & Compliance Logs"
-          description="Export metadata logs of all completed statutory reports, donor summaries, and drafts."
+          title={t("export_card_reports_title", "Generated Reports & Compliance Logs")}
+          description={t(
+            "export_card_reports_desc",
+            "Export metadata logs of all completed statutory reports, donor summaries, and drafts."
+          )}
           icon={FileText}
-          iconColor="text-teal-600"
-          iconBg="bg-teal-50"
-          accentColor="teal"
+          iconColor="text-blue-600"
+          iconBg="bg-blue-50"
+          accentColor="blue"
         />
       </div>
     </div>

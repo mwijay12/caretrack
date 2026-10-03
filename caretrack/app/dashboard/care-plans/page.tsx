@@ -34,20 +34,22 @@ import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
 import { ROUTES } from "@/constants";
 import { useRole } from "@/hooks/useRole";
-
-const statusBadgeStyles: Record<CarePlanStatus, { label: string; class: string; icon: typeof CheckCircle2 }> = {
-  active: { label: "Active", class: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: CheckCircle2 },
-  in_review: { label: "In Review", class: "bg-amber-50 text-amber-700 border-amber-200", icon: Clock },
-  completed: { label: "Completed", class: "bg-blue-50 text-blue-700 border-blue-200", icon: FileCheck },
-  needs_revision: { label: "Needs Revision", class: "bg-rose-50 text-rose-700 border-rose-200", icon: AlertTriangle },
-};
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function CarePlansPage() {
   const { can } = useRole();
+  const { t, isSwahili, language } = useLanguage();
   const [plans, setPlans] = useState<CarePlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  const statusBadgeStyles: Record<CarePlanStatus, { label: string; class: string; icon: typeof CheckCircle2 }> = {
+    active: { label: isSwahili ? "Inayoendelea" : "Active", class: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: CheckCircle2 },
+    in_review: { label: isSwahili ? "Inasubiri Mapitio" : "In Review", class: "bg-amber-50 text-amber-700 border-amber-200", icon: Clock },
+    completed: { label: isSwahili ? "Imekamilika" : "Completed", class: "bg-blue-50 text-blue-700 border-blue-200", icon: FileCheck },
+    needs_revision: { label: isSwahili ? "Inahitaji Marekebisho" : "Needs Revision", class: "bg-rose-50 text-rose-700 border-rose-200", icon: AlertTriangle },
+  };
 
   const loadPlans = async () => {
     setLoading(true);
@@ -98,20 +100,20 @@ export default function CarePlansPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">Child Care Plans</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t("care_plans_title", "Child Care Plans")}</h1>
             <Badge className="bg-blue-100 text-blue-800 border-blue-200">
-              Mpango wa Malezi
+              {t("care_plans_badge", "Care Plans & Goals")}
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Center-wide monitoring of individual child education goals and case milestones
+            {t("care_plans_subtitle", "Center-wide monitoring of individual child education goals and case milestones")}
           </p>
         </div>
 
         <Link href={ROUTES.CHILDREN}>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+          <Button className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer">
             <Users className="w-4 h-4 mr-2" />
-            Go to Children List
+            {t("care_plans_btn_children", "Go to Children List")}
           </Button>
         </Link>
       </div>
@@ -119,24 +121,24 @@ export default function CarePlansPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border shadow-sm p-4 bg-gradient-to-br from-white to-blue-50/50">
-          <p className="text-xs font-semibold text-muted-foreground uppercase">Total Plans</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase">{t("care_plans_kpi_total", "Total Plans")}</p>
           <p className="text-2xl font-bold text-gray-900 mt-1">{plans.length}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">Across all active children</p>
+          <p className="text-[11px] text-muted-foreground mt-1">{t("care_plans_kpi_total_sub", "Across all active children")}</p>
         </Card>
         <Card className="border shadow-sm p-4 bg-gradient-to-br from-white to-emerald-50/50">
-          <p className="text-xs font-semibold text-emerald-700 uppercase">Active Plans</p>
+          <p className="text-xs font-semibold text-emerald-700 uppercase">{t("care_plans_kpi_active", "Active Plans")}</p>
           <p className="text-2xl font-bold text-emerald-700 mt-1">{totalActive}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">Ongoing interventions</p>
+          <p className="text-[11px] text-muted-foreground mt-1">{t("care_plans_kpi_active_sub", "Ongoing interventions")}</p>
         </Card>
         <Card className="border shadow-sm p-4 bg-gradient-to-br from-white to-amber-50/50">
-          <p className="text-xs font-semibold text-amber-700 uppercase">Under Review</p>
+          <p className="text-xs font-semibold text-amber-700 uppercase">{t("care_plans_kpi_review", "Under Review")}</p>
           <p className="text-2xl font-bold text-amber-700 mt-1">{totalInReview}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">Scheduled for case evaluation</p>
+          <p className="text-[11px] text-muted-foreground mt-1">{t("care_plans_kpi_review_sub", "Scheduled for case evaluation")}</p>
         </Card>
         <Card className="border shadow-sm p-4 bg-gradient-to-br from-white to-indigo-50/50">
-          <p className="text-xs font-semibold text-indigo-700 uppercase">Goals Achieved</p>
+          <p className="text-xs font-semibold text-indigo-700 uppercase">{t("care_plans_kpi_achieved", "Goals Achieved")}</p>
           <p className="text-2xl font-bold text-indigo-700 mt-1">{totalCompleted}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">Milestones completed</p>
+          <p className="text-[11px] text-muted-foreground mt-1">{t("care_plans_kpi_achieved_sub", "Milestones completed")}</p>
         </Card>
       </div>
 
@@ -145,7 +147,7 @@ export default function CarePlansPage() {
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
-            placeholder="Search by child name, plan title, or education level..."
+            placeholder={t("care_plans_search_placeholder", "Search by child name, plan title, or education level...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 h-10"
@@ -153,16 +155,16 @@ export default function CarePlansPage() {
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-10 w-full sm:w-[170px]">
+            <SelectTrigger className="h-10 w-full sm:w-[190px]">
               <Filter className="w-3.5 h-3.5 mr-2 text-gray-500" />
-              <SelectValue placeholder="All Statuses" />
+              <SelectValue placeholder={t("care_plans_filter_status", "All Statuses")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="active">Active Plans</SelectItem>
-              <SelectItem value="in_review">In Review</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="needs_revision">Needs Revision</SelectItem>
+              <SelectItem value="all">{t("care_plans_status_all", "All Statuses")}</SelectItem>
+              <SelectItem value="active">{t("care_plans_status_active", "Active Plans")}</SelectItem>
+              <SelectItem value="in_review">{t("care_plans_status_in_review", "In Review")}</SelectItem>
+              <SelectItem value="completed">{t("care_plans_status_completed", "Completed")}</SelectItem>
+              <SelectItem value="needs_revision">{t("care_plans_status_needs_revision", "Needs Revision")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -176,11 +178,11 @@ export default function CarePlansPage() {
       ) : filteredPlans.length === 0 ? (
         <Card className="p-12 text-center border-dashed rounded-2xl space-y-3">
           <Target className="w-12 h-12 text-gray-300 mx-auto" />
-          <h3 className="text-base font-bold text-gray-800">No Care Plans Found</h3>
+          <h3 className="text-base font-bold text-gray-800">{t("care_plans_empty_title", "No Care Plans Found")}</h3>
           <p className="text-xs text-muted-foreground">
             {searchQuery || statusFilter !== "all"
-              ? "Try adjusting your search query or status filter."
-              : "No care plans have been registered yet."}
+              ? t("care_plans_empty_desc", "Try adjusting your search query or status filter.")
+              : (isSwahili ? "Hakuna mpango wa malezi uliosajiliwa bado." : "No care plans have been registered yet.")}
           </p>
         </Card>
       ) : (
@@ -200,7 +202,7 @@ export default function CarePlansPage() {
                         className="text-base font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1.5"
                       >
                         <User className="w-4 h-4 text-gray-500" />
-                        {plan.childName || "Child Profile"}
+                        {plan.childName || (isSwahili ? "Wasifu wa Mtoto" : "Child Profile")}
                       </Link>
                       <h3 className="text-sm font-semibold text-gray-900 leading-snug">
                         {plan.title}
@@ -214,25 +216,25 @@ export default function CarePlansPage() {
                 </CardHeader>
 
                 <CardContent className="p-5 space-y-4 flex-1">
-                  <div className="flex items-center gap-2">
-                    <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-xs">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge className="bg-blue-100 text-blue-900 border-blue-300 text-xs">
                       <GraduationCap className="w-3.5 h-3.5 mr-1" />
-                      {plan.educationLevel || "Primary Education"}
+                      {plan.educationLevel || (isSwahili ? "Shule ya Msingi" : "Primary Education")}
                     </Badge>
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Calendar className="w-3 h-3" /> Review: {plan.reviewDate ? formatDate(plan.reviewDate) : "TBD"}
+                      <Calendar className="w-3 h-3" /> {t("care_plans_review_date", "Review")}: {plan.reviewDate ? formatDate(plan.reviewDate, language) : (isSwahili ? "Haijapangwa" : "TBD")}
                     </span>
                   </div>
 
                   <p className="text-xs sm:text-sm text-gray-700 line-clamp-3 leading-relaxed">
-                    <strong>Academic Goal:</strong> {plan.educationGoals}
+                    <strong>{t("care_plans_academic_goal", "Academic Goal")}:</strong> {plan.educationGoals}
                   </p>
 
                   {totalInts > 0 && (
                     <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t">
-                      <span>Action Steps:</span>
+                      <span>{t("care_plans_action_steps", "Action Steps")}:</span>
                       <span className="font-semibold text-gray-800">
-                        {completedInts} of {totalInts} completed
+                        {completedInts} {isSwahili ? "kati ya" : "of"} {totalInts} {isSwahili ? "zimekamilika" : "completed"}
                       </span>
                     </div>
                   )}
@@ -244,20 +246,20 @@ export default function CarePlansPage() {
                     onValueChange={(val: CarePlanStatus) => handleStatusChange(plan.id, val)}
                     disabled={!can("careplans:edit")}
                   >
-                    <SelectTrigger className="h-8 text-xs w-[130px]">
+                    <SelectTrigger className="h-8 text-xs w-[140px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="in_review">In Review</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="needs_revision">Needs Revision</SelectItem>
+                      <SelectItem value="active">{t("care_plans_status_active", "Active")}</SelectItem>
+                      <SelectItem value="in_review">{t("care_plans_status_in_review", "In Review")}</SelectItem>
+                      <SelectItem value="completed">{t("care_plans_status_completed", "Completed")}</SelectItem>
+                      <SelectItem value="needs_revision">{t("care_plans_status_needs_revision", "Needs Revision")}</SelectItem>
                     </SelectContent>
                   </Select>
 
                   <Link href={`${ROUTES.CHILDREN}/${plan.childId}`}>
-                    <Button variant="ghost" size="sm" className="text-xs text-blue-600 hover:text-blue-800 h-8">
-                      View Child Profile <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                    <Button variant="ghost" size="sm" className="text-xs text-blue-600 hover:text-blue-800 h-8 cursor-pointer">
+                      {t("care_plans_view_profile", "View Child Profile")} <ChevronRight className="w-3.5 h-3.5 ml-1" />
                     </Button>
                   </Link>
                 </div>

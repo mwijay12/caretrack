@@ -69,9 +69,14 @@ export async function getAllUsers(): Promise<UserProfile[]> {
     const q = query(usersRef, orderBy("createdAt", "desc"));
     const snapshot = await getDocs(q);
 
-    return snapshot.docs.map(
-      (doc) => ({ id: doc.id, ...doc.data() } as unknown as UserProfile)
-    );
+    return snapshot.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        uid: data.uid || doc.id,
+        ...data,
+      } as unknown as UserProfile;
+    });
   } catch {
     return [];
   }

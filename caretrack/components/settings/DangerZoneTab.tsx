@@ -40,6 +40,8 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
+import { useLanguage } from "@/context/LanguageContext";
+
 // ── All wipeable collections ──────────────────────────────────────────────────
 const ALL_COLLECTIONS = Object.values(COLLECTIONS).filter(
   // Never wipe users/auth — they manage their own accounts
@@ -92,6 +94,7 @@ async function restoreCollection(
 
 export default function DangerZoneTab() {
   const { settings } = useCenterSettings();
+  const { t, isSwahili } = useLanguage();
   // ── Wipe state ─────────────────────────────────────────────────────────────
   const [wipeConfirm, setWipeConfirm] = useState("");
   const [showWipeInput, setShowWipeInput] = useState(false);
@@ -139,8 +142,8 @@ export default function DangerZoneTab() {
           (a, v) => a + v.length,
           0
         ),
-        version: "1.0",
-        center: `${settings?.centerName || "Children's Care Center"} — CareTrack`,
+        version: "2.0.0",
+        center: `${settings?.centerName || "CareTrack"} — CareTrack Enterprise`,
       };
 
       const blob = new Blob(
@@ -158,11 +161,17 @@ export default function DangerZoneTab() {
       URL.revokeObjectURL(url);
 
       toast.success(
-        `Backup downloaded — ${meta.totalRecords} records across ${meta.collections.length} collections.`
+        isSwahili
+          ? `Nakala ya akiba imepakuliwa — kumbukumbu ${meta.totalRecords} katika mifumo ${meta.collections.length}.`
+          : `Backup downloaded — ${meta.totalRecords} records across ${meta.collections.length} collections.`
       );
     } catch (err) {
       const e = err as Error;
-      toast.error(`Backup failed: ${e.message}`);
+      toast.error(
+        isSwahili
+          ? `Upakuaji wa akiba umeshindikana: ${e.message}`
+          : `Backup failed: ${e.message}`
+      );
     } finally {
       setBackingUp(false);
       setBackupProgress(0);
@@ -174,7 +183,11 @@ export default function DangerZoneTab() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.name.endsWith(".json")) {
-      toast.error("Please select a valid CareTrack backup .json file.");
+      toast.error(
+        isSwahili
+          ? "Tafadhali chagua faili sahihi la akiba la CareTrack (.json)."
+          : "Please select a valid CareTrack backup .json file."
+      );
       return;
     }
 
@@ -185,7 +198,9 @@ export default function DangerZoneTab() {
 
         if (!parsed._meta) {
           toast.error(
-            "Invalid backup file — missing metadata. Use a CareTrack-generated backup."
+            isSwahili
+              ? "Faili la akiba si sahihi — halina taarifa za utambulisho."
+              : "Invalid backup file — missing metadata. Use a CareTrack-generated backup."
           );
           return;
         }
@@ -203,10 +218,16 @@ export default function DangerZoneTab() {
           collections as Record<string, Record<string, unknown>[]>
         );
         toast.info(
-          `Backup loaded — ${Object.keys(preview).length} collections ready to restore.`
+          isSwahili
+            ? `Faili la akiba limepakiwa — mifumo ${Object.keys(preview).length} ipo tayari kurejeshwa.`
+            : `Backup loaded — ${Object.keys(preview).length} collections ready to restore.`
         );
       } catch {
-        toast.error("Could not parse backup file. Ensure it is valid JSON.");
+        toast.error(
+          isSwahili
+            ? "Imeshindwa kusoma faili la akiba. Hakikisha ni faili sahihi la JSON."
+            : "Could not parse backup file. Ensure it is valid JSON."
+        );
       }
     };
     reader.readAsText(file);
@@ -294,28 +315,32 @@ export default function DangerZoneTab() {
           <ShieldAlert className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h2 className="text-sm font-bold text-red-900">Admin Danger Zone</h2>
+          <h2 className="text-sm font-bold text-red-900">
+            {t("danger_zone_title", "Admin Danger Zone")}
+          </h2>
           <p className="text-xs text-red-700/80 mt-0.5">
-            These actions are irreversible. Always download a backup before
-            making destructive changes.
+            {t(
+              "danger_zone_subtitle",
+              "These actions are irreversible. Always download a backup before making destructive changes."
+            )}
           </p>
         </div>
         <Badge className="ml-auto bg-red-100 text-red-700 border-red-300 text-[10px] shrink-0">
-          Manager Only
+          {t("danger_zone_manager_only", "Manager Only")}
         </Badge>
       </div>
 
       {/* ── 1. Download Backup ── */}
-      <Card className="border border-emerald-200 shadow-sm">
+      <Card className="border border-blue-200 shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
-            <DatabaseBackup className="w-4 h-4 text-emerald-600" />
-            Download Full Database Backup
+            <DatabaseBackup className="w-4 h-4 text-blue-600" />
+            {t("danger_backup_title", "Download Full Database Backup")}
           </CardTitle>
           <CardDescription className="text-xs text-muted-foreground">
-            Exports all Firestore collections ({ALL_COLLECTIONS.length} total) as a
-            structured JSON file. Store securely — this contains all child,
-            staff, and case records.
+            {isSwahili
+              ? `Inapakua mifumo yote ya Firestore (${ALL_COLLECTIONS.length} kwa jumla) kama faili la JSON lililopangwa. Ihifadhi salama — ina taarifa za watoto, wafanyakazi, na matukio yote.`
+              : `Exports all Firestore collections (${ALL_COLLECTIONS.length} total) as a structured JSON file. Store securely — this contains all child, staff, and case records.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -323,32 +348,32 @@ export default function DangerZoneTab() {
             <div className="space-y-1">
               <Progress
                 value={backupProgress}
-                className="h-2 [&>div]:bg-emerald-600"
+                className="h-2 [&>div]:bg-blue-600"
               />
               <p className="text-xs text-center text-muted-foreground">
-                Backing up… {backupProgress}%
+                {isSwahili ? `Inapakua… ${backupProgress}%` : `Backing up… ${backupProgress}%`}
               </p>
             </div>
           )}
           <Button
             onClick={handleDownloadBackup}
             disabled={backingUp}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white h-10 text-sm font-semibold gap-2"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white h-10 text-sm font-semibold gap-2 cursor-pointer shadow-xs"
           >
             {backingUp ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Backing up…
+                {t("danger_backup_backing_up", "Backing up…")}
               </>
             ) : (
               <>
                 <Download className="w-4 h-4" />
-                Download Backup (.json)
+                {t("danger_backup_btn", "Download Backup (.json)")}
               </>
             )}
           </Button>
           <p className="text-[11px] text-center text-muted-foreground">
-            File will be named{" "}
+            {isSwahili ? "Jina la faili litakuwa " : "File will be named "}
             <code className="bg-gray-100 px-1 rounded text-[10px]">
               caretrack_backup_{new Date().toISOString().slice(0, 10)}.json
             </code>
@@ -361,11 +386,13 @@ export default function DangerZoneTab() {
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-bold text-gray-900 flex items-center gap-2">
             <RotateCcw className="w-4 h-4 text-blue-600" />
-            Restore from Backup
+            {t("danger_restore_title", "Restore from Backup")}
           </CardTitle>
           <CardDescription className="text-xs text-muted-foreground">
-            Upload a previously downloaded backup .json file to re-import all
-            records. Existing documents with the same ID will be overwritten.
+            {t(
+              "danger_restore_desc",
+              "Upload a previously downloaded backup .json file to re-import all records. Existing documents with the same ID will be overwritten."
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -382,10 +409,12 @@ export default function DangerZoneTab() {
             variant="outline"
             onClick={() => fileInputRef.current?.click()}
             disabled={restoring}
-            className="w-full h-10 text-sm font-semibold gap-2 border-blue-300 text-blue-700 hover:bg-blue-50"
+            className="w-full h-10 text-sm font-semibold gap-2 border-blue-300 text-blue-700 hover:bg-blue-50 cursor-pointer"
           >
             <Upload className="w-4 h-4" />
-            {pendingRestore ? "Replace Backup File" : "Select Backup File (.json)"}
+            {pendingRestore
+              ? t("danger_restore_btn_replace", "Replace Backup File")
+              : t("danger_restore_btn_select", "Select Backup File (.json)")}
           </Button>
 
           {/* Preview of loaded backup */}
@@ -393,11 +422,11 @@ export default function DangerZoneTab() {
             <div className="border border-blue-200 rounded-xl overflow-hidden">
               <div className="px-3 py-2 bg-blue-50 border-b border-blue-200 flex items-center justify-between">
                 <span className="text-xs font-bold text-blue-800">
-                  Backup Preview
+                  {t("danger_restore_preview_title", "Backup Preview")}
                 </span>
                 <Badge className="text-[10px] bg-blue-100 text-blue-700 border-blue-300">
                   {Object.values(restorePreview).reduce((a, v) => a + v, 0)}{" "}
-                  total records
+                  {isSwahili ? "jumla ya kumbukumbu" : "total records"}
                 </Badge>
               </div>
               <div className="divide-y divide-gray-100 max-h-48 overflow-y-auto">
@@ -411,7 +440,7 @@ export default function DangerZoneTab() {
                       variant="outline"
                       className="text-[10px] bg-gray-50 text-gray-600"
                     >
-                      {count} docs
+                      {count} {isSwahili ? "hati" : "docs"}
                     </Badge>
                   </div>
                 ))}
@@ -427,7 +456,7 @@ export default function DangerZoneTab() {
                 className="h-2 [&>div]:bg-blue-600"
               />
               <p className="text-xs text-center text-muted-foreground">
-                Restoring… {restoreProgress}%
+                {isSwahili ? `Inarejesha… ${restoreProgress}%` : `Restoring… ${restoreProgress}%`}
               </p>
             </div>
           )}
@@ -436,12 +465,12 @@ export default function DangerZoneTab() {
           {pendingRestore && !restoring && (
             <Button
               onClick={handleRestore}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white h-10 text-sm font-semibold gap-2"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white h-10 text-sm font-semibold gap-2 cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
-              Confirm Restore (
+              {t("danger_restore_confirm_btn", "Confirm Restore")} (
               {Object.values(restorePreview || {}).reduce((a, v) => a + v, 0)}{" "}
-              records)
+              {isSwahili ? "kumbukumbu" : "records"})
             </Button>
           )}
         </CardContent>
@@ -452,21 +481,28 @@ export default function DangerZoneTab() {
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-bold text-red-900 flex items-center gap-2">
             <Trash2 className="w-4 h-4 text-red-600" />
-            Wipe All System Data
+            {t("danger_wipe_title", "Wipe All System Data")}
           </CardTitle>
           <CardDescription className="text-xs text-red-700">
             <AlertTriangle className="w-3 h-3 inline mr-1" />
-            <strong>This permanently deletes every record</strong> in all
-            collections — children, staff, reports, care plans, medical
-            records, and more. User accounts in Firebase Auth are not affected.
-            This action cannot be undone.
+            <strong>
+              {isSwahili
+                ? "Hii inafuta kabisa kila rekodi "
+                : "This permanently deletes every record "}
+            </strong>
+            {t(
+              "danger_wipe_desc",
+              "in all collections — children, staff, reports, care plans, medical records, and more. User accounts in Firebase Auth are not affected. This action cannot be undone."
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Collections that will be wiped */}
           <div className="p-3 bg-white border border-red-200 rounded-xl">
             <p className="text-[11px] font-bold text-red-800 mb-2">
-              Collections that will be wiped ({ALL_COLLECTIONS.length}):
+              {isSwahili
+                ? `Mifumo itakayofutwa (${ALL_COLLECTIONS.length}):`
+                : `Collections that will be wiped (${ALL_COLLECTIONS.length}):`}
             </p>
             <div className="flex flex-wrap gap-1">
               {ALL_COLLECTIONS.map((c) => (
@@ -485,23 +521,26 @@ export default function DangerZoneTab() {
             <Button
               variant="outline"
               onClick={() => setShowWipeInput(true)}
-              className="w-full border-red-300 text-red-700 hover:bg-red-50 h-10 text-sm font-semibold gap-2"
+              className="w-full border-red-300 text-red-700 hover:bg-red-50 h-10 text-sm font-semibold gap-2 cursor-pointer"
             >
               <Eye className="w-4 h-4" />
-              I understand — Show Wipe Controls
+              {t("danger_wipe_btn_show", "I understand — Show Wipe Controls")}
             </Button>
           ) : (
             <div className="space-y-3">
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl">
                 <p className="text-xs text-amber-800 font-semibold mb-1 flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" /> Final confirmation required
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />{" "}
+                  {isSwahili ? "Uthibitisho wa mwisho unahitajika" : "Final confirmation required"}
                 </p>
                 <p className="text-xs text-amber-700">
-                  Type{" "}
+                  {isSwahili ? "Andika " : "Type "}
                   <code className="bg-amber-100 px-1 rounded font-mono text-xs font-bold">
                     {REQUIRED_PHRASE}
                   </code>{" "}
-                  exactly to enable the wipe button.
+                  {isSwahili
+                    ? "kwa usahihi ili kufungua kitufe cha kufuta."
+                    : "exactly to enable the wipe button."}
                 </p>
               </div>
 
@@ -534,26 +573,26 @@ export default function DangerZoneTab() {
                     setWipeConfirm("");
                   }}
                   disabled={wiping}
-                  className="flex-1 text-xs gap-1"
+                  className="flex-1 text-xs gap-1 cursor-pointer"
                 >
                   <EyeOff className="w-3.5 h-3.5" />
-                  Cancel
+                  {t("danger_wipe_btn_cancel", "Cancel")}
                 </Button>
 
                 <Button
                   onClick={handleWipe}
                   disabled={!wipeReady}
-                  className="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold gap-2 h-10 disabled:opacity-40"
+                  className="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold gap-2 h-10 disabled:opacity-40 cursor-pointer"
                 >
                   {wiping ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      Wiping… {wipeProgress}%
+                      {isSwahili ? `Inafuta… ${wipeProgress}%` : `Wiping… ${wipeProgress}%`}
                     </>
                   ) : (
                     <>
                       <Trash2 className="w-3.5 h-3.5" />
-                      Wipe All Data
+                      {t("danger_wipe_btn_execute", "Wipe All Data")}
                     </>
                   )}
                 </Button>
@@ -567,8 +606,8 @@ export default function DangerZoneTab() {
       <Card className="border shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-            <FileSpreadsheet className="w-4 h-4 text-brand-500" />
-            Related Admin Actions
+            <FileSpreadsheet className="w-4 h-4 text-blue-600" />
+            {isSwahili ? "Vitendo Vinavyohusiana" : "Related Admin Actions"}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
@@ -576,27 +615,27 @@ export default function DangerZoneTab() {
             <Button
               variant="outline"
               size="sm"
-              className="border-red-200 text-red-700 hover:bg-red-50 text-xs"
+              className="border-red-200 text-red-700 hover:bg-red-50 text-xs cursor-pointer"
             >
-              Manage User Accounts
+              {isSwahili ? "Simamia Akaunti za Watumiaji" : "Manage User Accounts"}
             </Button>
           </Link>
           <Link href={ROUTES.REPORTS}>
             <Button
               size="sm"
-              className="bg-brand-600 hover:bg-brand-700 text-white text-xs"
+              className="bg-blue-600 hover:bg-blue-700 text-white text-xs cursor-pointer"
             >
-              View Reports
+              {isSwahili ? "Tazama Ripoti Rasmi" : "View Reports"}
             </Button>
           </Link>
           <Link href="/dashboard/export">
             <Button
               variant="outline"
               size="sm"
-              className="text-xs gap-1"
+              className="text-xs gap-1 border-blue-200 text-blue-700 hover:bg-blue-50 cursor-pointer"
             >
               <Download className="w-3 h-3" />
-              Data Backup & Export
+              {t("export_title", "Data Backup & Export")}
             </Button>
           </Link>
         </CardContent>

@@ -25,6 +25,8 @@ import { useDataExport } from "@/hooks/useDataExport";
 import { ExportType } from "@/constants";
 import { cn } from "@/lib/utils";
 
+import { useLanguage } from "@/context/LanguageContext";
+
 interface ExportCardProps {
   type: ExportType;
   title: string;
@@ -37,23 +39,23 @@ interface ExportCardProps {
 
 const ACCENT_MAP = {
   emerald: {
-    btn: "bg-emerald-600 hover:bg-emerald-700",
-    header: "from-emerald-50/60 to-white border-emerald-100",
-    badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    btn: "bg-blue-600 hover:bg-blue-700",
+    header: "from-blue-50/50 to-white border-blue-100",
+    badge: "bg-blue-50 text-blue-700 border-blue-200",
   },
   purple: {
-    btn: "bg-purple-600 hover:bg-purple-700",
-    header: "from-purple-50/60 to-white border-purple-100",
-    badge: "bg-purple-50 text-purple-700 border-purple-200",
+    btn: "bg-blue-600 hover:bg-blue-700",
+    header: "from-blue-50/50 to-white border-blue-100",
+    badge: "bg-blue-50 text-blue-700 border-blue-200",
   },
   teal: {
-    btn: "bg-teal-600 hover:bg-teal-700",
-    header: "from-teal-50/60 to-white border-teal-100",
-    badge: "bg-teal-50 text-teal-700 border-teal-200",
+    btn: "bg-blue-600 hover:bg-blue-700",
+    header: "from-blue-50/50 to-white border-blue-100",
+    badge: "bg-blue-50 text-blue-700 border-blue-200",
   },
   blue: {
     btn: "bg-blue-600 hover:bg-blue-700",
-    header: "from-blue-50/60 to-white border-blue-100",
+    header: "from-blue-50/50 to-white border-blue-100",
     badge: "bg-blue-50 text-blue-700 border-blue-200",
   },
 };
@@ -67,6 +69,7 @@ export default function ExportCard({
   iconBg,
   accentColor = "blue",
 }: ExportCardProps) {
+  const { t, isSwahili } = useLanguage();
   const [showPreview, setShowPreview] = useState(false);
 
   const {
@@ -87,24 +90,34 @@ export default function ExportCard({
     refresh,
   } = useDataExport(type);
 
-  const accent = ACCENT_MAP[accentColor];
+  const accent = ACCENT_MAP[accentColor] || ACCENT_MAP.blue;
 
   const handleExport = async () => {
     if (selectedKeys.length === 0) {
-      toast.error("Please select at least one column to export.");
+      toast.error(t("export_card_select_hint", "Select at least one column above to enable export"));
       return;
     }
     if (recordCount === 0) {
-      toast.error(`No ${type} records available to export.`);
+      toast.error(
+        isSwahili
+          ? `Hakuna kumbukumbu za ${title} zilizopo kwa ajili ya kupakua.`
+          : `No ${type} records available to export.`
+      );
       return;
     }
     await exportNow();
     toast.success(
-      `${recordCount} ${type} records exported as ${exportFormat.toUpperCase()}!`,
+      isSwahili
+        ? `Kumbukumbu ${recordCount} za ${title} zimepakuliwa kama ${exportFormat.toUpperCase()}!`
+        : `${recordCount} ${type} records exported as ${exportFormat.toUpperCase()}!`,
       {
         description:
           exportFormat === "xlsx"
-            ? "Styled spreadsheet with colored headers & auto widths"
+            ? isSwahili
+              ? "Jedwali lenye mpangilio maalum wa rangi na vichwa vya habari"
+              : "Styled spreadsheet with colored headers & auto widths"
+            : isSwahili
+            ? "Faili la CSV la jumla — linafunguka kwenye programu yoyote"
             : "Universal CSV — opens in any spreadsheet app",
       }
     );
@@ -112,7 +125,7 @@ export default function ExportCard({
 
   const formatLastExport = (isoStr: string) => {
     try {
-      return format(parseISO(isoStr), "dd MMM yyyy 'at' HH:mm");
+      return format(parseISO(isoStr), isSwahili ? "dd MMM yyyy 'saa' HH:mm" : "dd MMM yyyy 'at' HH:mm");
     } catch {
       return isoStr;
     }
@@ -143,20 +156,20 @@ export default function ExportCard({
           <div className="flex items-center gap-2">
             {loading ? (
               <Badge variant="outline" className="text-xs bg-gray-50 text-gray-400 border-gray-200 gap-1">
-                <Loader2 className="w-3 h-3 animate-spin" /> Loading…
+                <Loader2 className="w-3 h-3 animate-spin" /> {isSwahili ? "Inapakia..." : "Loading…"}
               </Badge>
             ) : (
               <Badge
                 variant="outline"
                 className={cn("text-xs font-bold px-2.5", accent.badge)}
               >
-                {recordCount} record{recordCount !== 1 ? "s" : ""}
+                {recordCount} {t("export_card_records", "records")}
               </Badge>
             )}
             <button
               onClick={refresh}
               disabled={loading}
-              title="Refresh data"
+              title={isSwahili ? "Sasisha data" : "Refresh data"}
               className="p-1.5 rounded-lg hover:bg-white/70 transition-colors text-muted-foreground cursor-pointer"
             >
               <RefreshCw className={cn("w-3.5 h-3.5", loading && "animate-spin")} />
@@ -168,7 +181,9 @@ export default function ExportCard({
         {lastExported && (
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-3 pt-3 border-t border-white/60">
             <Clock className="w-3 h-3" />
-            <span>Last exported: {formatLastExport(lastExported)}</span>
+            <span>
+              {t("export_card_last_exported", "Last exported")}: {formatLastExport(lastExported)}
+            </span>
           </div>
         )}
       </div>
@@ -185,8 +200,8 @@ export default function ExportCard({
         {/* Format selector */}
         <div className="space-y-2">
           <p className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-brand-500" />
-            Export Format
+            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+            {t("export_card_format_label", "Export Format")}
           </p>
           <ExportFormatSelector value={exportFormat} onChange={setFormat} />
         </div>
@@ -212,21 +227,25 @@ export default function ExportCard({
           disabled={loading || rows.length === 0}
         >
           <span className="flex items-center gap-1.5">
-            Data Preview
+            {t("export_card_preview_btn", "Data Preview")}
             {rows.length > 0 && (
               <Badge
                 variant="outline"
                 className="text-[10px] bg-gray-50 text-gray-500 border-gray-200 font-normal"
               >
-                {rows.length} rows
+                {rows.length} {isSwahili ? "mistari" : "rows"}
               </Badge>
             )}
           </span>
           <span className="flex items-center gap-1 text-muted-foreground group-hover:text-gray-600">
             {showPreview ? (
-              <>Hide <ChevronUp className="w-4 h-4" /></>
+              <>
+                {isSwahili ? "Ficha" : "Hide"} <ChevronUp className="w-4 h-4" />
+              </>
             ) : (
-              <>Show <ChevronDown className="w-4 h-4" /></>
+              <>
+                {isSwahili ? "Onyesha" : "Show"} <ChevronDown className="w-4 h-4" />
+              </>
             )}
           </span>
         </button>
@@ -256,13 +275,19 @@ export default function ExportCard({
           {exporting ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Generating {exportFormat.toUpperCase()}…</span>
+              <span>
+                {t("export_card_generating", "Generating")} {exportFormat.toUpperCase()}…
+              </span>
             </>
           ) : (
             <>
               <Download className="w-4 h-4" />
-              <span className="sm:hidden">Export {exportFormat.toUpperCase()} ({recordCount})</span>
-              <span className="hidden sm:inline">Export {recordCount} {title} as {exportFormat.toUpperCase()}</span>
+              <span className="sm:hidden">
+                {t("export_card_btn_now", "Export")} {exportFormat.toUpperCase()} ({recordCount})
+              </span>
+              <span className="hidden sm:inline">
+                {t("export_card_btn_now", "Export")} {recordCount} {title} ({exportFormat.toUpperCase()})
+              </span>
             </>
           )}
         </Button>
@@ -270,7 +295,8 @@ export default function ExportCard({
         {/* Column selection hint */}
         {selectedKeys.length === 0 && !loading && (
           <p className="text-xs text-center text-amber-600 flex items-center justify-center gap-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-500" /> Select at least one column above to enable export
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />{" "}
+            {t("export_card_select_hint", "Select at least one column above to enable export")}
           </p>
         )}
       </CardContent>

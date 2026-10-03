@@ -18,6 +18,7 @@ import {
 import { UserProfile } from "@/types";
 import { getInitials, formatDate, cn } from "@/lib/utils";
 import { useAuthContext } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import DeactivateAccountDialog from "./DeactivateAccountDialog";
 
 interface AccountCardProps {
@@ -30,6 +31,7 @@ export default function AccountCard({
   onStatusChanged,
 }: AccountCardProps) {
   const { user: currentUser } = useAuthContext();
+  const { t, isSwahili, language } = useLanguage();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const isCurrentUser = currentUser?.uid === account.uid;
@@ -54,11 +56,11 @@ export default function AccountCard({
                     className={cn(
                       "text-sm font-bold",
                       isManager
-                        ? "bg-violet-100 text-violet-700"
+                        ? "bg-blue-100 text-blue-700"
                         : "bg-gray-100 text-gray-600"
                     )}
                   >
-                    {getInitials(account.name)}
+                    {getInitials(account.name || "User")}
                   </AvatarFallback>
                 </Avatar>
                 {/* Active indicator dot */}
@@ -83,9 +85,9 @@ export default function AccountCard({
                   {isCurrentUser && (
                     <Badge
                       variant="outline"
-                      className="text-[10px] px-1.5 py-0 border-violet-300 text-violet-600 bg-violet-50"
+                      className="text-[10px] px-1.5 py-0 border-blue-300 text-blue-600 bg-blue-50 font-bold"
                     >
-                      You
+                      {t("accounts_badge_you", "You")}
                     </Badge>
                   )}
 
@@ -95,7 +97,7 @@ export default function AccountCard({
                     className={cn(
                       "text-[10px] px-1.5 py-0 font-medium",
                       isManager
-                        ? "bg-violet-50 text-violet-700 border-violet-200"
+                        ? "bg-blue-50 text-blue-700 border-blue-200"
                         : "bg-gray-50 text-gray-600 border-gray-200"
                     )}
                   >
@@ -104,7 +106,7 @@ export default function AccountCard({
                     ) : (
                       <Shield className="w-2.5 h-2.5 mr-1 inline" />
                     )}
-                    {isManager ? "Manager" : "Assistant"}
+                    {isManager ? (isSwahili ? "Meneja" : "Manager") : (isSwahili ? "Msaidizi" : "Assistant")}
                   </Badge>
 
                   {/* Active status badge */}
@@ -113,11 +115,13 @@ export default function AccountCard({
                     className={cn(
                       "text-[10px] px-1.5 py-0",
                       account.isActive
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold"
                         : "bg-gray-100 text-gray-500 border-gray-200"
                     )}
                   >
-                    {account.isActive ? "Active" : "Inactive"}
+                    {account.isActive
+                      ? (isSwahili ? "Hai" : "Active")
+                      : (isSwahili ? "Imesitishwa" : "Inactive")}
                   </Badge>
                 </div>
 
@@ -138,7 +142,8 @@ export default function AccountCard({
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Calendar className="w-3 h-3 shrink-0" />
                     <span>
-                      Joined {formatDate(account.createdAt)}
+                      {t("accounts_joined_prefix", "Joined")}{" "}
+                      {formatDate(account.createdAt, language)}
                     </span>
                   </div>
                 </div>
@@ -154,10 +159,10 @@ export default function AccountCard({
                   size="sm"
                   disabled
                   className="text-xs text-gray-400 border-gray-200 cursor-not-allowed"
-                  title="You cannot deactivate your own account"
+                  title={isSwahili ? "Huwezi kusitisha akaunti yako mwenyewe" : "You cannot deactivate your own account"}
                 >
                   <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
-                  Your Account
+                  {isSwahili ? "Akaunti Yako" : "Your Account"}
                 </Button>
               ) : (
                 <Button
@@ -165,7 +170,7 @@ export default function AccountCard({
                   size="sm"
                   onClick={() => setDialogOpen(true)}
                   className={cn(
-                    "text-xs",
+                    "text-xs cursor-pointer",
                     account.isActive
                       ? "border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
                       : "border-emerald-200 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300"
@@ -174,12 +179,12 @@ export default function AccountCard({
                   {account.isActive ? (
                     <>
                       <UserX className="w-3.5 h-3.5 mr-1.5" />
-                      Deactivate
+                      {isSwahili ? "Sitisha Akaunti" : "Deactivate"}
                     </>
                   ) : (
                     <>
                       <UserCheck className="w-3.5 h-3.5 mr-1.5" />
-                      Reactivate
+                      {isSwahili ? "Wezesha Akaunti" : "Reactivate"}
                     </>
                   )}
                 </Button>

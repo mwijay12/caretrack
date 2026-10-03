@@ -5,6 +5,7 @@ import { History, CheckCircle2, XCircle, AlertTriangle, Zap, User } from "lucide
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SyncHistoryEntry } from "@/hooks/useSyncHistory";
+import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 
 interface SyncHistoryLogProps {
@@ -16,18 +17,20 @@ export default function SyncHistoryLog({
   history,
   onClear,
 }: SyncHistoryLogProps) {
+  const { t, isSwahili } = useLanguage();
+
   if (history.length === 0) {
     return (
       <Card className="border shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-bold text-gray-800 flex items-center gap-2">
-            <History className="w-4 h-4 text-brand-600" />
-            Sync History Log
+            <History className="w-4 h-4 text-blue-600" />
+            {t("sync_history_title")}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-xs text-muted-foreground text-center py-6">
-            No sync history recorded yet. Runs are logged after each automatic or manual sync.
+            {t("sync_history_empty")}
           </p>
         </CardContent>
       </Card>
@@ -39,17 +42,17 @@ export default function SyncHistoryLog({
       <CardHeader className="pb-3 border-b border-gray-100">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-bold text-gray-800 flex items-center gap-2">
-            <History className="w-4 h-4 text-brand-600" />
-            Sync History Log
+            <History className="w-4 h-4 text-blue-600" />
+            {t("sync_history_title")}
             <Badge variant="outline" className="text-[10px] bg-gray-100 text-gray-600 border-gray-200">
-              Last {history.length}
+              {isSwahili ? "Za mwisho" : "Last"} {history.length}
             </Badge>
           </CardTitle>
           <button
             onClick={onClear}
             className="text-xs text-muted-foreground hover:text-gray-700 hover:underline"
           >
-            Clear Log
+            {t("sync_history_clear")}
           </button>
         </div>
       </CardHeader>
@@ -64,7 +67,7 @@ export default function SyncHistoryLog({
               <div key={entry.id} className="flex items-start gap-3 px-4 py-3">
                 <div className="mt-0.5 shrink-0">
                   {allSucceeded ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <CheckCircle2 className="w-4 h-4 text-blue-600" />
                   ) : hasIssues ? (
                     <AlertTriangle className="w-4 h-4 text-amber-500" />
                   ) : (
@@ -75,7 +78,7 @@ export default function SyncHistoryLog({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-semibold text-gray-800">
-                      {entry.processed} operation{entry.processed === 1 ? "" : "s"} processed
+                      {entry.processed} {isSwahili ? (entry.processed === 1 ? "kazi ilifanyika" : "kazi zilifanyika") : (entry.processed === 1 ? "operation processed" : "operations processed")}
                     </span>
 
                     <Badge
@@ -92,28 +95,28 @@ export default function SyncHistoryLog({
                       ) : (
                         <Zap className="w-2.5 h-2.5 mr-0.5" />
                       )}
-                      {entry.triggerType === "manual" ? "Manual" : "Auto"}
+                      {entry.triggerType === "manual" ? (isSwahili ? "Mwongozo" : "Manual") : (isSwahili ? "Kiotomatiki" : "Auto")}
                     </Badge>
                   </div>
 
                   <div className="flex items-center gap-3 mt-1 text-[10px] text-muted-foreground flex-wrap">
                     {entry.succeeded > 0 && (
-                      <span className="text-emerald-600 font-medium">
-                        ✓ {entry.succeeded} synced
+                      <span className="text-blue-600 font-medium">
+                        ✓ {entry.succeeded} {isSwahili ? "zilisawazishwa" : "synced"}
                       </span>
                     )}
                     {entry.failed > 0 && (
                       <span className="text-red-600 font-medium">
-                        ✗ {entry.failed} failed
+                        ✗ {entry.failed} {isSwahili ? "zilikwama" : "failed"}
                       </span>
                     )}
                     {entry.conflicts > 0 && (
                       <span className="text-orange-600 font-medium">
-                        ⚡ {entry.conflicts} conflict{entry.conflicts === 1 ? "" : "s"}
+                        ⚡ {entry.conflicts} {isSwahili ? "migongano" : "conflicts"}
                       </span>
                     )}
                     {entry.skipped > 0 && (
-                      <span>{entry.skipped} skipped</span>
+                      <span>{entry.skipped} {isSwahili ? "zilivukwa" : "skipped"}</span>
                     )}
                   </div>
                 </div>

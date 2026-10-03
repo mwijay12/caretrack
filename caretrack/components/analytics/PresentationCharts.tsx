@@ -45,11 +45,13 @@ import { getConsumableItems } from "@/lib/firebase/stock";
 import { getMedicalRecords } from "@/lib/firebase/healthcare";
 import { useCenterSettings } from "@/hooks/useCenterSettings";
 import { DEMO_CHILDREN_DATA, DEMO_STAFF_DATA } from "@/lib/firebase/seed";
+import { useLanguage } from "@/context/LanguageContext";
 
 const PIE_COLORS = ["#2563EB", "#EC4899", "#8B5CF6", "#10B981", "#F59E0B", "#06B6D4"];
 
 export default function PresentationCharts() {
   const { settings } = useCenterSettings();
+  const { t, isSwahili } = useLanguage();
   const [children, setChildren] = useState<Child[]>([]);
   const [staff, setStaff] = useState<StaffProfile[]>([]);
   const [carePlans, setCarePlans] = useState<CarePlan[]>([]);
@@ -157,8 +159,16 @@ export default function PresentationCharts() {
   }));
 
   const genderData = [
-    { name: `Boys (${maleCount})`, value: maleCount, color: "#2563EB" },
-    { name: `Girls (${femaleCount})`, value: femaleCount, color: "#EC4899" },
+    {
+      name: isSwahili ? `Wavulana (${maleCount})` : `Boys (${maleCount})`,
+      value: maleCount,
+      color: "#2563EB",
+    },
+    {
+      name: isSwahili ? `Wasichana (${femaleCount})` : `Girls (${femaleCount})`,
+      value: femaleCount,
+      color: "#EC4899",
+    },
   ];
 
   // 2. Staff Workforce by Category
@@ -185,10 +195,26 @@ export default function PresentationCharts() {
   }
 
   const staffTypeData = [
-    { name: "Permanent Staff", count: staffTypeCounts.permanent || 7, fill: "#8B5CF6" },
-    { name: "Volunteers", count: staffTypeCounts.volunteer || 2, fill: "#F59E0B" },
-    { name: "Interns", count: staffTypeCounts.intern || 1, fill: "#3B82F6" },
-    { name: "Field Workers", count: staffTypeCounts.field_worker || 2, fill: "#10B981" },
+    {
+      name: isSwahili ? "Wafanyakazi wa Kudumu" : "Permanent Staff",
+      count: staffTypeCounts.permanent || 7,
+      fill: "#2563EB",
+    },
+    {
+      name: isSwahili ? "Walezi wa Hiari" : "Volunteers",
+      count: staffTypeCounts.volunteer || 2,
+      fill: "#F59E0B",
+    },
+    {
+      name: isSwahili ? "Mafunzo kwa Vitendo" : "Interns",
+      count: staffTypeCounts.intern || 1,
+      fill: "#3B82F6",
+    },
+    {
+      name: isSwahili ? "Maafisa wa Nyanjani" : "Field Workers",
+      count: staffTypeCounts.field_worker || 2,
+      fill: "#10B981",
+    },
   ];
 
   // 3. Care Plans Status Data
@@ -200,10 +226,26 @@ export default function PresentationCharts() {
   };
 
   const carePlanData = [
-    { name: "Active Plans", value: planStatusCounts.active, color: "#10B981" },
-    { name: "Under Review", value: planStatusCounts.in_review, color: "#F59E0B" },
-    { name: "Goals Achieved", value: planStatusCounts.completed, color: "#3B82F6" },
-    { name: "Needs Revision", value: planStatusCounts.needs_revision, color: "#EF4444" },
+    {
+      name: isSwahili ? "Mipango Inayoendelea" : "Active Plans",
+      value: planStatusCounts.active,
+      color: "#10B981",
+    },
+    {
+      name: isSwahili ? "Inayosubiri Mapitio" : "Under Review",
+      value: planStatusCounts.in_review,
+      color: "#F59E0B",
+    },
+    {
+      name: isSwahili ? "Malengo Yaliyotimia" : "Goals Achieved",
+      value: planStatusCounts.completed,
+      color: "#2563EB",
+    },
+    {
+      name: isSwahili ? "Inahitaji Marekebisho" : "Needs Revision",
+      value: planStatusCounts.needs_revision,
+      color: "#EF4444",
+    },
   ];
 
   // 4. Consumables Stock Levels (Top 6 Items)
@@ -265,7 +307,7 @@ export default function PresentationCharts() {
         <div className="flex items-center gap-3.5">
           <div
             className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-md shrink-0 ${
-              isDark ? "bg-purple-600 text-white" : "bg-brand-600 text-white"
+              isDark ? "bg-blue-600 text-white" : "bg-blue-600 text-white"
             }`}
           >
             <Presentation className="w-6 h-6" />
@@ -273,20 +315,20 @@ export default function PresentationCharts() {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-                {settings?.centerName || "Children's Care Center"} &bull; Executive Analytics
+                {settings?.centerName || (isSwahili ? "Kituo cha Malezi ya Watoto" : "Children's Care Center")} &bull; {t("analytics_title", "Executive Analytics")}
               </h2>
               <Badge
                 className={
                   isDark
-                    ? "bg-purple-900 text-purple-200 border-purple-700"
+                    ? "bg-blue-900 text-blue-200 border-blue-700"
                     : "bg-blue-100 text-blue-800 border-blue-200 font-bold"
                 }
               >
-                Board Ready
+                {t("analytics_board_ready", "Board Ready")}
               </Badge>
             </div>
             <p className={`text-xs sm:text-sm mt-0.5 ${textMuted}`}>
-              Founder: Madam Upendo Nelson Ngoda &bull; Kigamboni, Kibada &bull; Comprehensive Welfare Metrics
+              {settings?.founder ? `${isSwahili ? "Mwanzilishi" : "Founder"}: ${settings.founder} • ` : ""}{settings?.district || "Tanzania"} &bull; {t("analytics_subtitle", "Comprehensive Welfare Metrics & Center Operations")}
             </p>
           </div>
         </div>
@@ -305,7 +347,7 @@ export default function PresentationCharts() {
                 }`}
               >
                 <Sun className="w-3.5 h-3.5 text-amber-500" />
-                <span>Light</span>
+                <span>{t("analytics_light", "Light")}</span>
               </button>
               <button
                 type="button"
@@ -316,8 +358,8 @@ export default function PresentationCharts() {
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
-                <Moon className="w-3.5 h-3.5 text-purple-400" />
-                <span>Dark</span>
+                <Moon className="w-3.5 h-3.5 text-blue-400" />
+                <span>{t("analytics_dark", "Dark")}</span>
               </button>
             </div>
           )}
@@ -326,17 +368,17 @@ export default function PresentationCharts() {
             onClick={togglePresentation}
             className={`${
               isDark
-                ? "bg-purple-600 hover:bg-purple-700 text-white"
+                ? "bg-blue-600 hover:bg-blue-700 text-white"
                 : "bg-blue-600 hover:bg-blue-700 text-white"
             } shadow-md text-xs font-bold rounded-xl cursor-pointer`}
           >
             {presentationMode ? (
               <>
-                <Minimize2 className="w-4 h-4 mr-2" /> Exit Presentation
+                <Minimize2 className="w-4 h-4 mr-2" /> {t("analytics_btn_exit", "Exit Presentation")}
               </>
             ) : (
               <>
-                <Maximize2 className="w-4 h-4 mr-2" /> Fullscreen Presentation Mode
+                <Maximize2 className="w-4 h-4 mr-2" /> {t("analytics_btn_fullscreen", "Fullscreen Presentation Mode")}
               </>
             )}
           </Button>
@@ -347,47 +389,47 @@ export default function PresentationCharts() {
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <Card className={`border p-4 rounded-2xl ${cardBg}`}>
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>Children</span>
+            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>{t("analytics_kpi_children", "Children")}</span>
             <Users className="w-4 h-4 text-blue-500" />
           </div>
           <p className="text-2xl sm:text-3xl font-extrabold mt-1 text-blue-600">{effectiveChildrenCount}</p>
-          <p className={`text-[11px] mt-0.5 ${textMuted}`}>50+ Active residents</p>
+          <p className={`text-[11px] mt-0.5 ${textMuted}`}>{t("analytics_kpi_children_sub", "Active residential children")}</p>
         </Card>
 
         <Card className={`border p-4 rounded-2xl ${cardBg}`}>
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>Workforce</span>
-            <Briefcase className="w-4 h-4 text-purple-500" />
+            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>{t("analytics_kpi_workforce", "Workforce")}</span>
+            <Briefcase className="w-4 h-4 text-blue-500" />
           </div>
-          <p className="text-2xl sm:text-3xl font-extrabold mt-1 text-purple-600">{effectiveStaffCount}</p>
-          <p className={`text-[11px] mt-0.5 ${textMuted}`}>Staff, mothers &amp; interns</p>
+          <p className="text-2xl sm:text-3xl font-extrabold mt-1 text-blue-600">{effectiveStaffCount}</p>
+          <p className={`text-[11px] mt-0.5 ${textMuted}`}>{t("analytics_kpi_workforce_sub", "Staff, mothers & caregivers")}</p>
         </Card>
 
         <Card className={`border p-4 rounded-2xl ${cardBg}`}>
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>Care Plans</span>
+            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>{t("analytics_kpi_plans", "Care Plans")}</span>
             <Target className="w-4 h-4 text-emerald-500" />
           </div>
           <p className="text-2xl sm:text-3xl font-extrabold mt-1 text-emerald-600">{effectiveCarePlansCount}</p>
-          <p className={`text-[11px] mt-0.5 ${textMuted}`}>Active holistic goals</p>
+          <p className={`text-[11px] mt-0.5 ${textMuted}`}>{t("analytics_kpi_plans_sub", "Active development goals")}</p>
         </Card>
 
         <Card className={`border p-4 rounded-2xl ${cardBg}`}>
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>Stock Supplies</span>
+            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>{t("analytics_kpi_stock", "Stock Supplies")}</span>
             <Package className="w-4 h-4 text-amber-500" />
           </div>
           <p className="text-2xl sm:text-3xl font-extrabold mt-1 text-amber-600">{effectiveStockCount}</p>
-          <p className={`text-[11px] mt-0.5 ${textMuted}`}>Consumable pantry items</p>
+          <p className={`text-[11px] mt-0.5 ${textMuted}`}>{t("analytics_kpi_stock_sub", "Consumable pantry items")}</p>
         </Card>
 
         <Card className={`border p-4 rounded-2xl col-span-2 sm:col-span-1 ${cardBg}`}>
           <div className="flex items-center justify-between">
-            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>Clinic Visits</span>
+            <span className={`text-xs font-bold uppercase tracking-wider ${textMuted}`}>{t("analytics_kpi_clinic", "Clinic Visits")}</span>
             <Heart className="w-4 h-4 text-rose-500" />
           </div>
           <p className="text-2xl sm:text-3xl font-extrabold mt-1 text-rose-600">{effectiveClinicCount}</p>
-          <p className={`text-[11px] mt-0.5 ${textMuted}`}>Pediatric checkups &amp; care</p>
+          <p className={`text-[11px] mt-0.5 ${textMuted}`}>{t("analytics_kpi_clinic_sub", "Pediatric checkups & care")}</p>
         </Card>
       </div>
 
@@ -399,18 +441,18 @@ export default function PresentationCharts() {
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-blue-500" />
               <CardTitle className="text-base font-bold">
-                Child Age Distribution &amp; Gender Ratio
+                {t("analytics_demographics_title", "Child Age Distribution & Gender Ratio")}
               </CardTitle>
             </div>
             <CardDescription className={textMuted}>
-              Resident breakdown across age cohorts and gender proportions
+              {t("analytics_demographics_desc", "Resident breakdown across age cohorts and gender proportions")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               {/* Age Bar Chart */}
               <div>
-                <p className={`text-xs font-bold mb-2 text-center ${textMuted}`}>Age Cohorts</p>
+                <p className={`text-xs font-bold mb-2 text-center ${textMuted}`}>{t("analytics_age_cohorts", "Age Cohorts")}</p>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={ageData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -426,7 +468,7 @@ export default function PresentationCharts() {
                           fontSize: "12px",
                         }}
                       />
-                      <Bar dataKey="children" fill="#2563EB" radius={[4, 4, 0, 0]} name="Children" />
+                      <Bar dataKey="children" fill="#2563EB" radius={[4, 4, 0, 0]} name={isSwahili ? "Watoto" : "Children"} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -434,7 +476,7 @@ export default function PresentationCharts() {
 
               {/* Gender Donut Chart */}
               <div>
-                <p className={`text-xs font-bold mb-2 text-center ${textMuted}`}>Gender Split</p>
+                <p className={`text-xs font-bold mb-2 text-center ${textMuted}`}>{t("analytics_gender_split", "Gender Split")}</p>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -476,13 +518,15 @@ export default function PresentationCharts() {
         <Card className={`border rounded-2xl ${cardBg}`}>
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-purple-500" />
+              <Briefcase className="w-5 h-5 text-blue-500" />
               <CardTitle className="text-base font-bold">
-                Workforce Distribution by Category
+                {isSwahili ? "Mgawanyo wa Wafanyakazi Kisekta" : "Workforce Distribution by Category"}
               </CardTitle>
             </div>
             <CardDescription className={textMuted}>
-              Staffing breakdown across Permanent, Volunteers, Interns, &amp; Field Workers
+              {isSwahili
+                ? "Idadi ya wafanyakazi wa kudumu, walezi wa hiari, wanafunzi wa mafunzo na maafisa nyanjani"
+                : "Staffing breakdown across Permanent, Volunteers, Interns, & Field Workers"}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -495,7 +539,7 @@ export default function PresentationCharts() {
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                   <XAxis type="number" tick={{ fontSize: 10, fill: tickColor }} />
-                  <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: tickColor }} width={95} />
+                  <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: tickColor }} width={110} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: isDark ? "#0f172a" : "#ffffff",
@@ -505,7 +549,7 @@ export default function PresentationCharts() {
                       fontSize: "12px",
                     }}
                   />
-                  <Bar dataKey="count" fill="#8B5CF6" radius={[0, 4, 4, 0]} name="Headcount">
+                  <Bar dataKey="count" fill="#2563EB" radius={[0, 4, 4, 0]} name={isSwahili ? "Idadi" : "Headcount"}>
                     {staffTypeData.map((entry, index) => (
                       <Cell key={`staff-cell-${index}`} fill={entry.fill} />
                     ))}
@@ -525,11 +569,13 @@ export default function PresentationCharts() {
             <div className="flex items-center gap-2">
               <Target className="w-5 h-5 text-emerald-500" />
               <CardTitle className="text-base font-bold">
-                Care Plans &amp; Interventions Health
+                {isSwahili ? "Maendeleo ya Mipango ya Malezi" : "Care Plans & Interventions Health"}
               </CardTitle>
             </div>
             <CardDescription className={textMuted}>
-              Real-time monitoring of individualized developmental tracks
+              {isSwahili
+                ? "Ufuatiliaji wa wakati halisi wa mipango ya makuzi ya kila mtoto"
+                : "Real-time monitoring of individualized developmental tracks"}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -571,11 +617,13 @@ export default function PresentationCharts() {
             <div className="flex items-center gap-2">
               <Package className="w-5 h-5 text-amber-500" />
               <CardTitle className="text-base font-bold">
-                Critical Pantry Supplies vs Minimum Threshold
+                {isSwahili ? "Hali ya Vyakula Muhimu Dhidi ya Kiwango cha Chini" : "Critical Pantry Supplies vs Minimum Threshold"}
               </CardTitle>
             </div>
             <CardDescription className={textMuted}>
-              Daily staples (Mchele, Sembe, Mafuta, Maharage, Chumvi, Diapers)
+              {isSwahili
+                ? "Mahitaji ya kila siku (Mchele, Sembe, Mafuta, Maharage, Chumvi, Diapers)"
+                : "Daily staples (Mchele, Sembe, Mafuta, Maharage, Chumvi, Diapers)"}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -595,8 +643,8 @@ export default function PresentationCharts() {
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: "11px", color: tickColor }} />
-                  <Bar dataKey="Current" fill="#10B981" radius={[4, 4, 0, 0]} name="In Stock" />
-                  <Bar dataKey="Threshold" fill="#F59E0B" radius={[4, 4, 0, 0]} name="Min Threshold" />
+                  <Bar dataKey="Current" fill="#10B981" radius={[4, 4, 0, 0]} name={isSwahili ? "Zilizopo Stoo" : "In Stock"} />
+                  <Bar dataKey="Threshold" fill="#F59E0B" radius={[4, 4, 0, 0]} name={isSwahili ? "Kiwango cha Chini" : "Min Threshold"} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -610,11 +658,13 @@ export default function PresentationCharts() {
           <div className="flex items-center gap-2">
             <Heart className="w-5 h-5 text-rose-500" />
             <CardTitle className="text-base font-bold">
-              Pediatric Clinic Consultations &amp; Wellness Visits
+              {isSwahili ? "Ziara za Kliniki na Matibabu ya Watoto" : "Pediatric Clinic Consultations & Wellness Visits"}
             </CardTitle>
           </div>
           <CardDescription className={textMuted}>
-            Monthly health checkups, immunization boosters, and seasonal triage under Dr. Grace Mrema
+            {isSwahili
+              ? "Ufuatiliaji wa kila mwezi wa afya, chanjo na vipimo vya kliniki ya watoto"
+              : "Monthly health checkups, immunization boosters, and seasonal pediatric clinic triage"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -646,7 +696,7 @@ export default function PresentationCharts() {
                   strokeWidth={3}
                   fillOpacity={1}
                   fill="url(#clinicGrad)"
-                  name="Clinic Checkups"
+                  name={isSwahili ? "Ziara za Kliniki" : "Clinic Checkups"}
                 />
               </AreaChart>
             </ResponsiveContainer>

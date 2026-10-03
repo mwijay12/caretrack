@@ -14,6 +14,7 @@ import {
 import AccountCard from "./AccountCard";
 import EmptyState from "@/components/shared/EmptyState";
 import { UserProfile } from "@/types";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface AccountsListProps {
   accounts: UserProfile[];
@@ -24,6 +25,7 @@ export default function AccountsList({
   accounts,
   onStatusChanged,
 }: AccountsListProps) {
+  const { t, isSwahili } = useLanguage();
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -37,8 +39,8 @@ export default function AccountsList({
       const searchTerm = search.toLowerCase();
       const matchesSearch =
         !search ||
-        account.name.toLowerCase().includes(searchTerm) ||
-        account.email.toLowerCase().includes(searchTerm);
+        (account.name || "").toLowerCase().includes(searchTerm) ||
+        (account.email || "").toLowerCase().includes(searchTerm);
 
       const matchesRole =
         roleFilter === "all" || account.role === roleFilter;
@@ -66,7 +68,7 @@ export default function AccountsList({
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
-            placeholder="Search by name or email..."
+            placeholder={t("accounts_search_placeholder", "Search by name or email...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 h-10"
@@ -74,7 +76,7 @@ export default function AccountsList({
           {search && (
             <button
               onClick={() => setSearch("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -86,13 +88,13 @@ export default function AccountsList({
           value={roleFilter}
           onValueChange={setRoleFilter}
         >
-          <SelectTrigger className="w-full sm:w-36 h-10">
-            <SelectValue placeholder="All Roles" />
+          <SelectTrigger className="w-full sm:w-40 h-10">
+            <SelectValue placeholder={t("accounts_filter_role_all", "All Roles")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Roles</SelectItem>
-            <SelectItem value="manager">Manager</SelectItem>
-            <SelectItem value="assistant">Assistant</SelectItem>
+            <SelectItem value="all">{t("accounts_filter_role_all", "All Roles")}</SelectItem>
+            <SelectItem value="manager">{isSwahili ? "Meneja" : "Manager"}</SelectItem>
+            <SelectItem value="assistant">{isSwahili ? "Msaidizi" : "Assistant"}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -101,13 +103,13 @@ export default function AccountsList({
           value={statusFilter}
           onValueChange={setStatusFilter}
         >
-          <SelectTrigger className="w-full sm:w-36 h-10">
-            <SelectValue placeholder="All Status" />
+          <SelectTrigger className="w-full sm:w-40 h-10">
+            <SelectValue placeholder={t("accounts_filter_status_all", "All Status")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
+            <SelectItem value="all">{t("accounts_filter_status_all", "All Status")}</SelectItem>
+            <SelectItem value="active">{isSwahili ? "Hai" : "Active"}</SelectItem>
+            <SelectItem value="inactive">{isSwahili ? "Imesitishwa" : "Inactive"}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -117,10 +119,10 @@ export default function AccountsList({
             variant="ghost"
             size="sm"
             onClick={handleReset}
-            className="h-10 px-3 text-gray-500 hover:text-gray-700 shrink-0"
+            className="h-10 px-3 text-gray-500 hover:text-gray-700 shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4 mr-1" />
-            Reset
+            {isSwahili ? "Weka Upya" : "Reset"}
           </Button>
         )}
       </div>
@@ -129,15 +131,15 @@ export default function AccountsList({
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Filter className="w-3 h-3" />
         <span>
-          Showing{" "}
+          {isSwahili ? "Inaonyesha" : "Showing"}{" "}
           <span className="font-medium text-gray-700">
             {filteredAccounts.length}
           </span>{" "}
-          of{" "}
+          {isSwahili ? "kati ya" : "of"}{" "}
           <span className="font-medium text-gray-700">
             {accounts.length}
           </span>{" "}
-          accounts
+          {t("accounts_showing_count", "accounts")}
         </span>
       </div>
 
@@ -147,21 +149,21 @@ export default function AccountsList({
           icon={ShieldCheck}
           title={
             hasActiveFilters
-              ? "No accounts match your filters"
-              : "No accounts found"
+              ? (isSwahili ? "Hakuna akaunti zinazolingana na vichujio" : "No accounts match your filters")
+              : t("accounts_empty_title", "No accounts found")
           }
           description={
             hasActiveFilters
-              ? "Try adjusting your search or filters."
-              : "Create the first account using the button above."
+              ? (isSwahili ? "Jaribu kubadilisha maneno ya utafutaji au vichujio." : "Try adjusting your search or filters.")
+              : t("accounts_empty_desc", "Create the first account using the button above.")
           }
           className="py-16"
         />
       ) : (
         <div className="space-y-3">
-          {filteredAccounts.map((account) => (
+          {filteredAccounts.map((account, index) => (
             <AccountCard
-              key={account.uid}
+              key={account.uid || `account-${index}`}
               account={account}
               onStatusChanged={onStatusChanged}
             />

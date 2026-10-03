@@ -321,6 +321,272 @@ export interface Translations {
   filter_sort_name_desc: string;
   filter_sort_age_youngest: string;
   filter_sort_age_oldest: string;
+
+  // Care Plans
+  care_plans_title: string;
+  care_plans_badge: string;
+  care_plans_subtitle: string;
+  care_plans_btn_children: string;
+  care_plans_kpi_total: string;
+  care_plans_kpi_total_sub: string;
+  care_plans_kpi_active: string;
+  care_plans_kpi_active_sub: string;
+  care_plans_kpi_review: string;
+  care_plans_kpi_review_sub: string;
+  care_plans_kpi_achieved: string;
+  care_plans_kpi_achieved_sub: string;
+  care_plans_search_placeholder: string;
+  care_plans_filter_status: string;
+  care_plans_status_all: string;
+  care_plans_status_active: string;
+  care_plans_status_in_review: string;
+  care_plans_status_completed: string;
+  care_plans_status_needs_revision: string;
+  care_plans_empty_title: string;
+  care_plans_empty_desc: string;
+  care_plans_academic_goal: string;
+  care_plans_action_steps: string;
+  care_plans_completed_of: string;
+  care_plans_review_date: string;
+  care_plans_view_profile: string;
+
+  // Analytics & Presentation
+  analytics_title: string;
+  analytics_board_ready: string;
+  analytics_subtitle: string;
+  analytics_light: string;
+  analytics_dark: string;
+  analytics_btn_fullscreen: string;
+  analytics_btn_exit: string;
+  analytics_kpi_children: string;
+  analytics_kpi_children_sub: string;
+  analytics_kpi_workforce: string;
+  analytics_kpi_workforce_sub: string;
+  analytics_kpi_plans: string;
+  analytics_kpi_plans_sub: string;
+  analytics_kpi_stock: string;
+  analytics_kpi_stock_sub: string;
+  analytics_kpi_clinic: string;
+  analytics_kpi_clinic_sub: string;
+  analytics_demographics_title: string;
+  analytics_demographics_desc: string;
+  analytics_age_cohorts: string;
+  analytics_gender_split: string;
+
+  // Reports
+  reports_title: string;
+  reports_subtitle: string;
+  reports_btn_refresh: string;
+  reports_btn_pdf_builder: string;
+  reports_banner_badge_vector: string;
+  reports_banner_badge_format: string;
+  reports_banner_title: string;
+  reports_banner_desc: string;
+  reports_banner_btn_launch: string;
+  reports_tab_compliance: string;
+  reports_tab_donor: string;
+  reports_kpi_all: string;
+  reports_kpi_completed: string;
+  reports_kpi_drafts: string;
+
+  // Accounts
+  accounts_title: string;
+  accounts_subtitle: string;
+  accounts_btn_refresh: string;
+  accounts_btn_create: string;
+  accounts_kpi_total: string;
+  accounts_kpi_active: string;
+  accounts_kpi_inactive: string;
+  accounts_security_notice: string;
+  accounts_search_placeholder: string;
+  accounts_filter_role_all: string;
+  accounts_filter_status_all: string;
+  accounts_showing_count: string;
+  accounts_empty_title: string;
+  accounts_empty_desc: string;
+  accounts_badge_you: string;
+  accounts_joined_prefix: string;
+
+  // Audit
+  audit_title: string;
+  audit_subtitle: string;
+  audit_retention_notice_title: string;
+  audit_retention_notice_body: string;
+  audit_search_placeholder: string;
+  audit_btn_refresh: string;
+  audit_btn_export_csv: string;
+  audit_filter_category: string;
+  audit_filter_timeframe: string;
+  audit_filter_actor: string;
+  audit_timeframe_all: string;
+  audit_timeframe_today: string;
+  audit_timeframe_week: string;
+  audit_timeframe_month: string;
+  audit_showing_logs: string;
+  audit_filtered_badge: string;
+  audit_clear_filters: string;
+  audit_table_title: string;
+  audit_table_recorded_events: string;
+  audit_page_info: string;
+  audit_btn_prev: string;
+  audit_btn_next: string;
+  audit_empty_match_title: string;
+  audit_empty_match_desc: string;
+  audit_empty_all_title: string;
+  audit_empty_all_desc: string;
+
+  // Export & Backup
+  export_title: string;
+  export_subtitle: string;
+  export_dossier_badge: string;
+  export_dossier_compliance: string;
+  export_dossier_title: string;
+  export_dossier_desc: string;
+  export_dossier_btn: string;
+  export_dossier_loading: string;
+  export_secure_title: string;
+  export_secure_instant: string;
+  export_secure_desc: string;
+  export_modules_heading: string;
+  export_card_children_title: string;
+  export_card_children_desc: string;
+  export_card_staff_title: string;
+  export_card_staff_desc: string;
+  export_card_reports_title: string;
+  export_card_reports_desc: string;
+  export_strip_doc_title: string;
+  export_strip_doc_desc: string;
+  export_strip_excel_title: string;
+  export_strip_excel_desc: string;
+  export_strip_csv_title: string;
+  export_strip_csv_desc: string;
+  export_strip_audit_title: string;
+  export_strip_audit_desc: string;
+  export_card_records: string;
+  export_card_last_exported: string;
+  export_card_format_label: string;
+  export_card_cols_title: string;
+  export_card_cols_selected: string;
+  export_card_select_all: string;
+  export_card_deselect_all: string;
+  export_card_preview_btn: string;
+  export_card_btn_now: string;
+  export_card_generating: string;
+  export_card_select_hint: string;
+
+  // Danger Zone & Backup in Settings
+  danger_zone_title: string;
+  danger_zone_subtitle: string;
+  danger_zone_manager_only: string;
+  danger_backup_title: string;
+  danger_backup_desc: string;
+  danger_backup_btn: string;
+  danger_backup_backing_up: string;
+  danger_restore_title: string;
+  danger_restore_desc: string;
+  danger_restore_btn_select: string;
+  danger_restore_btn_replace: string;
+  danger_restore_preview_title: string;
+  danger_restore_confirm_btn: string;
+  danger_wipe_title: string;
+  danger_wipe_desc: string;
+  danger_wipe_confirm_notice: string;
+  danger_wipe_btn_show: string;
+  danger_wipe_btn_cancel: string;
+  danger_wipe_btn_execute: string;
+
+  // System Engine Specifications in Settings
+  sys_engine_title: string;
+  sys_engine_desc: string;
+  sys_engine_framework: string;
+  sys_engine_runtime: string;
+  sys_engine_version: string;
+  sys_engine_platform: string;
+  sys_engine_pdpc_status: string;
+
+  // Field Work Desk
+  fw_title: string;
+  fw_subtitle: string;
+  fw_cloud_connected: string;
+  fw_offline_active: string;
+  fw_live_ready: string;
+  fw_cached_badge: string;
+  fw_banner_online_desc: string;
+  fw_banner_offline_desc: string;
+  fw_btn_sync_pending: string;
+  fw_btn_new_visit: string;
+  fw_kpi_visits: string;
+  fw_kpi_visits_sub: string;
+  fw_kpi_reintegration: string;
+  fw_kpi_reintegration_sub: string;
+  fw_kpi_queue: string;
+  fw_kpi_queue_sub: string;
+  fw_kpi_cached: string;
+  fw_kpi_cached_sub: string;
+  fw_register_title: string;
+  fw_register_desc: string;
+  fw_search_placeholder: string;
+  fw_filter_all_children: string;
+  fw_no_visits: string;
+  fw_guardian_label: string;
+  fw_living_conditions: string;
+  fw_support_needs: string;
+  fw_action_plan: string;
+  fw_visited_by: string;
+  fw_by: string;
+  fw_next_visit: string;
+  fw_reintegration_prefix: string;
+  fw_badge_offline: string;
+  fw_badge_cloud: string;
+  fw_modal_title: string;
+  fw_modal_desc: string;
+  fw_form_child: string;
+  fw_form_guardian: string;
+  fw_form_relationship: string;
+  fw_form_village: string;
+  fw_form_phone: string;
+  fw_form_living_rating: string;
+  fw_form_reintegration: string;
+  fw_form_observations: string;
+  fw_form_observations_placeholder: string;
+  fw_form_action_plan: string;
+  fw_form_action_plan_placeholder: string;
+  fw_form_date: string;
+  fw_form_next_date: string;
+  fw_form_btn_save_online: string;
+  fw_form_btn_save_offline: string;
+
+  // Offline Sync Dashboard
+  sync_title: string;
+  sync_subtitle: string;
+  sync_btn_refresh: string;
+  sync_btn_sync_now: string;
+  sync_syncing: string;
+  sync_banner_offline_title: string;
+  sync_banner_offline_desc: string;
+  sync_kpi_pending: string;
+  sync_kpi_conflicts: string;
+  sync_kpi_failed: string;
+  sync_kpi_synced: string;
+  sync_tab_all: string;
+  sync_tab_conflicts: string;
+  sync_tab_failed: string;
+  sync_tab_synced: string;
+  sync_clear_failed: string;
+  sync_clear_completed: string;
+  sync_empty_title: string;
+  sync_empty_online_desc: string;
+  sync_empty_offline_desc: string;
+  sync_empty_badge_online: string;
+  sync_empty_badge_offline: string;
+  sync_guide_title: string;
+  sync_guide_desc: string;
+  sync_guide_works_title: string;
+  sync_guide_queued_title: string;
+  sync_guide_requires_title: string;
+  sync_history_title: string;
+  sync_history_empty: string;
+  sync_history_clear: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -645,6 +911,272 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filter_sort_name_desc: "Name (Z → A)",
     filter_sort_age_youngest: "Youngest Age",
     filter_sort_age_oldest: "Oldest Age",
+
+    // Care Plans
+    care_plans_title: "Child Care Plans",
+    care_plans_badge: "Care Plans & Goals",
+    care_plans_subtitle: "Center-wide monitoring of individual child education goals and case milestones",
+    care_plans_btn_children: "Go to Children List",
+    care_plans_kpi_total: "Total Plans",
+    care_plans_kpi_total_sub: "Across all active children",
+    care_plans_kpi_active: "Active Plans",
+    care_plans_kpi_active_sub: "Ongoing interventions",
+    care_plans_kpi_review: "Under Review",
+    care_plans_kpi_review_sub: "Scheduled for case evaluation",
+    care_plans_kpi_achieved: "Goals Achieved",
+    care_plans_kpi_achieved_sub: "Milestones completed",
+    care_plans_search_placeholder: "Search by child name, plan title, or education level...",
+    care_plans_filter_status: "Filter Status",
+    care_plans_status_all: "All Statuses",
+    care_plans_status_active: "Active Plans",
+    care_plans_status_in_review: "In Review",
+    care_plans_status_completed: "Completed",
+    care_plans_status_needs_revision: "Needs Revision",
+    care_plans_empty_title: "No Care Plans Found",
+    care_plans_empty_desc: "Try adjusting your search query or status filter.",
+    care_plans_academic_goal: "Academic Goal",
+    care_plans_action_steps: "Action Steps",
+    care_plans_completed_of: "of completed",
+    care_plans_review_date: "Review Date",
+    care_plans_view_profile: "View Child Profile",
+
+    // Analytics & Presentation
+    analytics_title: "Executive Analytics",
+    analytics_board_ready: "Board Ready",
+    analytics_subtitle: "Comprehensive Welfare Metrics & Center Operations",
+    analytics_light: "Light",
+    analytics_dark: "Dark",
+    analytics_btn_fullscreen: "Fullscreen Presentation Mode",
+    analytics_btn_exit: "Exit Presentation",
+    analytics_kpi_children: "Children",
+    analytics_kpi_children_sub: "Active residential children",
+    analytics_kpi_workforce: "Workforce",
+    analytics_kpi_workforce_sub: "Staff, mothers & caregivers",
+    analytics_kpi_plans: "Care Plans",
+    analytics_kpi_plans_sub: "Active development goals",
+    analytics_kpi_stock: "Stock Supplies",
+    analytics_kpi_stock_sub: "Consumable pantry items",
+    analytics_kpi_clinic: "Clinic Visits",
+    analytics_kpi_clinic_sub: "Pediatric checkups & care",
+    analytics_demographics_title: "Child Age Distribution & Gender Ratio",
+    analytics_demographics_desc: "Resident breakdown across age cohorts and gender proportions",
+    analytics_age_cohorts: "Age Cohorts",
+    analytics_gender_split: "Gender Split",
+
+    // Reports
+    reports_title: "Report Center & Donor Documents",
+    reports_subtitle: "Visual infographics for donors and stakeholders, individual child dossiers, and official compliance reports.",
+    reports_btn_refresh: "Refresh",
+    reports_btn_pdf_builder: "Custom PDF Builder",
+    reports_banner_badge_vector: "Vector Charts & Layout Designer",
+    reports_banner_badge_format: "Official Center Format",
+    reports_banner_title: "PDF Report Builder & Designer",
+    reports_banner_desc: "Design custom reports, select themes, toggle demographic pie charts & age breakdown bars, and generate print-ready PDFs with official signature seals.",
+    reports_banner_btn_launch: "Launch PDF Designer",
+    reports_tab_compliance: "Generated Compliance Reports",
+    reports_tab_donor: "Executive Donor & Stakeholder Report",
+    reports_kpi_all: "All Generated Reports",
+    reports_kpi_completed: "Completed & Exported",
+    reports_kpi_drafts: "Draft Reports",
+
+    // Accounts
+    accounts_title: "Account Management",
+    accounts_subtitle: "Manage system user accounts and access levels",
+    accounts_btn_refresh: "Refresh",
+    accounts_btn_create: "Create Account",
+    accounts_kpi_total: "Total Accounts",
+    accounts_kpi_active: "Active Accounts",
+    accounts_kpi_inactive: "Inactive Accounts",
+    accounts_security_notice: "Only grant Manager access to trusted senior staff. Managers have full control over all system data including the ability to delete records.",
+    accounts_search_placeholder: "Search by name or email...",
+    accounts_filter_role_all: "All Roles",
+    accounts_filter_status_all: "All Status",
+    accounts_showing_count: "accounts",
+    accounts_empty_title: "No accounts found",
+    accounts_empty_desc: "Create the first account using the button above.",
+    accounts_badge_you: "You",
+    accounts_joined_prefix: "Joined",
+
+    // Audit
+    audit_title: "System Audit Log",
+    audit_subtitle: "Comprehensive audit trail of all security, child, staff, account, and report activities.",
+    audit_retention_notice_title: "Log Retention Policy",
+    audit_retention_notice_body: "Audit logs are securely stored for 90 days for security compliance and center accountability. Actions are recorded in real-time and cannot be altered or deleted.",
+    audit_search_placeholder: "Search logs by actor, target name or action...",
+    audit_btn_refresh: "Refresh",
+    audit_btn_export_csv: "Export CSV",
+    audit_filter_category: "Category",
+    audit_filter_timeframe: "Timeframe",
+    audit_filter_actor: "Performed By",
+    audit_timeframe_all: "All Time",
+    audit_timeframe_today: "Today",
+    audit_timeframe_week: "Past 7 Days",
+    audit_timeframe_month: "Past 30 Days",
+    audit_showing_logs: "logs",
+    audit_filtered_badge: "Filtered",
+    audit_clear_filters: "Clear Filters",
+    audit_table_title: "System Audit Trail",
+    audit_table_recorded_events: "Recorded Events",
+    audit_page_info: "Page",
+    audit_btn_prev: "Previous",
+    audit_btn_next: "Next",
+    audit_empty_match_title: "No Matching Audit Logs",
+    audit_empty_match_desc: "No system actions matched your selected filters. Try broadening your date range or search query.",
+    audit_empty_all_title: "No Audit Logs Yet",
+    audit_empty_all_desc: "System actions such as adding children, updating staff, creating accounts, or logging in will automatically be recorded here.",
+
+    // Export & Backup
+    export_title: "Data Backup & Export",
+    export_subtitle: "Export system records as styled Excel spreadsheets, CSV data, or Official Center Document Dossiers for government compliance, board reviews, and donor briefs.",
+    export_dossier_badge: "Official Center Document Format",
+    export_dossier_compliance: "Compliance Ready",
+    export_dossier_title: "Official Dossier",
+    export_dossier_desc: "Generates a comprehensive executive document formatted with official letterhead, leadership details, mission, vision, leadership roster, full child admissions registry, staff contracts, and pantry stock.",
+    export_dossier_btn: "Export Official Center Dossier (.doc / .html)",
+    export_dossier_loading: "Building Official Dossier…",
+    export_secure_title: "Secure Client-Side Export",
+    export_secure_instant: "Instant",
+    export_secure_desc: "All files are generated directly on your device from live Firestore data. Choose between Excel (.xlsx) with styled headers, Universal CSV, or Official Document (.doc) format with full center descriptions.",
+    export_modules_heading: "Module-Specific Exports",
+    export_card_children_title: "Children Profiles",
+    export_card_children_desc: "Export comprehensive child records including admission details, age, status, birthplaces, and life story backgrounds.",
+    export_card_staff_title: "Staff & Governance Records",
+    export_card_staff_desc: "Export registered staff profiles, contact information, duty stations, contract IDs, and employment roles.",
+    export_card_reports_title: "Generated Reports & Compliance Logs",
+    export_card_reports_desc: "Export metadata logs of all completed statutory reports, donor summaries, and drafts.",
+    export_strip_doc_title: "Document Format",
+    export_strip_doc_desc: "Official letterhead & center info",
+    export_strip_excel_title: "Styled Excel",
+    export_strip_excel_desc: "Colored headers & auto-widths",
+    export_strip_csv_title: "Universal CSV",
+    export_strip_csv_desc: "Google Sheets & Numbers ready",
+    export_strip_audit_title: "Full Audit Trail",
+    export_strip_audit_desc: "Every export logged for compliance",
+    export_card_records: "records",
+    export_card_last_exported: "Last exported",
+    export_card_format_label: "Export Format",
+    export_card_cols_title: "Columns to Export",
+    export_card_cols_selected: "selected",
+    export_card_select_all: "Select all",
+    export_card_deselect_all: "Deselect all",
+    export_card_preview_btn: "Data Preview",
+    export_card_btn_now: "Export",
+    export_card_generating: "Generating",
+    export_card_select_hint: "Select at least one column above to enable export",
+
+    // Danger Zone & Backup in Settings
+    danger_zone_title: "Admin Danger Zone",
+    danger_zone_subtitle: "These actions are irreversible. Always download a backup before making destructive changes.",
+    danger_zone_manager_only: "Manager Only",
+    danger_backup_title: "Download Full Database Backup",
+    danger_backup_desc: "Exports all Firestore collections as a structured JSON file. Store securely — this contains all child, staff, and case records.",
+    danger_backup_btn: "Download Backup (.json)",
+    danger_backup_backing_up: "Backing up…",
+    danger_restore_title: "Restore from Backup",
+    danger_restore_desc: "Upload a previously downloaded backup .json file to re-import all records. Existing documents with the same ID will be overwritten.",
+    danger_restore_btn_select: "Select Backup File (.json)",
+    danger_restore_btn_replace: "Replace Backup File",
+    danger_restore_preview_title: "Backup Preview",
+    danger_restore_confirm_btn: "Confirm Restore",
+    danger_wipe_title: "Wipe All System Data",
+    danger_wipe_desc: "This permanently deletes every record in all collections — children, staff, reports, care plans, medical records, and more. User accounts in Firebase Auth are not affected. This action cannot be undone.",
+    danger_wipe_confirm_notice: "Final confirmation required. Type the exact phrase to unlock the wipe button.",
+    danger_wipe_btn_show: "I understand — Show Wipe Controls",
+    danger_wipe_btn_cancel: "Cancel",
+    danger_wipe_btn_execute: "Wipe All Data",
+
+    // System Engine Specifications in Settings
+    sys_engine_title: "System Environment & Engine Specifications",
+    sys_engine_desc: "Runtime framework, build engine, and data protection governance architecture.",
+    sys_engine_framework: "Next.js 16.2.10 (Turbopack Engine)",
+    sys_engine_runtime: "React 19.0.0 & Node.js Production Architecture",
+    sys_engine_version: "CareTrack Enterprise v2.0.0 (Bilingual & PDPC Ready)",
+    sys_engine_platform: "Cloud Firestore Distributed Real-Time Architecture",
+    sys_engine_pdpc_status: "PDPC Act 2022 Compliant (Tanzania)",
+
+    // Field Work Desk
+    fw_title: "Field Work & Offline Home Visits Desk",
+    fw_subtitle: "Conduct community assessments, family tracing, and sync reports seamlessly with or without internet connection.",
+    fw_cloud_connected: "Field Work Cloud Connected",
+    fw_offline_active: "Offline Field Mode Active",
+    fw_live_ready: "Live Sync Ready",
+    fw_cached_badge: "Local Storage Cached",
+    fw_banner_online_desc: "Conduct community visits and sync reports in real-time to center headquarters.",
+    fw_banner_offline_desc: "You can freely record family tracing visits in rural villages. Reports will automatically sync once internet returns.",
+    fw_btn_sync_pending: "Sync {count} Pending",
+    fw_btn_new_visit: "New Home Visit",
+    fw_kpi_visits: "COMMUNITY VISITS",
+    fw_kpi_visits_sub: "Family assessments conducted",
+    fw_kpi_reintegration: "HIGH REINTEGRATION",
+    fw_kpi_reintegration_sub: "Stable home environments",
+    fw_kpi_queue: "PENDING OFFLINE QUEUE",
+    fw_kpi_queue_sub: "Queued on device",
+    fw_kpi_cached: "CACHED CHILDREN",
+    fw_kpi_cached_sub: "Available for offline search",
+    fw_register_title: "Community Home Visits & Family Tracing Register",
+    fw_register_desc: "Field worker assessments, household viability, and follow-up reintegration plans",
+    fw_search_placeholder: "Search village, child, guardian...",
+    fw_filter_all_children: "All Children",
+    fw_no_visits: "No home visits recorded yet. Click \"New Home Visit\" to start an assessment.",
+    fw_guardian_label: "Guardian / Household Head",
+    fw_living_conditions: "Living Conditions",
+    fw_support_needs: "Support Needs Identified:",
+    fw_action_plan: "Action Plan:",
+    fw_visited_by: "Visited",
+    fw_by: "by",
+    fw_next_visit: "Next",
+    fw_reintegration_prefix: "Reintegration",
+    fw_badge_offline: "Offline",
+    fw_badge_cloud: "Cloud Synced",
+    fw_modal_title: "Record Community Home Visit",
+    fw_modal_desc: "Fill out household assessment. Works completely offline when network is disconnected.",
+    fw_form_child: "Child Being Assessed *",
+    fw_form_guardian: "Guardian / Household Head *",
+    fw_form_relationship: "Relationship",
+    fw_form_village: "Village / Street Address *",
+    fw_form_phone: "Guardian Phone Number",
+    fw_form_living_rating: "Living Conditions Rating",
+    fw_form_reintegration: "Reintegration Viability",
+    fw_form_observations: "Key Caseworker Observations *",
+    fw_form_observations_placeholder: "Describe the visit atmosphere, child's relationship with guardian, emotional state...",
+    fw_form_action_plan: "Social Worker Action Plan",
+    fw_form_action_plan_placeholder: "Next steps: School transfer, food assistance package, home repairs...",
+    fw_form_date: "Date of Visit",
+    fw_form_next_date: "Next Recommended Visit",
+    fw_form_btn_save_online: "Sync & Save Report",
+    fw_form_btn_save_offline: "Save to Offline Device Memory",
+
+    // Offline Sync Dashboard
+    sync_title: "Offline Sync Dashboard",
+    sync_subtitle: "Manage pending offline operations, resolve conflicts, and view sync history",
+    sync_btn_refresh: "Refresh",
+    sync_btn_sync_now: "Sync Now",
+    sync_syncing: "Syncing...",
+    sync_banner_offline_title: "Working Offline",
+    sync_banner_offline_desc: "All child and staff profile modifications are saved locally and will sync automatically when internet connectivity restores.",
+    sync_kpi_pending: "Pending",
+    sync_kpi_conflicts: "Conflicts",
+    sync_kpi_failed: "Failed",
+    sync_kpi_synced: "Synced",
+    sync_tab_all: "All Operations",
+    sync_tab_conflicts: "Conflicts",
+    sync_tab_failed: "Failed",
+    sync_tab_synced: "Synced",
+    sync_clear_failed: "Clear Failed",
+    sync_clear_completed: "Clear Completed",
+    sync_empty_title: "Offline Queue is Clear",
+    sync_empty_online_desc: "All pending operations have been successfully synced to Firestore.",
+    sync_empty_offline_desc: "No pending offline actions. Any new writes performed offline will appear here.",
+    sync_empty_badge_online: "fully up to date",
+    sync_empty_badge_offline: "ready for offline work",
+    sync_guide_title: "Offline Capabilities Matrix",
+    sync_guide_desc: "CareTrack automatically handles network dropouts. Here is what is available when offline:",
+    sync_guide_works_title: "Fully Available Offline (Cache)",
+    sync_guide_queued_title: "Queued Offline (Auto-syncs when online)",
+    sync_guide_requires_title: "Requires Active Connection",
+    sync_history_title: "Sync History Log",
+    sync_history_empty: "No sync history recorded yet. Runs are logged after each automatic or manual sync.",
+    sync_history_clear: "Clear Log",
   },
 
   sw: {
@@ -968,6 +1500,272 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filter_sort_name_desc: "Jina (Z → A)",
     filter_sort_age_youngest: "Umri Mdogo Zaidi",
     filter_sort_age_oldest: "Umri Mkubwa Zaidi",
+
+    // Care Plans
+    care_plans_title: "Mipango ya Malezi ya Watoto",
+    care_plans_badge: "Mpango wa Malezi",
+    care_plans_subtitle: "Ufuatiliaji wa malengo ya elimu, makuzi na hatua za maendeleo kwa kila mtoto kituoni",
+    care_plans_btn_children: "Nenda Orodha ya Watoto",
+    care_plans_kpi_total: "Jumla ya Mipango",
+    care_plans_kpi_total_sub: "Kwa watoto wote kituoni",
+    care_plans_kpi_active: "Mipango Inayoendelea",
+    care_plans_kpi_active_sub: "Uingiliaji na malezi yanayoendelea",
+    care_plans_kpi_review: "Inayosubiri Mapitio",
+    care_plans_kpi_review_sub: "Imeratibiwa kutathminiwa upya",
+    care_plans_kpi_achieved: "Malengo Yaliyotimia",
+    care_plans_kpi_achieved_sub: "Hatua zilizokamilika kikamilifu",
+    care_plans_search_placeholder: "Tafuta jina la mtoto, jina la mpango, au ngazi ya elimu...",
+    care_plans_filter_status: "Chuja Hali",
+    care_plans_status_all: "Hali Zote",
+    care_plans_status_active: "Mipango Inayoendelea",
+    care_plans_status_in_review: "Inayosubiri Mapitio",
+    care_plans_status_completed: "Imekamilika",
+    care_plans_status_needs_revision: "Inahitaji Marekebisho",
+    care_plans_empty_title: "Hakuna Mpango wa Malezi Uliopatikana",
+    care_plans_empty_desc: "Jaribu kubadilisha maneno ya utafutaji au chujio la hali.",
+    care_plans_academic_goal: "Lengo la Masomo",
+    care_plans_action_steps: "Hatua za Utekelezaji",
+    care_plans_completed_of: "kati ya zimekamilika",
+    care_plans_review_date: "Tarehe ya Mapitio",
+    care_plans_view_profile: "Tazama Wasifu wa Mtoto",
+
+    // Analytics & Presentation
+    analytics_title: "Takwimu na Ripoti za Bodi",
+    analytics_board_ready: "Tayari kwa Bodi & Wafadhili",
+    analytics_subtitle: "Kielelezo Kamili cha Makuzi ya Watoto na Utendaji wa Kituo",
+    analytics_light: "Nyeupe",
+    analytics_dark: "Giza",
+    analytics_btn_fullscreen: "Onyesho la Skrini Nzima (Presentation)",
+    analytics_btn_exit: "Toka Onyesho la Skrini Nzima",
+    analytics_kpi_children: "Watoto",
+    analytics_kpi_children_sub: "Watoto wanaolelewa kituoni",
+    analytics_kpi_workforce: "Wafanyakazi",
+    analytics_kpi_workforce_sub: "Wafanyakazi, walezi na madaktari",
+    analytics_kpi_plans: "Mipango ya Malezi",
+    analytics_kpi_plans_sub: "Malengo binafsi ya makuzi",
+    analytics_kpi_stock: "Stoo ya Vyakula",
+    analytics_kpi_stock_sub: "Bidhaa na akiba ya vyakula",
+    analytics_kpi_clinic: "Ziara za Kliniki",
+    analytics_kpi_clinic_sub: "Matibabu na vipimo vya afya",
+    analytics_demographics_title: "Mgawanyo wa Umri na Uwiano wa Jinsia",
+    analytics_demographics_desc: "Takwimu za watoto kulingana na makundi ya umri na jinsia zao",
+    analytics_age_cohorts: "Makundi ya Umri",
+    analytics_gender_split: "Uwiano wa Jinsia",
+
+    // Reports
+    reports_title: "Kituo cha Ripoti na Nyaraka za Wafadhili",
+    reports_subtitle: "Grafu na takwimu za picha kwa wafadhili na bodi, wasifu wa watoto, na ripoti rasmi za serikali.",
+    reports_btn_refresh: "Sasisha",
+    reports_btn_pdf_builder: "Tengeneza PDF Maalum",
+    reports_banner_badge_vector: "Grafu za Picha na Mpangilio wa PDF",
+    reports_banner_badge_format: "Mfumo Rasmi wa Kituo",
+    reports_banner_title: "Ubunifu wa Ripoti na Hati za PDF",
+    reports_banner_desc: "Tengeneza ripoti maalum, chagua muonekano, weka grafu za umri na jinsia, na pakua PDF zenye mihuri na sahihi rasmi za kituo.",
+    reports_banner_btn_launch: "Fungua Mbuni wa PDF",
+    reports_tab_compliance: "Ripoti Rasmi Zilizozalishwa",
+    reports_tab_donor: "Ripoti Maalum ya Wafadhili na Bodi",
+    reports_kpi_all: "Ripoti Zote Zilizozalishwa",
+    reports_kpi_completed: "Zilizokamilika na Kupakuliwa",
+    reports_kpi_drafts: "Ripoti za Rasimu",
+
+    // Accounts
+    accounts_title: "Usimamizi wa Akaunti za Mfumo",
+    accounts_subtitle: "Simamia akaunti za watumiaji na ngazi za ruhusa kwenye mfumo",
+    accounts_btn_refresh: "Sasisha",
+    accounts_btn_create: "Fungua Akaunti Mpya",
+    accounts_kpi_total: "Jumla ya Akaunti",
+    accounts_kpi_active: "Akaunti Hai",
+    accounts_kpi_inactive: "Akaunti Zilizositishwa",
+    accounts_security_notice: "Tahadhari ya Usalama: Toa tu jukumu la Meneja kwa watumishi wakuu wa kuaminika. Wasimamizi wana udhibiti kamili wa mfumo na kufuta kumbukumbu.",
+    accounts_search_placeholder: "Tafuta kwa jina au barua pepe...",
+    accounts_filter_role_all: "Majukumu Yote",
+    accounts_filter_status_all: "Hali Zote",
+    accounts_showing_count: "akaunti",
+    accounts_empty_title: "Hakuna akaunti zilizopatikana",
+    accounts_empty_desc: "Fungua akaunti ya kwanza ukitumia kitufe cha hapo juu.",
+    accounts_badge_you: "Wewe",
+    accounts_joined_prefix: "Amejiunga",
+
+    // Audit
+    audit_title: "Kumbukumbu za Ukaguzi wa Mfumo",
+    audit_subtitle: "Ufuatiliaji wa kina wa vitendo vyote vya kiusalama, watoto, wafanyakazi, akaunti na ripoti.",
+    audit_retention_notice_title: "Sera ya Uhifadhi wa Kumbukumbu",
+    audit_retention_notice_body: "Kumbukumbu za matukio huhifadhiwa salama kwa siku 90 kwa ajili ya usalama na uwajibikaji. Vitendo hurekodiwa moja kwa moja na haviwezi kufutwa au kubadilishwa.",
+    audit_search_placeholder: "Tafuta kumbukumbu kwa mtendaji, mlengwa au kitendo...",
+    audit_btn_refresh: "Sasisha",
+    audit_btn_export_csv: "Pakua CSV",
+    audit_filter_category: "Aina ya Kitendo",
+    audit_filter_timeframe: "Kipindi cha Muda",
+    audit_filter_actor: "Imefanywa Na",
+    audit_timeframe_all: "Muda Wote",
+    audit_timeframe_today: "Leo",
+    audit_timeframe_week: "Siku 7 Zilizopita",
+    audit_timeframe_month: "Siku 30 Zilizopita",
+    audit_showing_logs: "matukio",
+    audit_filtered_badge: "Yaliyochujwa",
+    audit_clear_filters: "Ondoa Vichungi",
+    audit_table_title: "Ufuatiliaji wa Kumbukumbu za Mfumo",
+    audit_table_recorded_events: "Matukio Yaliyorekodiwa",
+    audit_page_info: "Ukurasa",
+    audit_btn_prev: "Iliyotangulia",
+    audit_btn_next: "Inayofuata",
+    audit_empty_match_title: "Hakuna Kumbukumbu Zilizolingana",
+    audit_empty_match_desc: "Hakuna vitendo vya mfumo vilivyolingana na vichungi ulivyochagua. Jaribu kubadilisha tarehe au neno unalotafuta.",
+    audit_empty_all_title: "Bado Hakuna Kumbukumbu za Matukio",
+    audit_empty_all_desc: "Vitendo vya mfumo kama vile kuongeza watoto, kusasisha watumishi, kufungua akaunti, au kuingia vitarekodiwa hapa kiotomatiki.",
+
+    // Export & Backup
+    export_title: "Nakala ya Akiba na Upakuaji wa Data",
+    export_subtitle: "Pakua kumbukumbu za kituo kama Excel, CSV, au Nyaraka Rasmi za Kituo kwa ukaguzi wa serikali, bodi na wafadhili.",
+    export_dossier_badge: "Muundo Rasmi wa Nyaraka za Kituo",
+    export_dossier_compliance: "Tayari kwa Ukaguzi",
+    export_dossier_title: "Nyaraka Rasmi za Kituo",
+    export_dossier_desc: "Inazalisha nyaraka kamili yenye kichwa cha barua cha kituo, viongozi, dira, dhima, orodha ya watoto wote, mikataba ya wafanyakazi, na orodha ya stoo.",
+    export_dossier_btn: "Pakua Nyaraka Rasmi za Kituo (.doc / .html)",
+    export_dossier_loading: "Inatayarisha Nyaraka Rasmi...",
+    export_secure_title: "Upakuaji Salama Kwenye Kifaa Chako",
+    export_secure_instant: "Papo Hapo",
+    export_secure_desc: "Faili zote zinazalishwa moja kwa moja kwenye kifaa chako kutoka hifadhidata ya Firestore. Chagua Excel (.xlsx), Universal CSV, au Nyaraka Rasmi (.doc).",
+    export_modules_heading: "Upakuaji wa Kisekta",
+    export_card_children_title: "Kumbukumbu za Watoto",
+    export_card_children_desc: "Pakua taarifa kamili za watoto ikiwa ni pamoja na usajili, umri, hali, mahali walipozaliwa, na historia za maisha yao.",
+    export_card_staff_title: "Kumbukumbu za Wafanyakazi na Uongozi",
+    export_card_staff_desc: "Pakua wasifu wa wafanyakazi, mawasiliano, vituo vya kazi, nambari za mikataba na majukumu yao.",
+    export_card_reports_title: "Kumbukumbu za Ripoti na Ukaguzi",
+    export_card_reports_desc: "Pakua orodha ya ripoti zote za kisheria zilizokamilika, muhtasari wa wafadhili na rasimu.",
+    export_strip_doc_title: "Muundo wa Waraka",
+    export_strip_doc_desc: "Kichwa cha barua & taarifa za kituo",
+    export_strip_excel_title: "Excel Yenye Mpangilio",
+    export_strip_excel_desc: "Vichwa vyenye rangi & upana thabiti",
+    export_strip_csv_title: "CSV ya Jumla",
+    export_strip_csv_desc: "Tayari kwa Google Sheets na Excel",
+    export_strip_audit_title: "Kumbukumbu Kamili",
+    export_strip_audit_desc: "Kila upakuaji hurekodiwa kisheria",
+    export_card_records: "kumbukumbu",
+    export_card_last_exported: "Ilipakuliwa mara ya mwisho",
+    export_card_format_label: "Muundo wa Upakuaji",
+    export_card_cols_title: "Safu Wima za Kupakua",
+    export_card_cols_selected: "zimechaguliwa",
+    export_card_select_all: "Chagua zote",
+    export_card_deselect_all: "Ondoa zote",
+    export_card_preview_btn: "Angalia Data Kabla ya Kupakua",
+    export_card_btn_now: "Pakua Sasa",
+    export_card_generating: "Inazalisha",
+    export_card_select_hint: "Chagua angalau safu wima moja hapo juu ili kuwezesha upakuaji",
+
+    // Danger Zone & Backup in Settings
+    danger_zone_title: "Eneo Hatari la Msimamizi Mkuu",
+    danger_zone_subtitle: "Vitendo hivi haviwezi kurudishwa. Pakua nakala ya akiba (backup) kabla ya kufanya mabadiliko yoyote.",
+    danger_zone_manager_only: "Meneja Pekee",
+    danger_backup_title: "Pakua Nakala Kamili ya Akiba (Database Backup)",
+    danger_backup_desc: "Inapakua kumbukumbu zote za Firestore kama faili salama la JSON. Ihifadhi mahali salama — inajumuisha watoto, wafanyakazi, na taarifa zote za kesi.",
+    danger_backup_btn: "Pakua Nakala ya Akiba (.json)",
+    danger_backup_backing_up: "Inatayarisha Nakala ya Akiba…",
+    danger_restore_title: "Rejesha Kutoka Kwenye Nakala ya Akiba",
+    danger_restore_desc: "Pakia faili la JSON la akiba uliopakua awali ili kurejesha taarifa zote. Hati zilizopo zenye utambulisho sawa zitabadilishwa.",
+    danger_restore_btn_select: "Chagua Faili la Akiba (.json)",
+    danger_restore_btn_replace: "Badilisha Faili la Akiba",
+    danger_restore_preview_title: "Muhtasari wa Nakala ya Akiba",
+    danger_restore_confirm_btn: "Thibitisha Urejeshaji wa Data",
+    danger_wipe_title: "Futa Kumbukumbu Zote za Mfumo",
+    danger_wipe_desc: "Hii itafuta kabisa kila rekodi katika mifumo yote — watoto, watumishi, ripoti, mipango ya malezi, matibabu na vinginevyo. Akaunti za kuingilia mfumo hazitaathiriwa. Kitendo hiki hakiwezi kubadilishwa.",
+    danger_wipe_confirm_notice: "Uthibitisho wa mwisho unahitajika. Andika maneno kamili ili kufungua kitufe cha kufuta.",
+    danger_wipe_btn_show: "Ninaelewa — Onyesha Vidhibiti vya Kufuta",
+    danger_wipe_btn_cancel: "Ghairi",
+    danger_wipe_btn_execute: "Futa Data Zote Sasa",
+
+    // System Engine Specifications in Settings
+    sys_engine_title: "Mfumo wa Uendeshaji na Vipimo vya Teknolojia",
+    sys_engine_desc: "Mfumo kikuu, injini ya ujenzi, na usanifu wa ulinzi wa data kulingana na sheria.",
+    sys_engine_framework: "Next.js 16.2.10 (Injini ya Turbopack)",
+    sys_engine_runtime: "React 19.0.0 & Usanifu Thabiti wa Node.js",
+    sys_engine_version: "CareTrack Enterprise v2.0.0 (Toleo la Lugha Mbili & PDPC)",
+    sys_engine_platform: "Usanifu wa Mtandao wa Firestore Unaosambazwa Moja kwa Moja",
+    sys_engine_pdpc_status: "Inazingatia Sheria ya Ulinzi wa Taarifa Binafsi ya 2022 (PDPC Tanzania)",
+
+    // Field Work Desk
+    fw_title: "Dawati la Kazi za Nyanjani & Ziara za Familia",
+    fw_subtitle: "Fanya tathmini za jamii, utafutaji wa familia, na usawazishe ripoti bila intaneti.",
+    fw_cloud_connected: "Kazi za Nyanjani Zimeunganishwa Mtandaoni",
+    fw_offline_active: "Hali ya Nje ya Mtandao Inaendelea",
+    fw_live_ready: "Tayari Kusawazisha Moja kwa Moja",
+    fw_cached_badge: "Imehifadhiwa Kwenye Kifaa",
+    fw_banner_online_desc: "Fanya ziara za kijamii na kusawazisha ripoti moja kwa moja kwenda makao makuu ya kituo.",
+    fw_banner_offline_desc: "Unaweza kurekodi ziara za familia vijijini bila wasiwasi. Ripoti zitasawazishwa mtandao ukirudi.",
+    fw_btn_sync_pending: "Sawazisha {count} Zinazosubiri",
+    fw_btn_new_visit: "Ziara Mpya ya Familia",
+    fw_kpi_visits: "ZIARA ZA JAMII",
+    fw_kpi_visits_sub: "Tathmini za familia zilizofanyika",
+    fw_kpi_reintegration: "UWEZEKANO MKUBWA WA KUREJEA",
+    fw_kpi_reintegration_sub: "Mazingira thabiti ya kifamilia",
+    fw_kpi_queue: "ZINAZOSUBIRI KWENYE KIFAA",
+    fw_kpi_queue_sub: "Zimehifadhiwa kwenye foleni ya kifaa",
+    fw_kpi_cached: "WATOTO WALIOHIFADHIWA",
+    fw_kpi_cached_sub: "Wanapatikana kwa utafutaji nje ya mtandao",
+    fw_register_title: "Daftari la Ziara za Jamii na Ufuatiliaji wa Familia",
+    fw_register_desc: "Tathmini za watumishi wa nyanjani, ustawi wa kaya, na mipango ya kurejesha watoto kwenye familia",
+    fw_search_placeholder: "Tafuta kijiji, mtoto, mlezi...",
+    fw_filter_all_children: "Watoto Wote",
+    fw_no_visits: "Hakuna ripoti za ziara zilizorekodiwa bado. Bofya \"Ziara Mpya ya Familia\" kuanza tathmini.",
+    fw_guardian_label: "Mlezi / Mkuu wa Kaya",
+    fw_living_conditions: "Mazingira ya Makazi",
+    fw_support_needs: "Mahitaji Yaliyotambuliwa:",
+    fw_action_plan: "Mpango Kazi:",
+    fw_visited_by: "Ilitembelewa",
+    fw_by: "na",
+    fw_next_visit: "Ijayo",
+    fw_reintegration_prefix: "Kurejea Familia",
+    fw_badge_offline: "Nje ya Mtandao",
+    fw_badge_cloud: "Imesawazishwa Mtandaoni",
+    fw_modal_title: "Rekodi Ziara ya Jamii Kwenye Kaya",
+    fw_modal_desc: "Jaza tathmini ya kaya. Inafanya kazi kikamilifu hata bila intaneti.",
+    fw_form_child: "Mtoto Anayetathminiwa *",
+    fw_form_guardian: "Mlezi / Mkuu wa Kaya *",
+    fw_form_relationship: "Uhusiano",
+    fw_form_village: "Kijiji / Mtaa *",
+    fw_form_phone: "Namba ya Simu ya Mlezi",
+    fw_form_living_rating: "Kiwango cha Mazingira ya Makazi",
+    fw_form_reintegration: "Uwezekano wa Mtoto Kurejea",
+    fw_form_observations: "Maoni Muhimu ya Afisa Ustawi *",
+    fw_form_observations_placeholder: "Eleza hali ya ziara, uhusiano wa mtoto na mlezi, hali ya kisaikolojia...",
+    fw_form_action_plan: "Mpango Kazi wa Afisa Ustawi",
+    fw_form_action_plan_placeholder: "Hatua zinazofuata: Kuhamisha shule, vifurushi vya chakula, ukarabati wa nyumba...",
+    fw_form_date: "Tarehe ya Ziara",
+    fw_form_next_date: "Tarehe ya Ziara Inayopendekezwa Ijayo",
+    fw_form_btn_save_online: "Sawazisha & Hifadhi Ripoti",
+    fw_form_btn_save_offline: "Hifadhi Kwenye Kumbukumbu ya Kifaa",
+
+    // Offline Sync Dashboard
+    sync_title: "Dashibodi ya Usawazishaji Nje ya Mtandao",
+    sync_subtitle: "Simamia kumbukumbu zinazosubiri kusawazishwa, suluhisha migongano ya data, na tazama historia ya usawazishaji",
+    sync_btn_refresh: "Sasisha",
+    sync_btn_sync_now: "Sawazisha Sasa",
+    sync_syncing: "Inasawazisha...",
+    sync_banner_offline_title: "Inafanya Kazi Nje ya Mtandao",
+    sync_banner_offline_desc: "Marekebisho yote ya wasifu wa watoto na wafanyakazi yanahifadhiwa kwenye kifaa na yatasawazishwa mtandao ukirudi.",
+    sync_kpi_pending: "Inasubiri",
+    sync_kpi_conflicts: "Migongano",
+    sync_kpi_failed: "Zilizoshindikana",
+    sync_kpi_synced: "Zilizosawazishwa",
+    sync_tab_all: "Kazi Zote",
+    sync_tab_conflicts: "Migongano",
+    sync_tab_failed: "Zilizoshindikana",
+    sync_tab_synced: "Zilizosawazishwa",
+    sync_clear_failed: "Futa Zilizoshindikana",
+    sync_clear_completed: "Futa Zilizokamilika",
+    sync_empty_title: "Foleni ya Nje ya Mtandao Haina Kitu",
+    sync_empty_online_desc: "Kazi zote zilizokuwa zinasubiri zimesawazishwa kikamilifu kwenye Firestore.",
+    sync_empty_offline_desc: "Hakuna vitendo vinavyosubiri nje ya mtandao. Taarifa mpya zitakazoandikwa zitaonekana hapa.",
+    sync_empty_badge_online: "imesasishwa kikamilifu",
+    sync_empty_badge_offline: "tayari kwa kazi za nje ya mtandao",
+    sync_guide_title: "Jedwali la Uwezo wa Nje ya Mtandao",
+    sync_guide_desc: "CareTrack inahimili kukatika kwa mtandao. Hapa kuna mambo yanayopatikana nje ya mtandao:",
+    sync_guide_works_title: "Inapatikana Kikamilifu Nje ya Mtandao (Kumbukumbu ya Kifaa)",
+    sync_guide_queued_title: "Inapangwa Kwenye Foleni (Inasawazishwa mtandao ukirudi)",
+    sync_guide_requires_title: "Inahitaji Mtandao Uliounganishwa",
+    sync_history_title: "Kumbukumbu za Historia ya Usawazishaji",
+    sync_history_empty: "Hakuna historia ya usawazishaji iliyorekodiwa bado. Zitaonekana baada ya usawazishaji kufanyika.",
+    sync_history_clear: "Futa Kumbukumbu",
   },
 };
 

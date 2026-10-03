@@ -3,64 +3,60 @@
 import { FileText, Table2, Check, FileCheck } from "lucide-react";
 import { ExportFormat } from "@/constants";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface ExportFormatSelectorProps {
   value: ExportFormat;
   onChange: (format: ExportFormat) => void;
 }
 
-const FORMATS = [
-  {
-    id: "xlsx" as ExportFormat,
-    label: "Excel Spreadsheet",
-    sublabel: "Microsoft Excel (.xlsx)",
-    description: "Styled spreadsheet with colored headers, borders & auto-widths",
-    badge: "Recommended",
-    badgeColor: "bg-emerald-100 text-emerald-700",
-    icon: Table2,
-    iconColor: "text-emerald-600",
-    activeClass:
-      "border-emerald-400 bg-emerald-50/80 shadow-sm shadow-emerald-100",
-    idleClass:
-      "border-gray-200 hover:border-emerald-200 hover:bg-emerald-50/40",
-  },
-  {
-    id: "csv" as ExportFormat,
-    label: "CSV Spreadsheet",
-    sublabel: "Comma Separated Values",
-    description: "Universal data format — opens in Excel, Google Sheets & Numbers",
-    badge: "Universal",
-    badgeColor: "bg-sky-100 text-sky-700",
-    icon: FileText,
-    iconColor: "text-sky-600",
-    activeClass:
-      "border-sky-400 bg-sky-50/80 shadow-sm shadow-sky-100",
-    idleClass:
-      "border-gray-200 hover:border-sky-200 hover:bg-sky-50/40",
-  },
-  {
-    id: "doc" as ExportFormat,
-    label: "Official Center Document",
-    sublabel: "Letterhead & Detailed Dossier",
-    description: "Formatted document with official center details, mission, founder, & verified tables",
-    badge: "Official Brief",
-    badgeColor: "bg-violet-100 text-violet-700",
-    icon: FileCheck,
-    iconColor: "text-violet-600",
-    activeClass:
-      "border-violet-400 bg-violet-50/80 shadow-sm shadow-violet-100",
-    idleClass:
-      "border-gray-200 hover:border-violet-200 hover:bg-violet-50/40",
-  },
-] as const;
-
 export default function ExportFormatSelector({
   value,
   onChange,
 }: ExportFormatSelectorProps) {
+  const { isSwahili } = useLanguage();
+
+  const formats = [
+    {
+      id: "xlsx" as ExportFormat,
+      label: isSwahili ? "Jedwali la Excel" : "Excel Spreadsheet",
+      sublabel: "Microsoft Excel (.xlsx)",
+      description: isSwahili
+        ? "Jedwali rasmi lenye vichwa vyenye rangi, mipaka na upana thabiti"
+        : "Styled spreadsheet with colored headers, borders & auto-widths",
+      icon: Table2,
+      iconColor: "text-blue-600",
+      activeClass: "border-blue-500 bg-blue-50/70 shadow-xs",
+      idleClass: "border-gray-200 hover:border-blue-200 hover:bg-blue-50/30",
+    },
+    {
+      id: "csv" as ExportFormat,
+      label: isSwahili ? "Jedwali la CSV" : "CSV Spreadsheet",
+      sublabel: "Comma Separated Values",
+      description: isSwahili
+        ? "Muundo wa data wa jumla — unafunguka kwenye Excel na Google Sheets"
+        : "Universal data format — opens in Excel, Google Sheets & Numbers",
+      icon: FileText,
+      iconColor: "text-blue-600",
+      activeClass: "border-blue-500 bg-blue-50/70 shadow-xs",
+      idleClass: "border-gray-200 hover:border-blue-200 hover:bg-blue-50/30",
+    },
+    {
+      id: "doc" as ExportFormat,
+      label: isSwahili ? "Waraka Rasmi wa Kituo" : "Official Center Document",
+      sublabel: isSwahili ? "Kichwa cha Barua & Nyaraka Rasmi" : "Letterhead & Detailed Dossier",
+      description: isSwahili
+        ? "Waraka wenye taarifa za kituo, mwanzilishi, dira, na majedwali yaliyothibitishwa"
+        : "Formatted document with official center details, mission, founder, & verified tables",
+      icon: FileCheck,
+      iconColor: "text-blue-600",
+      activeClass: "border-blue-500 bg-blue-50/70 shadow-xs",
+      idleClass: "border-gray-200 hover:border-blue-200 hover:bg-blue-50/30",
+    },
+  ];
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-      {FORMATS.map((fmt) => {
+      {formats.map((fmt) => {
         const Icon = fmt.icon;
         const isSelected = value === fmt.id;
 

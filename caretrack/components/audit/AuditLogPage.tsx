@@ -9,8 +9,10 @@ import AuditEmptyState from "./AuditEmptyState";
 import { useAuditLog } from "@/hooks/useAuditLog";
 import { exportAuditLogsAsCSV } from "@/lib/audit/auditHelpers";
 import { AUDIT_RETENTION_DAYS } from "@/constants";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function AuditLogPage() {
+  const { t, isSwahili } = useLanguage();
   const {
     entries,
     allEntries,
@@ -36,19 +38,27 @@ export default function AuditLogPage() {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <PageHeader
-        title="System Audit Log"
-        description="Comprehensive audit trail of all security, child, staff, account, and report activities."
+        title={t("audit_title", "System Audit Log")}
+        description={t("audit_subtitle", "Comprehensive audit trail of all security, child, staff, account, and report activities.")}
         icon={ShieldCheck}
       />
 
       {/* Retention Notice Banner */}
-      <div className="bg-blue-50/70 border border-blue-100 rounded-xl p-4 flex items-start gap-3 text-xs text-blue-900">
+      <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-4 flex items-start gap-3 text-xs text-blue-900">
         <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold text-blue-900">
-            Log Retention Policy:
+            {t("audit_retention_notice_title", "Log Retention Policy")}:
           </span>{" "}
-          Audit logs are securely stored for <strong>{AUDIT_RETENTION_DAYS} days</strong> for security compliance and center accountability. Actions are recorded in real-time and cannot be altered or deleted.
+          {isSwahili ? (
+            <>
+              Kumbukumbu za matukio huhifadhiwa salama kwa <strong>siku {AUDIT_RETENTION_DAYS}</strong> kwa ajili ya usalama na uwajibikaji wa kituo. Vitendo hurekodiwa moja kwa moja na haviwezi kufutwa au kubadilishwa.
+            </>
+          ) : (
+            <>
+              Audit logs are securely stored for <strong>{AUDIT_RETENTION_DAYS} days</strong> for security compliance and center accountability. Actions are recorded in real-time and cannot be altered or deleted.
+            </>
+          )}
         </div>
       </div>
 
