@@ -20,9 +20,11 @@ import {
   Plus,
   ArrowUpRight,
   BookOpen,
+  ShieldCheck,
 } from "lucide-react";
 import { ROUTES } from "@/constants";
 import SystemTutorialModal from "@/components/tutorials/SystemTutorialModal";
+import { useCenterSettings } from "@/hooks/useCenterSettings";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -41,12 +43,19 @@ function formatTodayDate(): string {
 
 export default function WelcomeBanner() {
   const { user, profile, isManager, isSocialWorker } = useAuthContext();
+  const { settings } = useCenterSettings();
   const [activeFilter, setActiveFilter] = useState<"all" | "children" | "health" | "stock">("all");
   const [showTutorialModal, setShowTutorialModal] = useState(false);
 
   const displayName = profile?.name || user?.displayName || user?.email?.split("@")[0] || "Staff";
   const firstName = displayName.split(" ")[0];
   const roleTitle = isManager ? "Center Manager" : isSocialWorker ? "Senior Social Worker" : "Care Staff";
+  const centerName = settings?.centerName || "CareTrack Children's Center";
+  const locationText = settings?.district && settings?.region
+    ? `${settings.district}, ${settings.region}`
+    : settings?.centerAddress
+    ? settings.centerAddress.split(",")[0].trim()
+    : "Tanzania";
 
   return (
     <div className="space-y-4">
@@ -69,16 +78,20 @@ export default function WelcomeBanner() {
                 <Shield className="w-3 h-3 inline mr-1" />
                 {roleTitle}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200 text-[10px] font-bold border border-emerald-400/30">
-                Jerusalem Children&apos;s Home
+              <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold border border-white/30">
+                {centerName}
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-blue-400/25 text-blue-100 text-[10px] font-medium border border-blue-400/30 flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-blue-200" />
+                PDPA 2022 Protected
               </span>
             </div>
 
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              {getGreeting()}, {firstName} 👋
+              {getGreeting()}, {firstName}
             </h2>
             <p className="text-blue-100/90 text-xs sm:text-sm max-w-xl font-medium leading-relaxed">
-              Managing 50+ resident children, health clinics, and daily welfare operations in Kigamboni, Kibada.
+              Managing resident children, health clinics, and daily welfare operations in {locationText}.
             </p>
 
             {/* Quick Filter Chips */}

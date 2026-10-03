@@ -64,7 +64,7 @@ const ChildSponsorshipCard = forwardRef<HTMLDivElement, ChildSponsorshipCardProp
             />
             <div>
               <h1 style={{ fontSize: "17px", fontWeight: "800", color: "#0f172a", margin: 0, letterSpacing: "-0.3px" }}>
-                {data.centerName || "Jerusalem Children's Home"}
+                {data.centerName || "Children's Care Center"}
               </h1>
               <p style={{ fontSize: "11px", color: "#64748b", margin: "2px 0 0 0" }}>
                 Child Sponsorship & Progress Dossier · Powered by CareTrack
@@ -185,14 +185,14 @@ const ChildSponsorshipCard = forwardRef<HTMLDivElement, ChildSponsorshipCardProp
                   <span style={{ color: "#64748b", fontSize: "10px", textTransform: "uppercase", fontWeight: "600", display: "block" }}>
                     Place of Birth (Alizaliwa Wapi)
                   </span>
-                  <strong style={{ color: "#b45309" }}>📍 {data.birthPlace || "Dar es Salaam, Tanzania"}</strong>
+                  <strong style={{ color: "#b45309" }}>{data.birthPlace || "Dar es Salaam, Tanzania"}</strong>
                 </div>
 
                 <div>
                   <span style={{ color: "#64748b", fontSize: "10px", textTransform: "uppercase", fontWeight: "600", display: "block" }}>
                     Education Level
                   </span>
-                  <strong style={{ color: "#2563eb" }}>🎓 {data.educationLevel || "Primary School"}</strong>
+                  <strong style={{ color: "#2563eb" }}>{data.educationLevel || "Primary School"}</strong>
                 </div>
 
                 <div>
@@ -243,7 +243,7 @@ const ChildSponsorshipCard = forwardRef<HTMLDivElement, ChildSponsorshipCardProp
               gap: "6px",
             }}
           >
-            📖 Child Story & Life Journey (Hadithi ya Mtoto)
+            Child Story &amp; Life Journey (Hadithi ya Mtoto)
           </h3>
           <p
             style={{
@@ -281,7 +281,7 @@ const ChildSponsorshipCard = forwardRef<HTMLDivElement, ChildSponsorshipCardProp
                 margin: "0 0 8px 0",
               }}
             >
-              🎯 Care Plan Goals (Mpango wa Malezi)
+              Care Plan Goals (Mpango wa Malezi)
             </h4>
             <ul style={{ margin: 0, paddingLeft: "16px", fontSize: "11px", color: "#14532d", lineHeight: "1.6" }}>
               <li>
@@ -314,7 +314,7 @@ const ChildSponsorshipCard = forwardRef<HTMLDivElement, ChildSponsorshipCardProp
                 margin: "0 0 8px 0",
               }}
             >
-              🤝 Sponsorship Impact Areas
+              Sponsorship Impact Areas
             </h4>
             <ul style={{ margin: 0, paddingLeft: "16px", fontSize: "11px", color: "#4c1d95", lineHeight: "1.6" }}>
               <li>

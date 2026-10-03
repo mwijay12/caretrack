@@ -84,7 +84,7 @@ export default function ConflictDetailCard({
             variant="outline"
             className="text-[10px] bg-orange-100 text-orange-700 border-orange-300"
           >
-            {opConfig.emoji} {operation.entityName}
+            {operation.entityName}
           </Badge>
           <span className="text-[10px] text-orange-700">
             Queued: {formatTimestamp(operation.queuedAt)}

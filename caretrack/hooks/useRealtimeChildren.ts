@@ -5,6 +5,7 @@ import { collection, onSnapshot, query, orderBy, limit } from "firebase/firestor
 import { db } from "@/lib/firebase/config";
 import { COLLECTIONS } from "@/constants";
 import { Child } from "@/types";
+import { formatDemoChildName } from "@/lib/firebase/children";
 import { ChildrenFilterState } from "@/lib/search/searchEngine";
 import { useChildrenFilters } from "@/hooks/useChildrenFilters";
 import { useAuthContext } from "@/context/AuthContext";
@@ -50,10 +51,17 @@ export function useRealtimeChildren(): UseRealtimeChildrenReturn {
       q,
       { includeMetadataChanges: true },
       (snapshot) => {
-        const data = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        })) as Child[];
+        const data = snapshot.docs.map((doc) => {
+          const raw = doc.data();
+          const safeName = formatDemoChildName(raw.name || "");
+          const safeFullName = raw.fullName ? formatDemoChildName(raw.fullName) : safeName;
+          return {
+            id: doc.id,
+            ...raw,
+            name: safeName,
+            fullName: safeFullName,
+          };
+        }) as Child[];
 
         setAllChildren(data);
         setFromCache(snapshot.metadata.fromCache);

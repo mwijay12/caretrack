@@ -29,6 +29,8 @@ import {
   FileText,
   User,
   Trash2,
+  Building2,
+  AlertTriangle,
 } from "lucide-react";
 import { Child, MedicalRecord, HealthProfile, PrescriptionItem } from "@/types";
 import {
@@ -305,8 +307,8 @@ export default function HealthcareTab({ child }: HealthcareTabProps) {
             {healthProfile?.allergies && healthProfile.allergies.length > 0 ? (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {healthProfile.allergies.map((allergy, idx) => (
-                  <Badge key={idx} variant="outline" className="bg-amber-50 text-amber-900 border-amber-300 text-xs">
-                    ⚠️ {allergy}
+                  <Badge key={idx} variant="outline" className="bg-amber-50 text-amber-900 border-amber-300 text-xs flex items-center gap-1">
+                    <AlertTriangle className="w-3 h-3 text-amber-600" /> {allergy}
                   </Badge>
                 ))}
               </div>
@@ -387,13 +389,22 @@ export default function HealthcareTab({ child }: HealthcareTabProps) {
                         </Badge>
                       </div>
                       <CardDescription className="text-xs text-muted-foreground mt-1 flex items-center gap-3 flex-wrap">
-                        <span>🏥 {record.facilityName}</span>
+                        <span className="flex items-center gap-1">
+                          <Building2 className="w-3 h-3 text-gray-400" />
+                          {record.facilityName}
+                        </span>
                         <span>·</span>
-                        <span>📅 {formatDate(record.visitDate)}</span>
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-3 h-3 text-gray-400" />
+                          {formatDate(record.visitDate)}
+                        </span>
                         {record.attendingDoctor && (
                           <>
                             <span>·</span>
-                            <span>👨‍⚕️ {record.attendingDoctor}</span>
+                            <span className="flex items-center gap-1">
+                              <User className="w-3 h-3 text-gray-400" />
+                              {record.attendingDoctor}
+                            </span>
                           </>
                         )}
                       </CardDescription>

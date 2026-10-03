@@ -20,6 +20,7 @@ import {
   XCircle,
   Plus,
   Minus,
+  MapPin,
 } from "lucide-react";
 import { ConsumableItem, StockStatus, StockCategory } from "@/types";
 import { deleteConsumableItem } from "@/lib/firebase/stock";
@@ -130,7 +131,10 @@ export default function ConsumablesTable({
                 </TableCell>
 
                 <TableCell className="text-xs text-gray-600">
-                  📍 {item.storageLocation || "Kitchen Store"}
+                  <span className="flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-gray-400 shrink-0" />
+                    {item.storageLocation || "Kitchen Store"}
+                  </span>
                 </TableCell>
 
                 <TableCell>

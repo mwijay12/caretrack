@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, ArrowRight } from "lucide-react";
+import { CheckCircle2, ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface CompleteStepProps {
@@ -27,15 +27,15 @@ export default function CompleteStep({
           <CheckCircle2 className="w-10 h-10 text-emerald-600" />
         </div>
         {showConfetti && (
-          <div className="absolute -top-2 -right-2 text-2xl animate-pulse">
-            ✨
+          <div className="absolute -top-2 -right-2">
+            <Sparkles className="w-5 h-5 text-amber-500 animate-pulse" />
           </div>
         )}
       </div>
 
       <div>
         <h3 className="text-xl font-black text-gray-900 mb-1">
-          Congratulations, {managerName || "Manager"}! 🎉
+          Congratulations, {managerName || "Manager"}!
         </h3>
         <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
           CareTrack initial setup is complete. Your center management portal is ready for daily operations.

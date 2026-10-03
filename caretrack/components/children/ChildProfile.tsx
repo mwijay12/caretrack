@@ -13,6 +13,11 @@ import {
   Pencil,
   Printer,
   Sparkles,
+  ShieldCheck,
+  BookOpen,
+  Target,
+  Stethoscope,
+  HeartHandshake,
 } from "lucide-react";
 import { Child, LegalDocument } from "@/types";
 import { getInitials, formatDate } from "@/lib/utils";
@@ -139,6 +144,11 @@ export default function ChildProfile({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <Badge variant="outline" className="text-xs font-semibold bg-blue-50 text-blue-700 border-blue-200 flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3 text-blue-600" />
+                    Demo Record (Rekodi ya Mfano)
+                  </Badge>
+
                   <Badge
                     variant="outline"
                     className={`capitalize font-semibold text-xs ${
@@ -208,16 +218,16 @@ export default function ChildProfile({
         <div className="w-full overflow-x-auto no-scrollbar pb-1">
           <TabsList className="bg-gray-100 p-1 rounded-xl flex w-max min-w-full justify-start sm:justify-center">
             <TabsTrigger value="story" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
-              <span>📖</span> Child Story
+              <BookOpen className="w-3.5 h-3.5" /> Child Story
             </TabsTrigger>
             <TabsTrigger value="care-plan" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
-              <span>🎯</span> Care Plan
+              <Target className="w-3.5 h-3.5" /> Care Plan
             </TabsTrigger>
             <TabsTrigger value="healthcare" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
-              <span>🩺</span> Healthcare & Clinic
+              <Stethoscope className="w-3.5 h-3.5" /> Healthcare &amp; Clinic
             </TabsTrigger>
             <TabsTrigger value="social-work" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap flex items-center gap-1.5">
-              <span>🤝</span> Social Work & Visitors
+              <HeartHandshake className="w-3.5 h-3.5" /> Social Work &amp; Visitors
             </TabsTrigger>
             <TabsTrigger value="details" className="px-3.5 sm:px-4 py-2 text-xs font-bold rounded-lg shrink-0 whitespace-nowrap">
               Profile Details

@@ -19,7 +19,7 @@ export default function LogoStep({ onComplete }: LogoStepProps) {
   return (
     <div className="space-y-4">
       <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800 leading-relaxed">
-        💡 Your center logo will appear on generated PDF monthly reports, profile cards, and top navigation header. Recommended: PNG or SVG image.
+        Your center logo will appear on generated PDF monthly reports, profile cards, and top navigation header. Recommended: PNG or SVG image.
       </div>
 
       <LogoUploader

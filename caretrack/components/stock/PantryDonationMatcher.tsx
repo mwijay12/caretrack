@@ -56,6 +56,7 @@ import {
 } from "@/lib/firebase/stockDonations";
 import { useAuthContext } from "@/context/AuthContext";
 import { useRole } from "@/hooks/useRole";
+import { useCenterSettings } from "@/hooks/useCenterSettings";
 import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -70,6 +71,7 @@ export default function PantryDonationMatcher({
 }: PantryDonationMatcherProps) {
   const { user, profile } = useAuthContext();
   const { can } = useRole();
+  const { settings } = useCenterSettings();
 
   const [pledges, setPledges] = useState<DonationPledge[]>([]);
   const [loading, setLoading] = useState(true);
@@ -173,7 +175,7 @@ export default function PantryDonationMatcher({
       setPledges(updated);
       onStockUpdated();
       toast.success(
-        `🎉 Donation fulfilled! Consumables inventory automatically replenished.`
+        `Donation fulfilled! Consumables inventory automatically replenished.`
       );
     } catch {
       toast.error("Failed to fulfill pledge.");
@@ -282,7 +284,7 @@ export default function PantryDonationMatcher({
                     }`}
                   >
                     {req.urgencyLevel === "critical"
-                      ? "⚠️ CRITICAL DEFICIT"
+                      ? "CRITICAL DEFICIT"
                       : req.urgencyLevel === "high"
                       ? "HIGH URGENCY"
                       : "RECOMMENDED"}
@@ -415,7 +417,7 @@ export default function PantryDonationMatcher({
                     </div>
 
                     <div className="flex flex-wrap gap-1.5 text-xs text-gray-800 font-medium">
-                      🎁 Pledged:{" "}
+                      Pledged:{" "}
                       {p.pledgedItems.map((item, idx) => (
                         <span key={idx} className="bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded border border-emerald-200">
                           {item.pledgedQuantity} {item.unit} of {item.itemName}
@@ -425,7 +427,7 @@ export default function PantryDonationMatcher({
 
                     <p className="text-[11px] text-muted-foreground">
                       Expected Delivery: {formatDate(p.expectedDeliveryDate)}
-                      {p.donorPhone && ` · 📞 ${p.donorPhone}`}
+                      {p.donorPhone && ` · Tel: ${p.donorPhone}`}
                     </p>
                   </div>
 
@@ -593,9 +595,11 @@ export default function PantryDonationMatcher({
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h4 className="text-base font-bold text-white tracking-wide">
-                  Jerusalem Children's Home
+                  {settings?.centerName || "Children's Care Center"}
                 </h4>
-                <p className="text-xs text-emerald-300">Dar es Salaam, Tanzania · Pantry Food Appeal · CareTrack</p>
+                <p className="text-xs text-emerald-300">
+                  {settings?.district && settings?.region ? `${settings.district}, ${settings.region}` : settings?.centerAddress ? settings.centerAddress.split(',')[0].trim() : "Tanzania"} · Pantry Food Appeal · CareTrack
+                </p>
               </div>
               <Badge className="bg-amber-400 text-amber-950 font-bold text-[10px]">
                 Active Needs
@@ -604,7 +608,7 @@ export default function PantryDonationMatcher({
 
             <div className="space-y-2">
               <p className="text-xs text-gray-200 font-medium">
-                Dear Donors & Friends, our residential kitchen urgently requires the following pantry supplies for our children's daily meals this week:
+                Dear Donors &amp; Friends, our residential kitchen urgently requires the following pantry supplies for our children&apos;s daily meals this week:
               </p>
 
               <div className="space-y-1.5 pt-1">
@@ -614,7 +618,7 @@ export default function PantryDonationMatcher({
                     className="flex items-center justify-between p-2 rounded-lg bg-white/10 text-xs border border-white/5"
                   >
                     <span className="font-semibold text-emerald-200">
-                      🥄 {r.itemName}
+                      • {r.itemName}
                     </span>
                     <Badge className="bg-emerald-500 text-white font-bold text-[11px]">
                       Need: {r.remainingDeficit} {r.unit}
@@ -625,8 +629,8 @@ export default function PantryDonationMatcher({
             </div>
 
             <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-emerald-200/80">
-              <span>Drop-off: Jerusalem Home Center</span>
-              <span>Contact: +255 754 123 456</span>
+              <span className="truncate max-w-[200px]">Drop-off: {settings?.centerName || "Care Center Campus"}</span>
+              <span>Contact: {settings?.centerPhone || "+255 754 711 218"}</span>
             </div>
           </div>
 
@@ -634,12 +638,16 @@ export default function PantryDonationMatcher({
             <Button
               size="sm"
               onClick={() => {
+                const cName = settings?.centerName || "Children's Care Center";
+                const cPhone = settings?.centerPhone || "+255 754 711 218";
+                const cLocation = settings?.centerAddress || "Center Campus, Tanzania";
+
                 navigator.clipboard.writeText(
-                  `🍽️ *Jerusalem Children's Home - Weekly Pantry Food Appeal*\n\n` +
+                  `*${cName} - Weekly Pantry Food Appeal*\n\n` +
                     requisitions
                       .map((r) => `• ${r.itemName}: Need ${r.remainingDeficit} ${r.unit}`)
                       .join("\n") +
-                    `\n\nDrop-off Location: Jerusalem Home, Dar es Salaam\nContact: +255 754 123 456\nThank you for feeding our children! 🙏`
+                    `\n\nDrop-off Location: ${cLocation}\nContact: ${cPhone}\nThank you for supporting our children.`
                 );
                 toast.success("Wishlist copied to clipboard for WhatsApp!");
               }}

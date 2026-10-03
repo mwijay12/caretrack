@@ -247,12 +247,18 @@ export interface SidebarSettings {
 }
 
 export interface CenterSettings {
+  centerId?: string;
   centerName: string;
+  registrationNumber?: string; // Social Welfare / Ministry Registration Number
   centerAddress: string;
+  district?: string;
+  region?: string;
+  country?: string;
   centerPhone: string;
   centerEmail: string;
   website?: string;
   founder?: string;
+  directorName?: string;
   mission?: string;
   vision?: string;
   tagline?: string;
@@ -261,8 +267,24 @@ export interface CenterSettings {
   logoStoragePath: string;
   dateFormat: "DD/MM/YYYY" | "MM/DD/YYYY";
   sidebarSettings?: SidebarSettings;
+  // PDPC & Data Governance (Tanzania Personal Data Protection Act, 2022)
+  pdpcRegistrationNumber?: string;
+  dataProtectionOfficer?: string;
+  dpoContact?: string;
+  retentionPeriod?: string;
+  retentionPolicySummary?: string;
+  lawfulBasis?: string;
+  pdpcCompliant?: boolean;
   updatedAt: string;
   updatedBy: string;
+}
+
+export interface CenterPreset {
+  id: string;
+  name: string;
+  shortName: string;
+  location: string;
+  settings: Partial<CenterSettings>;
 }
 
 export type DateFormat = "DD/MM/YYYY" | "MM/DD/YYYY";

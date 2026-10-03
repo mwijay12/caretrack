@@ -19,6 +19,9 @@ import {
   ChevronRight,
   Loader2,
   Users,
+  Building2,
+  Thermometer,
+  Scale,
 } from "lucide-react";
 import { MedicalRecord } from "@/types";
 import { getMedicalRecords } from "@/lib/firebase/healthcare";
@@ -165,9 +168,9 @@ export default function HealthcarePage() {
                   </Badge>
                 </div>
                 <CardDescription className="text-xs text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
-                  <span>🏥 {record.facilityName}</span>
+                  <span className="inline-flex items-center gap-1"><Building2 className="w-3.5 h-3.5 text-gray-500" /> {record.facilityName}</span>
                   <span>·</span>
-                  <span>📅 {formatDate(record.visitDate)}</span>
+                  <span className="inline-flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-gray-500" /> {formatDate(record.visitDate)}</span>
                 </CardDescription>
               </CardHeader>
 
@@ -180,9 +183,9 @@ export default function HealthcarePage() {
 
                 {/* Vitals Summary */}
                 <div className="flex items-center gap-4 text-xs text-gray-600 p-2.5 bg-gray-50 rounded-lg border">
-                  <span>🌡️ Temp: <strong>{record.temperature ? `${record.temperature}°C` : "—"}</strong></span>
-                  <span>⚖️ Weight: <strong>{record.weight ? `${record.weight}kg` : "—"}</strong></span>
-                  {record.bloodPressure && <span>🩺 BP: <strong>{record.bloodPressure}</strong></span>}
+                  <span className="inline-flex items-center gap-1"><Thermometer className="w-3.5 h-3.5 text-orange-500" /> Temp: <strong>{record.temperature ? `${record.temperature}°C` : "—"}</strong></span>
+                  <span className="inline-flex items-center gap-1"><Scale className="w-3.5 h-3.5 text-blue-500" /> Weight: <strong>{record.weight ? `${record.weight}kg` : "—"}</strong></span>
+                  {record.bloodPressure && <span className="inline-flex items-center gap-1"><Stethoscope className="w-3.5 h-3.5 text-indigo-500" /> BP: <strong>{record.bloodPressure}</strong></span>}
                 </div>
 
                 {record.prescriptions && record.prescriptions.length > 0 && (

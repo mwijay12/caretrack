@@ -20,6 +20,7 @@ import {
   UserCircle,
   CheckCircle2,
   XCircle,
+  MapPin,
 } from "lucide-react";
 import { StaffProfile as StaffProfileType } from "@/types";
 import { getInitials, formatDate, cn } from "@/lib/utils";
@@ -177,8 +178,9 @@ export default function StaffProfile({
                   </Badge>
 
                   {staff.dutyStation && (
-                    <Badge variant="secondary" className="bg-gray-100 text-gray-800 text-xs">
-                      📍 {staff.dutyStation}
+                    <Badge variant="secondary" className="bg-gray-100 text-gray-800 text-xs flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-gray-500" />
+                      {staff.dutyStation}
                     </Badge>
                   )}
 

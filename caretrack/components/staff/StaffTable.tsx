@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ChevronRight, Phone } from "lucide-react";
+import { ChevronRight, Phone, MapPin } from "lucide-react";
 import { StaffProfile } from "@/types";
 import { getInitials, cn } from "@/lib/utils";
 import { ROUTES } from "@/constants";
@@ -101,8 +101,9 @@ export default function StaffTable({ staff }: StaffTableProps) {
               {/* Station & Contract ID */}
               <TableCell>
                 <div className="space-y-0.5 text-xs">
-                  <span className="font-medium text-gray-800 block">
-                    📍 {member.dutyStation || "Main Center"}
+                  <span className="font-medium text-gray-800 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-gray-400 shrink-0" />
+                    {member.dutyStation || "Main Center"}
                   </span>
                   {member.contractId && (
                     <span className="font-mono text-[10px] text-muted-foreground">

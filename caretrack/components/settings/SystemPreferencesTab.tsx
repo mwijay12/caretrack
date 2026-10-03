@@ -47,7 +47,7 @@ export default function SystemPreferencesTab() {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 w-full max-w-5xl">
       {/* Date & Time Preferences */}
       <Card className="border shadow-sm">
         <CardHeader className="pb-4">

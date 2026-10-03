@@ -57,6 +57,9 @@ import {
   Trash2,
   HeartHandshake,
   Share2,
+  Phone,
+  FileText,
+  MapPin,
 } from "lucide-react";
 import {
   Child,
@@ -337,8 +340,8 @@ export default function SocialWorkDashboardPage() {
                           <TableCell className="font-semibold text-gray-900 text-xs">
                             {log.visitorName}
                             {log.visitorPhone && (
-                              <p className="text-[11px] text-muted-foreground font-normal">
-                                📞 {log.visitorPhone}
+                              <p className="text-[11px] text-muted-foreground font-normal flex items-center gap-1">
+                                <Phone className="w-3 h-3 text-gray-400" /> {log.visitorPhone}
                               </p>
                             )}
                           </TableCell>
@@ -421,12 +424,12 @@ export default function SocialWorkDashboardPage() {
                 <Card key={c.id} className="border border-gray-200 p-4 space-y-2 hover:border-violet-300 transition-colors">
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-bold text-gray-900">{c.fullName || c.name}</h4>
-                    <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-[10px]">
-                      📄 Donor Reports Only
+                    <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-[10px] flex items-center gap-1">
+                      <FileText className="w-3 h-3" /> Donor Reports Only
                     </Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    📍 Born: {c.birthPlace || "Tanzania"} · Age: {calculateAge(c.dob) || 8} yrs
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-gray-400" /> Born: {c.birthPlace || "Tanzania"} · Age: {calculateAge(c.dob) || 8} yrs
                   </p>
                   <div className="pt-2 border-t flex items-center justify-between">
                     <span className="text-[11px] text-gray-500">Safeguarding Active</span>

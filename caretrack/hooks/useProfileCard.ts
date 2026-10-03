@@ -143,10 +143,10 @@ export function useProfileCard(child: Child | null): UseProfileCardReturn {
           referenceNumber: refNumber,
 
           // Center
-          centerName: centerSettings.centerName || "Jerusalem Children's Home",
-          centerAddress: centerSettings.centerAddress || "Plot 45, Mikocheni B, P.O. Box 9876, Dar es Salaam, Tanzania",
-          centerPhone: centerSettings.centerPhone || "+255 754 123 456",
-          centerEmail: centerSettings.centerEmail || "info@jerusalem-home.or.tz",
+          centerName: centerSettings.centerName || "Children's Care Center",
+          centerAddress: centerSettings.centerAddress || "Tanzania",
+          centerPhone: centerSettings.centerPhone || "+255 754 711 218",
+          centerEmail: centerSettings.centerEmail || "info@carecenter.org",
           centerLogoURL: centerSettings.logoURL || "/logo1.png",
 
           // Meta

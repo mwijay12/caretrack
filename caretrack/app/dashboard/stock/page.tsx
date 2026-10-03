@@ -173,9 +173,9 @@ export default function StockPage() {
                   <Badge
                     key={item.id}
                     variant="outline"
-                    className="bg-white text-amber-900 border-amber-300 text-xs"
+                    className="bg-white text-amber-900 border-amber-300 text-xs flex items-center gap-1"
                   >
-                    ⚠️ {item.name}: {qty} {item.unit} left (Threshold: {item.minThreshold} {item.unit})
+                    <AlertTriangle className="w-3 h-3 text-amber-600" /> {item.name}: {qty} {item.unit} left (Threshold: {item.minThreshold} {item.unit})
                   </Badge>
                 );
               })}

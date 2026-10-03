@@ -141,7 +141,7 @@ export default function ProfileTab() {
 
   if (loading) {
     return (
-      <div className="space-y-6 max-w-2xl">
+      <div className="space-y-6 w-full max-w-5xl">
         {[1, 2, 3].map((i) => (
           <div
             key={i}
@@ -153,7 +153,7 @@ export default function ProfileTab() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 w-full max-w-5xl">
       {/* Identity card */}
       <Card className="border shadow-sm">
         <CardContent className="p-6">

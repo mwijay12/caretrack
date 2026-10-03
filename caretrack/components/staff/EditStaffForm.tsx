@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Save, X, AlertCircle } from "lucide-react";
+import { Loader2, Save, X, AlertCircle, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -346,7 +346,7 @@ export default function EditStaffForm({
           <Card className="border shadow-sm border-l-4 border-l-violet-600">
             <CardHeader className="pb-3 bg-violet-50/40">
               <CardTitle className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                <span className="text-base">📄</span> Employment Contract & Stationing (Mkataba wa Kazi & Kituo)
+                <FileText className="w-4 h-4 text-violet-600" /> Employment Contract & Stationing (Mkataba wa Kazi & Kituo)
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-4 space-y-4">

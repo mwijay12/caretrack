@@ -60,9 +60,9 @@ export default function PDFDownloadButton({
         childrenCount: data.children?.length || 0,
         staffCount: data.staff?.length || 0,
         notes: data.notes || "",
-        centerName: data.centerSettings?.centerName || "Jerusalem Children's Home",
+        centerName: data.centerSettings?.centerName || "Children's Care Center",
         reportData: {
-          center_name: data.centerSettings?.centerName || "Jerusalem Children's Home",
+          center_name: data.centerSettings?.centerName || "Children's Care Center",
           report_date: new Date().toLocaleDateString("en-GB", {
             day: "2-digit",
             month: "long",

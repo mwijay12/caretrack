@@ -9,6 +9,7 @@ import {
 import { db } from "./config";
 import { COLLECTIONS, SETTINGS_DOC_ID } from "@/constants";
 import { DEFAULT_SIDEBAR_SETTINGS } from "@/lib/sidebarConfig";
+import { formatDemoChildName } from "./children";
 
 export async function checkDatabaseEmpty(): Promise<boolean> {
   try {
@@ -748,8 +749,11 @@ export async function seedInitialDatabase(
     const childIds: string[] = [];
 
     for (const child of DEMO_CHILDREN_DATA) {
+      const safeName = formatDemoChildName(child.name);
       const ref = await addDoc(childrenRef, {
         ...child,
+        name: safeName,
+        fullName: safeName,
         createdAt: now,
         updatedAt: now,
         createdBy: userId,

@@ -83,7 +83,7 @@ export async function exportElementAsPDF(
       year: "numeric",
     });
     pdf.text(
-      `Jerusalem Children's Home — CareTrack Report — ${timestamp}`,
+      `CareTrack Institutional Report — ${timestamp}`,
       margin,
       pageH - margin + 3,
       { align: "left" }
@@ -139,8 +139,8 @@ export async function exportElementAsPDF(
     title: fileName.replace(/[_-]/g, " "),
     subject: "CareTrack Official Report",
     author: "CareTrack Management System",
-    creator: "Jerusalem Children's Home — CareTrack",
-    keywords: "caretrack, report, children, welfare",
+    creator: "CareTrack Management System",
+    keywords: "caretrack, report, children, welfare, pdpa",
   });
 
   const safeName = fileName.endsWith(".pdf") ? fileName : `${fileName}.pdf`;

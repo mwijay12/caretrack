@@ -116,7 +116,7 @@ export default function AuditLogFilters({
             <SelectContent>
               {Object.entries(CATEGORY_CONFIG).map(([key, config]) => (
                 <SelectItem key={key} value={key} className="text-xs">
-                  {config.emoji} {config.label}
+                  {config.label}
                 </SelectItem>
               ))}
             </SelectContent>

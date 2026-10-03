@@ -8,12 +8,14 @@ import {
   AlertTriangle,
   Sparkles,
   SlidersHorizontal,
+  ShieldCheck,
   Settings as SettingsIcon,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PageHeader from "@/components/shared/PageHeader";
 import ProfileTab from "./ProfileTab";
 import CenterSettingsTab from "./CenterSettingsTab";
+import PDPCSettingsTab from "./PDPCSettingsTab";
 import SystemPreferencesTab from "./SystemPreferencesTab";
 import DangerZoneTab from "./DangerZoneTab";
 import DemoManagementTab from "./DemoManagementTab";
@@ -83,7 +85,18 @@ export default function SettingsPage() {
             </TabsTrigger>
           )}
 
-          {/* Tab 5: System Preferences — manager only */}
+          {/* Tab 5: PDPC & Data Governance — manager only */}
+          {isManager && (
+            <TabsTrigger
+              value="pdpc"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-blue-700 data-[state=active]:text-blue-800"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+              PDPC &amp; Data Governance
+            </TabsTrigger>
+          )}
+
+          {/* Tab 6: System Preferences — manager only */}
           {isManager && (
             <TabsTrigger
               value="system"
@@ -94,7 +107,7 @@ export default function SettingsPage() {
             </TabsTrigger>
           )}
 
-          {/* Tab 6: Danger Zone — manager only */}
+          {/* Tab 7: Danger Zone — manager only */}
           {isManager && (
             <TabsTrigger
               value="danger"
@@ -126,6 +139,12 @@ export default function SettingsPage() {
         {isManager && (
           <TabsContent value="center" className="focus-visible:outline-none">
             <CenterSettingsTab />
+          </TabsContent>
+        )}
+
+        {isManager && (
+          <TabsContent value="pdpc" className="focus-visible:outline-none">
+            <PDPCSettingsTab />
           </TabsContent>
         )}
 

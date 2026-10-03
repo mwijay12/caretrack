@@ -269,8 +269,8 @@ export default function ExportCard({
 
         {/* Column selection hint */}
         {selectedKeys.length === 0 && !loading && (
-          <p className="text-xs text-center text-amber-600">
-            ⚠️ Select at least one column above to enable export
+          <p className="text-xs text-center text-amber-600 flex items-center justify-center gap-1.5">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-500" /> Select at least one column above to enable export
           </p>
         )}
       </CardContent>

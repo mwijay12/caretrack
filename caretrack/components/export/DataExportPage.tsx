@@ -17,6 +17,8 @@ import {
   MapPin,
   Phone,
   Mail,
+  FileSpreadsheet,
+  Lock,
 } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
 import ExportCard from "./ExportCard";
@@ -37,7 +39,8 @@ export default function DataExportPage() {
 
   const handleDownloadDossier = async () => {
     setExportingDossier(true);
-    const toastId = toast.loading("Generating Official Jerusalem Children's Home Dossier...");
+    const centerTitle = settings?.centerName || "Care Center";
+    const toastId = toast.loading(`Generating Official ${centerTitle} Dossier...`);
 
     try {
       // Fetch children, staff, and stock
@@ -49,17 +52,18 @@ export default function DataExportPage() {
       const staff = staffSnap.docs.map(d => ({ id: d.id, ...d.data() })) as StaffProfile[];
       const stock = stockSnap.docs.map(d => ({ id: d.id, ...d.data() })) as ConsumableItem[];
 
+      const cleanFileName = centerTitle.replace(/[^a-zA-Z0-9]/g, "_");
       await downloadCenterDossier({
         settings,
         children,
         staff,
         stock,
         generatedBy: "Center Management",
-      }, `Jerusalem_Childrens_Home_Executive_Dossier_${new Date().toISOString().slice(0, 10)}`);
+      }, `${cleanFileName}_Executive_Dossier_${new Date().toISOString().slice(0, 10)}`);
 
       toast.success("Official Center Dossier generated & downloaded!", {
         id: toastId,
-        description: "Includes official letterhead, founder details, mission, vision, children, staff, and stock tables.",
+        description: "Includes official letterhead, leadership details, mission, vision, children, staff, and stock tables.",
       });
     } catch (err) {
       const e = err as Error;
@@ -101,31 +105,35 @@ export default function DataExportPage() {
 
               <h2 className="text-xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
                 <Building2 className="w-6 h-6 text-brand-300" />
-                Jerusalem Children&apos;s Home Foundation — Official Dossier
+                {settings?.centerName || "Children's Care Center"} — Official Dossier
               </h2>
 
               <p className="text-xs text-brand-200/90 leading-relaxed">
-                Generates a comprehensive executive document formatted with official letterhead, founder details (<strong>Madam Upendo Nelson Ngoda</strong>), mission, vision, leadership roster, full child admissions registry, staff contracts, and pantry stock.
+                Generates a comprehensive executive document formatted with official letterhead, leadership details (<strong>{settings?.founder || settings?.directorName || "Center Administration"}</strong>), mission, vision, leadership roster, full child admissions registry, staff contracts, and pantry stock.
               </p>
 
               {/* Verified details strip */}
               <div className="flex flex-wrap items-center gap-y-1 gap-x-4 pt-1 text-[11px] text-brand-200">
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-brand-300" />
-                  Plot 232, Block 15, Kiziza St, Kigamboni Kibada
+                  {settings?.centerAddress || "Tanzania"}
                 </span>
                 <span className="flex items-center gap-1">
                   <Phone className="w-3.5 h-3.5 text-brand-300" />
-                  +255 754 711 218
+                  {settings?.centerPhone || "+255 754 711 218"}
                 </span>
-                <span className="flex items-center gap-1">
-                  <Mail className="w-3.5 h-3.5 text-brand-300" />
-                  jjcjerusalem@gmail.com
-                </span>
-                <span className="flex items-center gap-1">
-                  <Globe className="w-3.5 h-3.5 text-brand-300" />
-                  jerusalem.or.tz
-                </span>
+                {settings?.centerEmail && (
+                  <span className="flex items-center gap-1">
+                    <Mail className="w-3.5 h-3.5 text-brand-300" />
+                    {settings.centerEmail}
+                  </span>
+                )}
+                {settings?.website && (
+                  <span className="flex items-center gap-1">
+                    <Globe className="w-3.5 h-3.5 text-brand-300" />
+                    {settings.website.replace(/^https?:\/\//, "")}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -181,19 +189,24 @@ export default function DataExportPage() {
       {/* What you'll get strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Document Format", desc: "Official letterhead & center info", emoji: "📄" },
-          { label: "Styled Excel", desc: "Colored headers & auto-widths", emoji: "📊" },
-          { label: "Universal CSV", desc: "Google Sheets & Numbers ready", emoji: "🌐" },
-          { label: "Full Audit Trail", desc: "Every export logged for compliance", emoji: "🔒" },
-        ].map((f) => (
-          <div key={f.label} className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-gray-100 shadow-xs">
-            <span className="text-lg leading-none">{f.emoji}</span>
-            <div>
-              <p className="text-xs font-bold text-gray-800">{f.label}</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{f.desc}</p>
+          { label: "Document Format", desc: "Official letterhead & center info", icon: FileText },
+          { label: "Styled Excel", desc: "Colored headers & auto-widths", icon: FileSpreadsheet },
+          { label: "Universal CSV", desc: "Google Sheets & Numbers ready", icon: Globe },
+          { label: "Full Audit Trail", desc: "Every export logged for compliance", icon: Lock },
+        ].map((f) => {
+          const Icon = f.icon;
+          return (
+            <div key={f.label} className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-gray-100 shadow-xs">
+              <span className="p-1.5 rounded-lg bg-blue-50 text-blue-600 shrink-0">
+                <Icon className="w-4 h-4" />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-gray-800">{f.label}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{f.desc}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Section heading */}

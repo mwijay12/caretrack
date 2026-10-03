@@ -30,6 +30,21 @@ export function calculateAge(dob: string): number {
   return Math.max(0, age);
 }
 
+// ─── Demo Record Name Formatter (PDPC Privacy Protection) ─────────────────────
+
+export function formatDemoChildName(name: string): string {
+  if (!name) return "Demo Child";
+  const clean = name.replace(/^\[Demo\]\s*/i, "").trim();
+  const parts = clean.split(/\s+/);
+  let anonymized = clean;
+  if (parts.length > 2 && parts[0].toLowerCase() === "baby") {
+    anonymized = `${parts[0]} ${parts[1]} ${parts[2].charAt(0)}.`;
+  } else if (parts.length >= 2) {
+    anonymized = `${parts[0]} ${parts[1].charAt(0)}.`;
+  }
+  return `[Demo] ${anonymized}`;
+}
+
 // ─── Get single child by ID ───────────────────────────────────────────────────
 
 export async function getChildById(id: string): Promise<Child | null> {
@@ -39,9 +54,15 @@ export async function getChildById(id: string): Promise<Child | null> {
 
     if (!snap.exists()) return null;
 
+    const raw = snap.data();
+    const safeName = formatDemoChildName(raw.name || "");
+    const safeFullName = raw.fullName ? formatDemoChildName(raw.fullName) : safeName;
+
     return {
       id: snap.id,
-      ...snap.data(),
+      ...raw,
+      name: safeName,
+      fullName: safeFullName,
     } as Child;
   } catch (error) {
     console.error("Error fetching child profile:", error);
@@ -63,10 +84,17 @@ export async function getChildren(statusFilter?: "active" | "discharged"): Promi
     }
 
     const snap = await getDocs(q);
-    return snap.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    })) as Child[];
+    return snap.docs.map((doc) => {
+      const raw = doc.data();
+      const safeName = formatDemoChildName(raw.name || "");
+      const safeFullName = raw.fullName ? formatDemoChildName(raw.fullName) : safeName;
+      return {
+        id: doc.id,
+        ...raw,
+        name: safeName,
+        fullName: safeFullName,
+      };
+    }) as Child[];
   } catch (error) {
     console.error("Error fetching children list:", error);
     return [];

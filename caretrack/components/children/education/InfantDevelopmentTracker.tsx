@@ -385,7 +385,8 @@ export default function InfantDevelopmentTracker({ child }: InfantDevelopmentTra
                   </div>
                   {m.swahiliTitle && (
                     <p className="text-xs text-amber-900 font-medium">
-                      🇹🇿 {m.swahiliTitle}
+                      <span className="font-semibold text-gray-500 mr-1 text-[11px]">(SW)</span>
+                      {m.swahiliTitle}
                     </p>
                   )}
                   {m.notes && (

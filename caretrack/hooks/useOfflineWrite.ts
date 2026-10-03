@@ -68,7 +68,7 @@ export function useOfflineWrite(): UseOfflineWriteReturn {
           await registerBackgroundSync();
 
           toast.warning(
-            `💾 ${offlineOptions.entityName} saved offline. Will sync when network returns.`,
+            `${offlineOptions.entityName} saved offline. Will sync when network returns.`,
             {
               duration: 6000,
               id: `queued_${offlineOptions.type}_${offlineOptions.entityName}`,

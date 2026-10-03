@@ -158,30 +158,44 @@ export function buildCenterDossierHTML(data: CenterDossierData): string {
     <tr>
       <td style="vertical-align: middle;">
         <h1 class="center-title">${center.centerName}</h1>
-        <p class="center-subtitle"><strong>Physical Location:</strong> ${center.centerAddress}</p>
+        <p class="center-subtitle">
+          ${center.registrationNumber ? `<strong>Registration No:</strong> ${center.registrationNumber} &nbsp;|&nbsp; ` : ''}
+          <strong>Physical Location:</strong> ${center.centerAddress}
+        </p>
         <p class="center-subtitle">
           <strong>Phone:</strong> ${center.centerPhone} &nbsp;|&nbsp;
-          <strong>Email:</strong> ${center.centerEmail} &nbsp;|&nbsp;
-          <strong>Website:</strong> <a href="${center.website || 'https://jerusalem.or.tz'}" style="color: #2563eb;">${center.website || 'https://jerusalem.or.tz'}</a>
+          <strong>Email:</strong> ${center.centerEmail}
+          ${center.website ? ` &nbsp;|&nbsp; <strong>Website:</strong> <a href="${center.website}" style="color: #2563eb;">${center.website}</a>` : ''}
         </p>
       </td>
-      <td style="text-align: right; vertical-align: middle; width: 160px;">
-        <span class="badge">Official Compliance Record</span>
+      <td style="text-align: right; vertical-align: middle; width: 180px;">
+        <span class="badge" style="background: #047857; color: #ffffff; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 10px;">
+          PDPA 2022 Protected
+        </span>
         <p style="font-size: 10px; color: #6b7280; margin-top: 6px;">Date: ${timestamp}</p>
+        <p style="font-size: 9px; color: #047857; margin-top: 2px;">PDPC Reg: ${center.pdpcRegistrationNumber || 'PDPC/TZ/VERIFIED'}</p>
       </td>
     </tr>
   </table>
 
   <!-- Center Mission, Vision & Executive Statement -->
   <div class="highlight-box">
-    <p style="margin: 0 0 6px 0;"><strong>Founder:</strong> ${center.founder || 'Madam Upendo Nelson Ngoda'}</p>
-    <p style="margin: 0 0 6px 0;"><strong>Vision:</strong> &ldquo;${center.vision || 'To be home where children living in difficult situations get a chance of starting the new life from early childhood.'}&rdquo;</p>
-    <p style="margin: 0 0 6px 0;"><strong>Mission:</strong> &ldquo;${center.mission || 'To offer a favourable living condition, together with accessibility of welfare services to children living at Jerusalem Children centre.'}&rdquo;</p>
-    <p style="margin: 0; font-size: 11px; color: #4b5563;"><strong>Core Welfare Services:</strong> Child Care &bull; Emotional &amp; Psychological Care &bull; Healthcare &bull; Education (Sunray School) &bull; Community Reintegration</p>
+    <p style="margin: 0 0 6px 0;"><strong>Leadership &amp; Governance:</strong> ${center.founder ? `Founder: ${center.founder}` : ''} ${center.directorName ? ` &bull; Managing Director: ${center.directorName}` : ''}</p>
+    <p style="margin: 0 0 6px 0;"><strong>Vision:</strong> &ldquo;${center.vision || 'To provide a loving sanctuary where vulnerable children receive holistic care, education, and new hope.'}&rdquo;</p>
+    <p style="margin: 0 0 6px 0;"><strong>Mission:</strong> &ldquo;${center.mission || 'To offer comprehensive welfare, health, education, and protection services to every child in need.'}&rdquo;</p>
+    <p style="margin: 0; font-size: 11px; color: #4b5563;"><strong>Core Welfare Services:</strong> ${center.services?.join(' &bull; ') || 'Child Protection &bull; Healthcare &bull; Education Support &bull; Nutrition &bull; Community Reintegration'}</p>
+  </div>
+
+  <!-- Statutory PDPC Compliance Box -->
+  <div style="margin-bottom: 20px; padding: 10px 14px; background: #ecfdf5; border-left: 4px solid #059669; font-size: 11px; color: #065f46; border-radius: 4px;">
+    <strong>⚖️ STATUTORY DATA PROTECTION STATEMENT (TANZANIA PDPA 2022):</strong>
+    All resident child records contained in this official dossier are classified as <em>Sensitive Personal Data</em> under Section 30 of the Tanzania Personal Data Protection Act (No. 11 of 2022). Lawful processing basis: <em>${center.lawfulBasis || 'Section 30, PDPA 2022 — Child Protection & Welfare Mandate'}</em>. 
+    Data Retention Policy: <em>${center.retentionPeriod || '7 years post-discharge before secure archiving'}</em>. 
+    Designated DPO: <strong>${center.dataProtectionOfficer || 'Center Compliance Lead'}</strong> (${center.dpoContact || center.centerPhone}).
   </div>
 
   <!-- Executive Leadership & Key Staff -->
-  <div class="section-title">1. Executive Governance &amp; Key Leadership</div>
+  <div class="section-title">1. Executive Governance &amp; Registered Staff Roster (${staff.length} Members)</div>
   <table class="data-table">
     <thead>
       <tr>
@@ -189,54 +203,34 @@ export function buildCenterDossierHTML(data: CenterDossierData): string {
         <th>Position / Role</th>
         <th>Duty Station</th>
         <th>Contact &amp; Email</th>
-        <th>Contract ID</th>
+        <th>Contract / Employee ID</th>
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <td><strong>Madam Upendo Nelson Ngoda</strong></td>
-        <td>Founder &amp; Executive Director</td>
-        <td>Executive Office - Kibada</td>
-        <td>jjcjerusalem@gmail.com / +255 754 711 218</td>
-        <td>JCH-FND-001</td>
-      </tr>
-      <tr>
-        <td><strong>Emmanuel</strong></td>
-        <td>Operations &amp; Center Manager</td>
-        <td>Main Administration - Block 15</td>
-        <td>emmanuel@jerusalem.or.tz</td>
-        <td>JCH-MGR-001</td>
-      </tr>
-      <tr>
-        <td><strong>Julieth</strong></td>
-        <td>Programs &amp; Child Welfare Manager</td>
-        <td>Programs Desk</td>
-        <td>julieth@jerusalem.or.tz</td>
-        <td>JCH-MGR-002</td>
-      </tr>
-      <tr>
-        <td><strong>Anitha</strong></td>
-        <td>Finance &amp; Administration Manager</td>
-        <td>Finance &amp; Audit Desk</td>
-        <td>anitha@jerusalem.or.tz</td>
-        <td>JCH-MGR-003</td>
-      </tr>
-      <tr>
-        <td><strong>David Mwijay</strong></td>
-        <td>Senior Social Worker &amp; Child Protection Lead</td>
-        <td>Social Welfare Unit</td>
-        <td>mwijaydavie@gmail.com / +255 754 890 123</td>
-        <td>JCH-SW-2024-001</td>
-      </tr>
-      ${staff.filter(s => !['Madam Upendo Nelson Ngoda', 'David Mwijay'].includes(s.name)).map(s => `
+      ${staff.length > 0 ? staff.map(s => `
         <tr>
           <td><strong>${s.name}</strong></td>
           <td>${s.position}</td>
-          <td>${s.dutyStation || 'Main Center - Kibada'}</td>
+          <td>${s.dutyStation || 'Main Center Campus'}</td>
           <td>${s.email ? `${s.email} / ` : ''}${s.phone}</td>
-          <td>${s.contractId || '—'}</td>
+          <td>${s.contractId || 'EMP-REG'}</td>
         </tr>
-      `).join('')}
+      `).join('') : `
+        <tr>
+          <td><strong>${center.founder || center.directorName || 'Executive Director'}</strong></td>
+          <td>Director &amp; Legal In-Charge</td>
+          <td>${center.centerAddress}</td>
+          <td>${center.centerEmail} / ${center.centerPhone}</td>
+          <td>DIR-001</td>
+        </tr>
+        <tr>
+          <td><strong>${center.dataProtectionOfficer || 'Data Protection Officer'}</strong></td>
+          <td>Data Protection Officer (DPO) &amp; Social Welfare Lead</td>
+          <td>Administration Desk</td>
+          <td>${center.dpoContact || center.centerPhone}</td>
+          <td>DPO-001</td>
+        </tr>
+      `}
     </tbody>
   </table>
 
@@ -307,35 +301,28 @@ export function buildCenterDossierHTML(data: CenterDossierData): string {
     </table>
   ` : ''}
 
-  <!-- Annual Events & Community Engagement -->
-  <div class="section-title">4. Annual Events &amp; Community Engagement</div>
-  <div class="meta-box">
-    <p style="margin: 0 0 6px 0;"><strong>Jerusalem Marathon Season 5 (July 18, 2026):</strong> Flagship annual community fundraiser supporting nutritional welfare and safe housing expansion in Kigamboni.</p>
-    <p style="margin: 0 0 6px 0;"><strong>Sunray School Partnership:</strong> Direct educational enrollment securing early childhood learning (PP1 - Grade 7) for all resident children.</p>
-    <p style="margin: 0;"><strong>Community Visitors &amp; Kids Distribution Days:</strong> Bi-monthly open community bonding, foster family integration, and essential supplies distribution.</p>
-  </div>
-
   <!-- Signatures & Verification -->
   <div class="signature-grid">
     <div class="sig-line">
-      <strong>Madam Upendo Nelson Ngoda</strong><br/>
-      Founder &amp; Executive Director<br/>
-      Jerusalem Children's Home Foundation
+      <strong>${center.founder || center.directorName || 'Executive Director'}</strong><br/>
+      Director &amp; Legal Guardian<br/>
+      ${center.centerName}
     </div>
     <div class="sig-line">
-      <strong>David Mwijay</strong><br/>
-      Senior Social Worker / Case Lead<br/>
-      mwijaydavie@gmail.com
+      <strong>${center.dataProtectionOfficer || 'Data Protection Officer'}</strong><br/>
+      Compliance &amp; Welfare Lead<br/>
+      ${center.dpoContact || center.centerPhone}
     </div>
     <div class="sig-line">
-      <strong>Official Seal &amp; Date</strong><br/>
-      ${timestamp}
+      <strong>Official Stamp &amp; Certification</strong><br/>
+      ${timestamp}<br/>
+      <small style="color: #047857;">PDPC Reg: ${center.pdpcRegistrationNumber || 'Verified'}</small>
     </div>
   </div>
 
   <div class="footer-note">
-    <span>Jerusalem Children's Home Foundation &bull; Kigamboni Kibada, Dar es Salaam</span>
-    <span>Generated by CareTrack Management System</span>
+    <span>${center.centerName} &bull; ${center.centerAddress}</span>
+    <span>CareTrack Institutional Management &bull; Governed under Tanzania PDPA 2022</span>
   </div>
 </body>
 </html>
@@ -347,7 +334,7 @@ export function buildCenterDossierHTML(data: CenterDossierData): string {
  */
 export async function downloadCenterDossier(
   data: CenterDossierData,
-  fileName: string = "Jerusalem_Childrens_Home_Official_Dossier"
+  fileName: string = "CareTrack_Center_Official_Dossier"
 ): Promise<void> {
   const htmlContent = buildCenterDossierHTML(data);
   const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });

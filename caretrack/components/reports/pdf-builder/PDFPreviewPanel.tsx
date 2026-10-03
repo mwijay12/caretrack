@@ -103,8 +103,8 @@ export default function PDFPreviewPanel({
           </head>
           <body>
             <div class="header">
-              <span>📄 CareTrack — ${data.reportTitle || "Report Preview"} (Jerusalem Children's Home)</span>
-              <a href="${pdfUrl}" download="${(data.reportTitle || "report").replace(/[^a-zA-Z0-9]/g, "_")}.pdf" class="btn">⬇ Download PDF</a>
+              <span>CareTrack — ${data.reportTitle || "Report Preview"} (${data.centerSettings?.centerName || "Care Center"})</span>
+              <a href="${pdfUrl}" download="${(data.reportTitle || "report").replace(/[^a-zA-Z0-9]/g, "_")}.pdf" class="btn">Download PDF</a>
             </div>
             <iframe src="${pdfUrl}#toolbar=1&navpanes=1&view=FitH"></iframe>
           </body>

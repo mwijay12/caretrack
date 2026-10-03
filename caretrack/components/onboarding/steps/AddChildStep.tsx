@@ -79,7 +79,7 @@ export default function AddChildStep({
   return (
     <div className="space-y-4">
       <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800 leading-relaxed">
-        💡 Register your first child to explore CareTrack&apos;s timeline events, education tracking, and AI progress narratives.
+        Register your first child to explore CareTrack&apos;s timeline events, education tracking, and AI progress narratives.
       </div>
 
       <Form {...form}>

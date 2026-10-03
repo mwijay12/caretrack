@@ -225,7 +225,7 @@ export default function FieldWorkDesk() {
           createdAt: new Date().toISOString(),
         };
         setVisits((prev) => [offlineTempVisit, ...prev]);
-        toast.success(`💾 Home visit saved in device offline memory. Will sync when online.`);
+        toast.success(`Home visit saved in device offline memory. Will sync when online.`);
       }
 
       setVisitModalOpen(false);
@@ -447,11 +447,11 @@ export default function FieldWorkDesk() {
                     <div className="flex items-center gap-1">
                       {v.isSyncedOffline ? (
                         <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300 text-[10px]">
-                          💾 Offline
+                          Offline
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300 text-[10px]">
-                          ✅ Cloud Synced
+                          Cloud Synced
                         </Badge>
                       )}
                       <Button
@@ -513,11 +513,11 @@ export default function FieldWorkDesk() {
 
                   <div className="text-xs space-y-1">
                     <p className="text-gray-700 font-medium line-clamp-2">
-                      📝 {v.keyObservations}
+                      {v.keyObservations}
                     </p>
                     {v.actionPlan && (
                       <p className="text-[11px] text-emerald-800 bg-emerald-50/70 p-2 rounded border border-emerald-100">
-                        🎯 <strong>Action Plan:</strong> {v.actionPlan}
+                        <strong>Action Plan:</strong> {v.actionPlan}
                       </p>
                     )}
                   </div>

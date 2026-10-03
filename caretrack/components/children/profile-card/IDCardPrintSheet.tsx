@@ -103,7 +103,7 @@ const IDCardPrintSheet = forwardRef<HTMLDivElement, IDCardPrintSheetProps>(
           }}
         >
           <p style={{ fontSize: "9px", color: "#6b7280", margin: "0 0 4px 0", fontWeight: "700" }}>
-            📋 Print Instructions:
+            Print Instructions:
           </p>
           <ol style={{ margin: "0", paddingLeft: "16px" }}>
             {[

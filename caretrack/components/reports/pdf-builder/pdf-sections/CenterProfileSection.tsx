@@ -100,21 +100,20 @@ export default function CenterProfileSection({
   accentColor = "#1d4ed8",
 }: CenterProfileSectionProps) {
   const centerName =
-    centerSettings?.centerName || "Jerusalem Children's Home Foundation";
+    centerSettings?.centerName || "Children's Care Center";
   const founder =
-    centerSettings?.founder || "Madam Upendo Nelson Ngoda";
+    centerSettings?.founder || centerSettings?.directorName || "Executive Management";
   const vision =
     centerSettings?.vision ||
-    "To be home where children living in difficult situations get a chance of starting the new life from early childhood.(new life ,new beggining)";
+    "To be a home where vulnerable children receive holistic care, education, and hope.";
   const mission =
     centerSettings?.mission ||
-    "To offer a favourable living condition, together with accessibility of welfare services to children living at Jerusalem Children centre.";
+    "To offer favourable living conditions and comprehensive welfare services to resident children.";
   const address =
-    centerSettings?.centerAddress ||
-    "Plot no 232, Block 15, Kiziza Street, Kigamboni, Kibada, Dar es Salaam, Tanzania";
+    centerSettings?.centerAddress || "Tanzania";
   const phone = centerSettings?.centerPhone || "+255 754 711 218";
-  const email = centerSettings?.centerEmail || "jjcjerusalem@gmail.com";
-  const website = centerSettings?.website || "https://jerusalem.or.tz";
+  const email = centerSettings?.centerEmail || "info@carecenter.org";
+  const website = centerSettings?.website || "";
 
   return (
     <View style={styles.container}>
@@ -159,10 +158,10 @@ export default function CenterProfileSection({
           <View style={styles.gridCol}>
             <Text style={styles.colHeader}>Welfare Services &amp; Key Events</Text>
             <Text style={styles.colContent}>
-              &bull; <Text style={styles.boldLabel}>Welfare Services: </Text>Child Care, Emotional Care, Psychological Care, Sunray School Education, Clinic Healthcare.
+              &bull; <Text style={styles.boldLabel}>Welfare Services: </Text>{centerSettings?.services && centerSettings.services.length > 0 ? centerSettings.services.join(", ") : "Child Care, Healthcare, Education Support, Nutrition"}
             </Text>
             <Text style={[styles.colContent, { marginTop: 2 }]}>
-              &bull; <Text style={styles.boldLabel}>Annual Flagship Events: </Text>Jerusalem Marathon Season 5 (July 18, 2026), Visitors Days, Kids Distribution Days.
+              &bull; <Text style={styles.boldLabel}>Flagship Engagements: </Text>Annual Community Days, Visitors Days, Education &amp; Talent Showcases.
             </Text>
           </View>
         </View>

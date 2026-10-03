@@ -74,8 +74,8 @@ export default function MobileSidebar({
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 p-0.5 border border-white/20">
                 <img
-                  src="/logo1.png"
-                  alt="Jerusalem Logo"
+                  src={settings?.logoURL || "/logo1.png"}
+                  alt={`${settings?.centerName || "Center"} Logo`}
                   className="w-full h-full object-contain"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = "none";
@@ -87,8 +87,8 @@ export default function MobileSidebar({
                 <span className="text-base font-bold text-white leading-tight">
                   {APP_NAME}
                 </span>
-                <span className="text-[10px] text-brand-300">
-                  Children&apos;s Center
+                <span className="text-[10px] text-brand-300 truncate" title={settings?.centerName || "Children's Center"}>
+                  {settings?.centerName || "Children's Center"}
                 </span>
               </div>
             </div>

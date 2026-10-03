@@ -48,7 +48,7 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
   const watermarkStyle = buildWatermarkStyle(layout);
 
   const centerName =
-    data.centerSettings?.centerName || "Jerusalem Children's Home Foundation";
+    data.centerSettings?.centerName || "Children's Care Center";
   const refNumber = pdfRefNumber();
   const generatedAt = format(new Date(), "dd MMM yyyy 'at' HH:mm");
   const preparedDate = pdfDate(new Date().toISOString());
@@ -114,6 +114,7 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
           showPageNumbers={layout.showPageNumbers}
         />
         <PageFooter
+          centerName={centerName}
           generatedAt={generatedAt}
           refNumber={refNumber}
           accentColor={layout.accentColor}
@@ -191,7 +192,7 @@ export default function CareTrackReportPDF({ data }: CareTrackReportPDFProps) {
           preparedBy={data.preparedBy}
           preparedDate={preparedDate}
           accentColor={layout.accentColor}
-          founderName={data.centerSettings?.founder || "Madam Upendo Nelson Ngoda"}
+          founderName={data.centerSettings?.founder || data.centerSettings?.directorName || "Executive Management"}
         />
       </Page>
     </Document>

@@ -39,8 +39,10 @@ import { exportElementAsPDF, exportElementAsPNG } from "@/lib/export/pdfExporter
 import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
 import { DEMO_CHILDREN_DATA, DEMO_STAFF_DATA } from "@/lib/firebase/seed";
+import { useCenterSettings } from "@/hooks/useCenterSettings";
 
 export default function DonorExecutiveReport() {
+  const { settings } = useCenterSettings();
   const [children, setChildren] = useState<Child[]>([]);
   const [staff, setStaff] = useState<StaffProfile[]>([]);
   const [carePlans, setCarePlans] = useState<CarePlan[]>([]);
@@ -167,7 +169,7 @@ export default function DonorExecutiveReport() {
             </Badge>
           </div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-            Jerusalem Children&apos;s Home &bull; Executive Donor Impact Report
+            {settings?.centerName || "Children's Care Center"} &bull; Executive Donor Impact Report
           </h1>
           <p className="text-blue-100 text-xs sm:text-sm mt-0.5">
             Designed for Board of Trustees, Philanthropic Donors, and Corporate Sponsors
@@ -260,8 +262,8 @@ export default function DonorExecutiveReport() {
                 }}
               >
                 <img
-                  src="/logo1.png"
-                  alt="Jerusalem Logo"
+                  src={settings?.logoURL || "/logo1.png"}
+                  alt={`${settings?.centerName || "Center"} Logo`}
                   style={{ width: "100%", height: "100%", objectFit: "contain" }}
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = "none";
@@ -270,13 +272,13 @@ export default function DonorExecutiveReport() {
               </div>
               <div>
                 <h2 style={{ fontSize: "16px", fontWeight: "900", color: "#1e3a8a", margin: 0, textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                  Jerusalem Children&apos;s Home Foundation
+                  {settings?.centerName || "Children's Care Center"}
                 </h2>
                 <p style={{ fontSize: "10px", color: "#64748b", margin: "2px 0 0 0", fontWeight: "500" }}>
-                  Plot no 232, Block 15, Kiziza Street, Kigamboni, Kibada, Dar es Salaam, Tanzania
+                  {settings?.centerAddress || "Tanzania"}
                 </p>
                 <p style={{ fontSize: "9px", color: "#64748b", margin: "1px 0 0 0" }}>
-                  Contacts: +255 754 711 218 &bull; jjcjerusalem@gmail.com &bull; https://jerusalem.or.tz
+                  Contacts: {settings?.centerPhone || "+255 754 711 218"} &bull; {settings?.centerEmail || "info@carecenter.or.tz"} {settings?.website ? `&bull; ${settings.website}` : ""}
                 </p>
               </div>
             </div>
@@ -439,7 +441,7 @@ export default function DonorExecutiveReport() {
               {/* Left Column: Demographics Progress Bars */}
               <div style={{ width: "48%" }}>
                 <h3 style={{ fontSize: "11px", fontWeight: "900", color: "#0f172a", textTransform: "uppercase", margin: "0 0 4px 0", letterSpacing: "0.4px" }}>
-                  👫 Gender &amp; Demographic Distribution
+                  Gender &amp; Demographic Distribution
                 </h3>
                 <p style={{ fontSize: "9.5px", color: "#64748b", margin: "0 0 10px 0" }}>
                   Residential cohort breakdown ({totalChildren} children total)
@@ -508,7 +510,7 @@ export default function DonorExecutiveReport() {
                       marginBottom: "8px",
                     }}
                   >
-                    💡 Actionable Donor Takeaway
+                    Actionable Donor Takeaway
                   </div>
 
                   <p style={{ fontSize: "10.5px", color: "#334155", margin: "0", lineHeight: "1.5" }}>
@@ -521,7 +523,7 @@ export default function DonorExecutiveReport() {
                 </div>
 
                 <div style={{ marginTop: "10px", fontSize: "9.5px", color: "#059669", borderTop: "1px dashed #e2e8f0", paddingTop: "8px", fontWeight: "600" }}>
-                  ✅ $40/month sponsorship directly provides uniform sets, textbooks, and hygiene kits for one child.
+                  • $40/month sponsorship directly provides uniform sets, textbooks, and hygiene kits for one child.
                 </div>
               </div>
             </div>
@@ -540,7 +542,7 @@ export default function DonorExecutiveReport() {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
               <div>
                 <h3 style={{ fontSize: "11px", fontWeight: "900", color: "#166534", textTransform: "uppercase", margin: 0, letterSpacing: "0.4px" }}>
-                  🍚 Pantry &amp; Kitchen Consumables (Mahitaji ya Jikoni)
+                  Pantry &amp; Kitchen Consumables (Mahitaji ya Jikoni)
                 </h3>
                 <p style={{ fontSize: "9.5px", color: "#15803d", margin: "2px 0 0 0" }}>
                   Current inventory reserves vs monthly consumption requirement for 50+ children (3 daily hot meals)
@@ -554,7 +556,7 @@ export default function DonorExecutiveReport() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "8px", marginTop: "8px" }}>
               <div style={{ backgroundColor: "#ffffff", padding: "8px", borderRadius: "6px", border: "1px solid #86efac" }}>
                 <span style={{ fontSize: "9.5px", color: "#166534", fontWeight: "800", display: "block" }}>
-                  🧂 Chumvi (Salt)
+                  Chumvi (Salt)
                 </span>
                 <strong style={{ fontSize: "12px", color: "#14532d" }}>8 kg In Stock</strong>
                 <p style={{ fontSize: "8.5px", color: "#dc2626", margin: "2px 0 0 0", fontWeight: "700" }}>Deficit: 12 kg (Low)</p>
@@ -562,7 +564,7 @@ export default function DonorExecutiveReport() {
 
               <div style={{ backgroundColor: "#ffffff", padding: "8px", borderRadius: "6px", border: "1px solid #86efac" }}>
                 <span style={{ fontSize: "9.5px", color: "#166534", fontWeight: "800", display: "block" }}>
-                  🌾 Mchele (Rice)
+                  Mchele (Rice)
                 </span>
                 <strong style={{ fontSize: "12px", color: "#14532d" }}>250 kg In Stock</strong>
                 <p style={{ fontSize: "8.5px", color: "#64748b", margin: "2px 0 0 0" }}>Monthly Need: 300 kg</p>
@@ -570,7 +572,7 @@ export default function DonorExecutiveReport() {
 
               <div style={{ backgroundColor: "#ffffff", padding: "8px", borderRadius: "6px", border: "1px solid #86efac" }}>
                 <span style={{ fontSize: "9.5px", color: "#166534", fontWeight: "800", display: "block" }}>
-                  🫘 Maharage (Beans)
+                  Maharage (Beans)
                 </span>
                 <strong style={{ fontSize: "12px", color: "#14532d" }}>140 kg In Stock</strong>
                 <p style={{ fontSize: "8.5px", color: "#64748b", margin: "2px 0 0 0" }}>Monthly Need: 180 kg</p>
@@ -578,7 +580,7 @@ export default function DonorExecutiveReport() {
 
               <div style={{ backgroundColor: "#ffffff", padding: "8px", borderRadius: "6px", border: "1px solid #86efac" }}>
                 <span style={{ fontSize: "9.5px", color: "#166534", fontWeight: "800", display: "block" }}>
-                  🌻 Cooking Oil (Mafuta)
+                  Cooking Oil (Mafuta)
                 </span>
                 <strong style={{ fontSize: "12px", color: "#14532d" }}>85 Litres</strong>
                 <p style={{ fontSize: "8.5px", color: "#64748b", margin: "2px 0 0 0" }}>Monthly Need: 100 Litres</p>
@@ -598,7 +600,7 @@ export default function DonorExecutiveReport() {
               }}
             >
               <h4 style={{ fontSize: "10.5px", fontWeight: "900", color: "#1e40af", textTransform: "uppercase", margin: "0 0 6px 0" }}>
-                🎓 Academic &amp; Literacy Progress
+                Academic &amp; Literacy Progress
               </h4>
               <ul style={{ margin: 0, paddingLeft: "14px", fontSize: "9.5px", color: "#1e3a8a", lineHeight: "1.5" }}>
                 <li><strong>100% School Attendance</strong> at Sunray Primary &amp; Kigamboni Secondary.</li>
@@ -617,7 +619,7 @@ export default function DonorExecutiveReport() {
               }}
             >
               <h4 style={{ fontSize: "10.5px", fontWeight: "900", color: "#9f1239", textTransform: "uppercase", margin: "0 0 6px 0" }}>
-                🩺 Healthcare &amp; Pediatric Safeguarding
+                Healthcare &amp; Pediatric Safeguarding
               </h4>
               <ul style={{ margin: 0, paddingLeft: "14px", fontSize: "9.5px", color: "#881337", lineHeight: "1.5" }}>
                 <li><strong>Pediatric Clinic Triage</strong> under Dr. Grace Mrema, MD.</li>
@@ -666,7 +668,7 @@ export default function DonorExecutiveReport() {
               >
                 ★ OFFICIAL CENTER SEAL ★
                 <div style={{ fontSize: "7.5px", color: "#64748b", fontWeight: "500", marginTop: "1px" }}>
-                  Jerusalem Children&apos;s Home &bull; Kigamboni
+                  {settings?.centerName || "Children's Care Center"}
                 </div>
               </div>
             </div>

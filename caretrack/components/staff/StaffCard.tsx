@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Phone, Briefcase, ChevronRight } from "lucide-react";
+import { Phone, Briefcase, ChevronRight, MapPin } from "lucide-react";
 import { StaffProfile } from "@/types";
 import { getInitials, cn } from "@/lib/utils";
 import { ROUTES } from "@/constants";
@@ -86,8 +86,9 @@ export default function StaffCard({ staff }: StaffCardProps) {
             </Badge>
 
             {staff.dutyStation && (
-              <span className="text-[11px] text-gray-600 truncate">
-                📍 {staff.dutyStation}
+              <span className="text-[11px] text-gray-600 truncate flex items-center gap-1">
+                <MapPin className="w-3 h-3 text-gray-400 shrink-0" />
+                {staff.dutyStation}
               </span>
             )}
           </div>

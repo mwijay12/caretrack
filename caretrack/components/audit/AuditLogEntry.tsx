@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { format, parseISO } from "date-fns";
-import { ChevronDown, ChevronRight, User, Clock } from "lucide-react";
+import { ChevronDown, ChevronRight, User, Clock, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import AuditDiffView from "./AuditDiffView";
 import { AuditLogEntry as AuditLogEntryType } from "@/types";
@@ -72,9 +72,9 @@ export default function AuditLogEntry({ entry }: AuditLogEntryProps) {
           )}
         </div>
 
-        {/* Emoji */}
-        <span className="text-base mt-0.5 leading-none shrink-0">
-          {actionConfig?.emoji || "📋"}
+        {/* Icon */}
+        <span className="p-1 rounded-md bg-gray-100 text-gray-500 shrink-0 mt-0.5">
+          <FileText className="w-3.5 h-3.5" />
         </span>
 
         {/* Content */}
@@ -98,7 +98,7 @@ export default function AuditLogEntry({ entry }: AuditLogEntryProps) {
                 variant="outline"
                 className={cn("text-[10px] shrink-0", categoryConfig.badgeClass)}
               >
-                {categoryConfig.emoji} {categoryConfig.label}
+                {categoryConfig.label}
               </Badge>
 
               {/* Has diff indicator */}

@@ -7,6 +7,7 @@ import {
   BarChart3,
   Shield,
   Wifi,
+  Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -73,7 +74,7 @@ export default function WelcomeStep({
           <strong className="text-brand-700">
             {managerName || "Manager"}
           </strong>
-          ! 👋
+          !
         </p>
         <p className="text-xs text-muted-foreground mt-1">
           Let&apos;s take 3 minutes to set up CareTrack for your center.
@@ -108,7 +109,7 @@ export default function WelcomeStep({
       </div>
 
       <div className="flex items-center justify-center gap-2 p-3 bg-brand-50 border border-brand-200 rounded-xl">
-        <span className="text-xs">⏱️</span>
+        <Clock className="w-3.5 h-3.5 text-brand-600 flex-shrink-0" />
         <p className="text-xs text-brand-800 font-medium">
           Setup takes under 5 minutes · All steps are optional & editable later
         </p>

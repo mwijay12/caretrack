@@ -10,7 +10,7 @@ import { useAuthContext } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Baby, Plus, Calendar, GraduationCap, ArrowRight, WifiOff } from "lucide-react";
+import { Baby, Plus, Calendar, GraduationCap, ArrowRight, WifiOff, ShieldCheck } from "lucide-react";
 
 export default function ChildrenListPage() {
   const { isManager, isSocialWorker } = useAuthContext();
@@ -42,6 +42,26 @@ export default function ChildrenListPage() {
           ) : undefined
         }
       />
+
+      {/* PDPC Sandbox & Fictitious Demo Records Notice */}
+      <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/70 shadow-xs flex items-start gap-3">
+        <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+          <ShieldCheck className="w-4 h-4" />
+        </div>
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-xs font-bold text-blue-950">
+              Mazingira ya Majaribio (PDPC Sandbox Demo Environment)
+            </h3>
+            <span className="text-[10px] font-semibold bg-blue-200/80 text-blue-800 px-2 py-0.5 rounded-full">
+              Taarifa za Mfano / Simulated Data
+            </span>
+          </div>
+          <p className="text-[11px] text-blue-900 leading-relaxed">
+            Rekodi na wasifu wote wa watoto unaoonekana hapa ni <strong>taarifa za kubuni (fictitious sample records)</strong> kwa madhumuni ya mafunzo na maonyesho ya mfumo kulingana na Kifungu cha 30 cha Sheria ya PDPA 2022. Hakuna taarifa halisi au siri za mtoto yeyote zinazowekwa hadharani.
+          </p>
+        </div>
+      </div>
 
       {/* Subtitle / Cache status */}
       {fromCache && (
@@ -106,7 +126,10 @@ export default function ChildrenListPage() {
                     <h3 className="font-bold text-gray-900 text-base group-hover:text-brand-600 transition-colors truncate">
                       {child.fullName || child.name}
                     </h3>
-                    <div className="flex items-center gap-2 mt-1">
+                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                      <span className="text-[9px] font-bold bg-blue-100 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded">
+                        DEMO
+                      </span>
                       <Badge
                         variant="outline"
                         className="text-[10px] bg-blue-50 text-blue-700 border-blue-200 capitalize"
@@ -116,7 +139,7 @@ export default function ChildrenListPage() {
                       {child.status && (
                         <Badge
                           variant="outline"
-                          className="text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200 capitalize"
+                          className="text-[10px] bg-gray-100 text-gray-700 border-gray-200 capitalize"
                         >
                           {child.status}
                         </Badge>

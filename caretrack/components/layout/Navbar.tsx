@@ -42,7 +42,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     router.replace(ROUTES.LOGIN);
   };
 
-  const centerTitle = settings?.centerName || "Jerusalem Children's Home";
+  const centerTitle = settings?.centerName || "CareTrack Center";
   const logoSrc = settings?.logoURL || "/logo1.png";
   const displayName = profile?.name || user?.displayName || user?.email?.split("@")[0] || "Staff Member";
   const initials = getInitials(displayName);
@@ -73,18 +73,18 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
         <div className="flex items-center gap-2">
           <img
             src={logoSrc}
-            alt="Jerusalem Logo"
+            alt={`${centerTitle} Logo`}
             className="w-8 h-8 rounded-lg object-contain bg-slate-50 border border-slate-200 p-0.5"
             onError={(e) => {
               (e.target as HTMLElement).style.display = "none";
             }}
           />
           <div>
-            <p className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight hidden sm:block">
+            <p className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight hidden sm:block max-w-[240px] truncate" title={centerTitle}>
               {centerTitle}
             </p>
-            <p className="text-xs font-bold text-slate-900 tracking-tight sm:hidden">
-              Jerusalem Center
+            <p className="text-xs font-bold text-slate-900 tracking-tight sm:hidden max-w-[130px] truncate" title={centerTitle}>
+              {centerTitle}
             </p>
           </div>
         </div>

@@ -114,7 +114,7 @@ const PhysicalIDCardBack = forwardRef<HTMLDivElement, PhysicalIDCardBackProps>(
 
             {data.centerPhone && (
               <p style={{ fontSize: "7px", color: "#6b7280", margin: "0" }}>
-                📞 {data.centerPhone}
+                Tel: {data.centerPhone}
               </p>
             )}
           </div>

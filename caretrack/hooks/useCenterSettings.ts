@@ -6,6 +6,7 @@ import {
   saveCenterSettings,
   uploadCenterLogo,
   subscribeCenterSettings,
+  applyCenterPreset,
 } from "@/lib/firebase/settings";
 import { CenterSettings } from "@/types";
 import { useAuthContext } from "@/context/AuthContext";
@@ -17,6 +18,7 @@ export interface UseCenterSettingsReturn {
   error: string | null;
   save: (data: Partial<CenterSettings>) => Promise<boolean>;
   uploadLogo: (file: File) => Promise<boolean>;
+  switchPreset: (presetId: string) => Promise<boolean>;
   refresh: () => void;
 }
 
@@ -111,6 +113,26 @@ export function useCenterSettings(): UseCenterSettingsReturn {
     [user, settings?.logoStoragePath]
   );
 
+  const switchPreset = useCallback(
+    async (presetId: string): Promise<boolean> => {
+      if (!user) return false;
+      try {
+        setSaving(true);
+        setError(null);
+        const newSettings = await applyCenterPreset(presetId, user.uid);
+        setSettings(newSettings);
+        return true;
+      } catch (err) {
+        const errorObj = err as Error;
+        setError(errorObj.message || "Failed to switch center preset.");
+        return false;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [user]
+  );
+
   const refresh = useCallback(() => {
     setRefreshTrigger((n) => n + 1);
   }, []);
@@ -122,6 +144,7 @@ export function useCenterSettings(): UseCenterSettingsReturn {
     error,
     save,
     uploadLogo,
+    switchPreset,
     refresh,
   };
 }

@@ -130,7 +130,7 @@ export default function DemoManagementTab() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 w-full max-w-5xl">
       {/* Interactive Tutorials & Guide Modal */}
       <SystemTutorialModal
         open={showTutorialModal}
@@ -295,8 +295,8 @@ export default function DemoManagementTab() {
               </Button>
             ) : (
               <div className="p-3 border border-red-300 bg-white rounded-xl space-y-2 shadow-sm animate-fade-in">
-                <p className="text-xs font-bold text-red-900">
-                  ⚠️ Confirm Reset Database?
+                <p className="text-xs font-bold text-red-900 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 text-red-600" /> Confirm Reset Database?
                 </p>
                 <p className="text-[11px] text-gray-600">
                   This will delete all demo children, staff, healthcare, care plans, and stock records, and launch the Step-by-Step Tutorial.

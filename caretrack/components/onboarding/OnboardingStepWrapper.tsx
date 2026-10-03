@@ -1,13 +1,14 @@
 "use client";
 
-import { ArrowLeft, SkipForward } from "lucide-react";
+import { ArrowLeft, SkipForward, LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface OnboardingStepWrapperProps {
   title: string;
   subtitle: string;
-  emoji: string;
+  emoji?: string;
+  icon?: LucideIcon;
   children: React.ReactNode;
   onBack?: () => void;
   onSkip?: () => void;
@@ -24,6 +25,7 @@ export default function OnboardingStepWrapper({
   title,
   subtitle,
   emoji,
+  icon: Icon,
   children,
   onBack,
   onSkip,
@@ -38,7 +40,11 @@ export default function OnboardingStepWrapper({
   return (
     <div className={cn("flex flex-col h-full", className)}>
       <div className="text-center mb-6">
-        <div className="text-4xl mb-3">{emoji}</div>
+        {Icon ? (
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto mb-3 text-blue-600 shadow-xs">
+            <Icon className="w-6 h-6" />
+          </div>
+        ) : null}
         <h2 className="text-xl font-black text-gray-900 mb-1">{title}</h2>
         <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
           {subtitle}

@@ -43,11 +43,13 @@ import { getAllStaff } from "@/lib/firebase/staff";
 import { getAllCarePlans } from "@/lib/firebase/carePlans";
 import { getConsumableItems } from "@/lib/firebase/stock";
 import { getMedicalRecords } from "@/lib/firebase/healthcare";
+import { useCenterSettings } from "@/hooks/useCenterSettings";
 import { DEMO_CHILDREN_DATA, DEMO_STAFF_DATA } from "@/lib/firebase/seed";
 
 const PIE_COLORS = ["#2563EB", "#EC4899", "#8B5CF6", "#10B981", "#F59E0B", "#06B6D4"];
 
 export default function PresentationCharts() {
+  const { settings } = useCenterSettings();
   const [children, setChildren] = useState<Child[]>([]);
   const [staff, setStaff] = useState<StaffProfile[]>([]);
   const [carePlans, setCarePlans] = useState<CarePlan[]>([]);
@@ -271,7 +273,7 @@ export default function PresentationCharts() {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-                Jerusalem Children&apos;s Home &bull; Executive Analytics
+                {settings?.centerName || "Children's Care Center"} &bull; Executive Analytics
               </h2>
               <Badge
                 className={

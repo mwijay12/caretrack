@@ -287,13 +287,13 @@ export default function SocialWorkTab({ child }: SocialWorkTabProps) {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="internal_only" className="text-xs">
-                        🔒 Internal Only (Strict No-Photo / No-Media)
+                        Internal Only (Strict No-Photo / No-Media)
                       </SelectItem>
                       <SelectItem value="donor_reports_only" className="text-xs">
-                        📄 Donor Reports Only (Private Stakeholders)
+                        Donor Reports Only (Private Stakeholders)
                       </SelectItem>
                       <SelectItem value="public_social_media_allowed" className="text-xs">
-                        🌐 Public Social Media & Web Allowed (With Guardian Consent)
+                        Public Social Media &amp; Web Allowed (With Guardian Consent)
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -302,7 +302,7 @@ export default function SocialWorkTab({ child }: SocialWorkTabProps) {
                 {/* Family Tracing Status */}
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold text-gray-700">
-                    Family Tracing & Reintegration Status
+                    Family Tracing &amp; Reintegration Status
                   </Label>
                   <Select
                     value={tracingStatus}
@@ -313,19 +313,19 @@ export default function SocialWorkTab({ child }: SocialWorkTabProps) {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="in_progress" className="text-xs">
-                        🔍 Tracing in Progress (Utafutaji unaendelea)
+                        Tracing in Progress (Utafutaji unaendelea)
                       </SelectItem>
                       <SelectItem value="family_located" className="text-xs">
-                        🏠 Family Located (Familia imepatikana)
+                        Family Located (Familia imepatikana)
                       </SelectItem>
                       <SelectItem value="reintegration_planned" className="text-xs">
-                        🤝 Reintegration Planned (Mpango wa kuunganishwa)
+                        Reintegration Planned (Mpango wa kuunganishwa)
                       </SelectItem>
                       <SelectItem value="independent_living" className="text-xs">
-                        🌱 Transition to Independent Living
+                        Transition to Independent Living
                       </SelectItem>
                       <SelectItem value="no_known_relatives" className="text-xs">
-                        ❓ No Known Relatives (Hana ndugu wanaofahamika)
+                        No Known Relatives (Hana ndugu wanaofahamika)
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -417,11 +417,11 @@ export default function SocialWorkTab({ child }: SocialWorkTabProps) {
               }`}
             >
               {mediaConsent === "internal_only" ? (
-                <>🔒 Internal Only (No Public Photos)</>
+                <>Internal Only (No Public Photos)</>
               ) : mediaConsent === "donor_reports_only" ? (
-                <>📄 Donor Reports Only</>
+                <>Donor Reports Only</>
               ) : (
-                <>🌐 Public Media Allowed</>
+                <>Public Media Allowed</>
               )}
             </Badge>
           </div>
@@ -449,18 +449,18 @@ export default function SocialWorkTab({ child }: SocialWorkTabProps) {
             <div className="flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-violet-600" />
               <h4 className="text-sm font-bold text-gray-900">
-                Caseworker & Family Tracing
+                Caseworker &amp; Family Tracing
               </h4>
             </div>
 
             <Badge variant="outline" className="text-xs bg-violet-50 text-violet-800 border-violet-200">
               {tracingStatus === "in_progress"
-                ? "🔍 Tracing in Progress"
+                ? "Tracing in Progress"
                 : tracingStatus === "family_located"
-                ? "🏠 Family Located"
+                ? "Family Located"
                 : tracingStatus === "reintegration_planned"
-                ? "🤝 Reintegration Planned"
-                : "🌱 Independent Living"}
+                ? "Reintegration Planned"
+                : "Independent Living"}
             </Badge>
           </div>
 
@@ -538,7 +538,7 @@ export default function SocialWorkTab({ child }: SocialWorkTabProps) {
                             : "bg-amber-50 text-amber-700 border-amber-200"
                         }`}
                       >
-                        {log.isSupervised ? "👁️ Supervised by Staff" : "Unsupervised"}
+                        {log.isSupervised ? "Supervised by Staff" : "Unsupervised"}
                       </Badge>
                     </div>
 

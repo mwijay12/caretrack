@@ -77,7 +77,7 @@ export default function AddStaffStep({
   return (
     <div className="space-y-4">
       <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800 leading-relaxed">
-        💡 Add your first caregiver, educator, social worker, or assistant to the center staff directory.
+        Add your first caregiver, educator, social worker, or assistant to the center staff directory.
       </div>
 
       <Form {...form}>

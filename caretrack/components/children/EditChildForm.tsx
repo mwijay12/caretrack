@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Save, X } from "lucide-react";
+import { Loader2, Save, X, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -363,7 +363,7 @@ export default function EditChildForm({
           <Card className="border shadow-sm border-l-4 border-l-amber-500">
             <CardHeader className="pb-3 bg-amber-50/40">
               <CardTitle className="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                <span className="text-base">📖</span> Child Story & Family Narrative (Hadithi ya Mtoto)
+                <BookOpen className="w-4 h-4 text-blue-600" /> Child Story &amp; Family Narrative (Hadithi ya Mtoto)
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-4 space-y-4">

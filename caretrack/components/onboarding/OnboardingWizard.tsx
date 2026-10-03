@@ -18,8 +18,26 @@ import { saveCenterSettings } from "@/lib/firebase/settings";
 import { createStaff } from "@/lib/firebase/staff";
 import { createChild } from "@/lib/firebase/children";
 import { ROUTES } from "@/constants";
-import { ShieldCheck } from "lucide-react";
+import {
+  ShieldCheck,
+  Building2,
+  ImageIcon,
+  Users,
+  Baby,
+  FileText,
+  CheckCircle2,
+  LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
+
+const STEP_ICONS: Record<string, LucideIcon> = {
+  "center-info": Building2,
+  "logo": ImageIcon,
+  "add-staff": Users,
+  "add-child": Baby,
+  "report-template": FileText,
+  "complete": CheckCircle2,
+};
 
 export default function OnboardingWizard() {
   const router = useRouter();
@@ -157,7 +175,7 @@ export default function OnboardingWizard() {
             <OnboardingStepWrapper
               title={currentStepConfig.title}
               subtitle={currentStepConfig.subtitle}
-              emoji={currentStepConfig.emoji}
+              icon={STEP_ICONS[currentStepConfig.id]}
               onBack={prevStep}
               onSkip={skipStep}
               onNext={() => {
@@ -178,7 +196,7 @@ export default function OnboardingWizard() {
             <OnboardingStepWrapper
               title={currentStepConfig.title}
               subtitle={currentStepConfig.subtitle}
-              emoji={currentStepConfig.emoji}
+              icon={STEP_ICONS[currentStepConfig.id]}
               onBack={prevStep}
               onSkip={skipStep}
               onNext={async () => {
@@ -200,7 +218,7 @@ export default function OnboardingWizard() {
             <OnboardingStepWrapper
               title={currentStepConfig.title}
               subtitle={currentStepConfig.subtitle}
-              emoji={currentStepConfig.emoji}
+              icon={STEP_ICONS[currentStepConfig.id]}
               onBack={prevStep}
               onSkip={skipStep}
               onNext={() => {
@@ -221,7 +239,7 @@ export default function OnboardingWizard() {
             <OnboardingStepWrapper
               title={currentStepConfig.title}
               subtitle={currentStepConfig.subtitle}
-              emoji={currentStepConfig.emoji}
+              icon={STEP_ICONS[currentStepConfig.id]}
               onBack={prevStep}
               onSkip={skipStep}
               onNext={() => {
@@ -242,7 +260,7 @@ export default function OnboardingWizard() {
             <OnboardingStepWrapper
               title={currentStepConfig.title}
               subtitle={currentStepConfig.subtitle}
-              emoji={currentStepConfig.emoji}
+              icon={STEP_ICONS[currentStepConfig.id]}
               onBack={prevStep}
               onSkip={skipStep}
               onNext={async () => {

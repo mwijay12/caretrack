@@ -29,6 +29,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { ROUTES, COLLECTIONS } from "@/constants";
+import { useCenterSettings } from "@/hooks/useCenterSettings";
 import { db } from "@/lib/firebase/config";
 import {
   collection,
@@ -90,6 +91,7 @@ async function restoreCollection(
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function DangerZoneTab() {
+  const { settings } = useCenterSettings();
   // ── Wipe state ─────────────────────────────────────────────────────────────
   const [wipeConfirm, setWipeConfirm] = useState("");
   const [showWipeInput, setShowWipeInput] = useState(false);
@@ -138,7 +140,7 @@ export default function DangerZoneTab() {
           0
         ),
         version: "1.0",
-        center: "Jerusalem Children's Home — CareTrack",
+        center: `${settings?.centerName || "Children's Care Center"} — CareTrack`,
       };
 
       const blob = new Blob(
@@ -285,7 +287,7 @@ export default function DangerZoneTab() {
   const wipeReady = wipeConfirm === REQUIRED_PHRASE && !wiping;
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6 w-full max-w-5xl">
       {/* ── Section header ── */}
       <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-red-50 to-orange-50 border border-red-200 rounded-2xl">
         <div className="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center shrink-0">
@@ -491,8 +493,8 @@ export default function DangerZoneTab() {
           ) : (
             <div className="space-y-3">
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl">
-                <p className="text-xs text-amber-800 font-semibold mb-1">
-                  ⚠️ Final confirmation required
+                <p className="text-xs text-amber-800 font-semibold mb-1 flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" /> Final confirmation required
                 </p>
                 <p className="text-xs text-amber-700">
                   Type{" "}
