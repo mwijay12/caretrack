@@ -9,11 +9,13 @@ import SearchResultGroup from "./SearchResultGroup";
 import RecentSearches from "./RecentSearches";
 import SearchEmptyState from "./SearchEmptyState";
 import { useGlobalSearch } from "@/hooks/useGlobalSearch";
+import { useLanguage } from "@/context/LanguageContext";
 import { getRecentSearches } from "@/lib/search/searchHelpers";
 import { ROUTES } from "@/constants";
 
 export default function SearchPalette() {
   const router = useRouter();
+  const { t, isSwahili } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
@@ -62,7 +64,7 @@ export default function SearchPalette() {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search children, staff, reports..."
+            placeholder={t("search_palette_placeholder")}
             className="flex-1 text-sm bg-transparent outline-none text-gray-900 placeholder:text-gray-400"
             autoComplete="off"
             spellCheck={false}
@@ -103,14 +105,10 @@ export default function SearchPalette() {
                 <Search className="w-5 h-5 text-gray-400" />
               </div>
               <p className="text-sm text-muted-foreground">
-                Start typing to search across children, staff, and reports
+                {t("search_palette_start")}
               </p>
               <p className="text-xs text-gray-400 mt-1">
-                Tip: Use{" "}
-                <kbd className="px-1 py-0.5 rounded border border-gray-200 bg-gray-50 font-mono text-[10px]">
-                  Cmd+K
-                </kbd>{" "}
-                to open search anytime
+                {t("search_palette_tip")}
               </p>
             </div>
           )}
@@ -126,7 +124,7 @@ export default function SearchPalette() {
           {hasResults && (
             <div className="py-1">
               <SearchResultGroup
-                label="Children"
+                label={t("nav_children")}
                 type="child"
                 results={results.children}
                 query={query}
@@ -139,7 +137,7 @@ export default function SearchPalette() {
               )}
 
               <SearchResultGroup
-                label="Staff"
+                label={t("nav_staff")}
                 type="staff"
                 results={results.staff}
                 query={query}
@@ -153,7 +151,7 @@ export default function SearchPalette() {
                 )}
 
               <SearchResultGroup
-                label="Reports"
+                label={t("nav_reports")}
                 type="report"
                 results={results.reports}
                 query={query}
@@ -167,13 +165,13 @@ export default function SearchPalette() {
         {hasResults && query.trim() && (
           <div className="border-t border-gray-100 px-4 py-2.5 flex items-center justify-between bg-gray-50/80">
             <span className="text-xs text-muted-foreground">
-              {results.total} result{results.total === 1 ? "" : "s"} found
+              {results.total} {t("search_palette_results_found")}
             </span>
             <button
               onClick={viewAllResults}
               className="text-xs text-brand-600 hover:text-brand-700 font-semibold flex items-center gap-1 hover:underline"
             >
-              View all results
+              {t("search_palette_view_all")}
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>

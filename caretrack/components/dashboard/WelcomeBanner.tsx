@@ -25,31 +25,45 @@ import {
 import { ROUTES } from "@/constants";
 import SystemTutorialModal from "@/components/tutorials/SystemTutorialModal";
 import { useCenterSettings } from "@/hooks/useCenterSettings";
+import { useLanguage } from "@/context/LanguageContext";
 
-function getGreeting(): string {
+function getGreeting(isSwahili: boolean): string {
   const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return isSwahili ? "Habari za asubuhi" : "Good morning";
+  if (hour < 17) return isSwahili ? "Habari za mchana" : "Good afternoon";
+  return isSwahili ? "Habari za jioni" : "Good evening";
 }
 
-function formatTodayDate(): string {
-  return new Date().toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+function formatTodayDate(isSwahili: boolean): string {
+  try {
+    return new Date().toLocaleDateString(isSwahili ? "sw-TZ" : "en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+  } catch {
+    return new Date().toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+  }
 }
 
 export default function WelcomeBanner() {
   const { user, profile, isManager, isSocialWorker } = useAuthContext();
   const { settings } = useCenterSettings();
+  const { isSwahili, t } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<"all" | "children" | "health" | "stock">("all");
   const [showTutorialModal, setShowTutorialModal] = useState(false);
 
   const displayName = profile?.name || user?.displayName || user?.email?.split("@")[0] || "Staff";
   const firstName = displayName.split(" ")[0];
-  const roleTitle = isManager ? "Center Manager" : isSocialWorker ? "Senior Social Worker" : "Care Staff";
+  const roleTitle = isManager
+    ? (isSwahili ? "Meneja wa Kituo" : "Center Manager")
+    : isSocialWorker
+    ? (isSwahili ? "Afisa Ustawi wa Jamii" : "Senior Social Worker")
+    : (isSwahili ? "Msaidizi wa Malezi" : "Care Staff");
   const centerName = settings?.centerName || "CareTrack Children's Center";
   const locationText = settings?.district && settings?.region
     ? `${settings.district}, ${settings.region}`
@@ -88,19 +102,21 @@ export default function WelcomeBanner() {
             </div>
 
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              {getGreeting()}, {firstName}
+              {getGreeting(isSwahili)}, {firstName}
             </h2>
             <p className="text-blue-100/90 text-xs sm:text-sm max-w-xl font-medium leading-relaxed">
-              Managing resident children, health clinics, and daily welfare operations in {locationText}.
+              {isSwahili
+                ? `Kusimamia watoto wanaoishi kituoni, kliniki za afya, na shughuli za kila siku za ustawi ${locationText}.`
+                : `Managing resident children, health clinics, and daily welfare operations in ${locationText}.`}
             </p>
 
             {/* Quick Filter Chips */}
             <div className="flex items-center gap-2 pt-2 overflow-x-auto pb-1 no-scrollbar">
               {[
-                { id: "all", label: "Overview", count: "50+ Kids" },
-                { id: "children", label: "Residents", count: "54" },
-                { id: "health", label: "Clinic Logs", count: "24" },
-                { id: "stock", label: "Pantry", count: "11 Items" },
+                { id: "all", label: isSwahili ? "Muhtasari" : "Overview", count: isSwahili ? "Watoto 50+" : "50+ Kids" },
+                { id: "children", label: isSwahili ? "Wanaoishi Kituoni" : "Residents", count: "54" },
+                { id: "health", label: isSwahili ? "Kliniki" : "Clinic Logs", count: "24" },
+                { id: "stock", label: isSwahili ? "Stoo" : "Pantry", count: isSwahili ? "Bidhaa 11" : "11 Items" },
               ].map((chip) => (
                 <button
                   key={chip.id}
@@ -121,7 +137,7 @@ export default function WelcomeBanner() {
           <div className="flex flex-row sm:flex-col items-start sm:items-end gap-2.5 shrink-0">
             <div className="flex items-center gap-2 text-blue-100 bg-white/10 px-3.5 py-1.5 rounded-xl backdrop-blur-md border border-white/15">
               <Clock className="w-4 h-4 text-blue-200" />
-              <span className="text-xs font-bold">{formatTodayDate()}</span>
+              <span className="text-xs font-bold">{formatTodayDate(isSwahili)}</span>
             </div>
 
             {/* Quick Tutorials Launch Button */}
@@ -131,7 +147,7 @@ export default function WelcomeBanner() {
               className="bg-white text-slate-900 hover:bg-blue-50 font-extrabold text-xs shadow-md rounded-xl gap-1.5 cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5 text-blue-600" />
-              Mwongozo / Tutorials
+              {isSwahili ? "Mwongozo wa Mfumo" : "System Tutorials"}
             </Button>
           </div>
         </div>
@@ -151,8 +167,8 @@ export default function WelcomeBanner() {
             <ArrowUpRight className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
           </div>
           <div>
-            <p className="text-xs text-blue-100 font-semibold">50+ Residents</p>
-            <h3 className="text-sm font-extrabold text-white">Children Profiles</h3>
+            <p className="text-xs text-blue-100 font-semibold">{isSwahili ? "Watoto 50+ Kituoni" : "50+ Residents"}</p>
+            <h3 className="text-sm font-extrabold text-white">{isSwahili ? "Wasifu wa Watoto" : "Children Profiles"}</h3>
           </div>
         </Link>
 
@@ -168,8 +184,8 @@ export default function WelcomeBanner() {
             <ArrowUpRight className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
           </div>
           <div>
-            <p className="text-xs text-pink-100 font-semibold">Pediatric Clinic</p>
-            <h3 className="text-sm font-extrabold text-white">Health Records</h3>
+            <p className="text-xs text-pink-100 font-semibold">{isSwahili ? "Kliniki ya Watoto" : "Pediatric Clinic"}</p>
+            <h3 className="text-sm font-extrabold text-white">{isSwahili ? "Rekodi za Afya" : "Health Records"}</h3>
           </div>
         </Link>
 
@@ -185,8 +201,8 @@ export default function WelcomeBanner() {
             <ArrowUpRight className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
           </div>
           <div>
-            <p className="text-xs text-amber-100 font-semibold">Pantry &amp; Stock</p>
-            <h3 className="text-sm font-extrabold text-white">Food Supplies</h3>
+            <p className="text-xs text-amber-100 font-semibold">{isSwahili ? "Stoo na Mahitaji" : "Pantry & Stock"}</p>
+            <h3 className="text-sm font-extrabold text-white">{isSwahili ? "Akiba ya Vyakula" : "Food Supplies"}</h3>
           </div>
         </Link>
 
@@ -202,8 +218,8 @@ export default function WelcomeBanner() {
             <ArrowUpRight className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
           </div>
           <div>
-            <p className="text-xs text-purple-100 font-semibold">Print-Ready PDF</p>
-            <h3 className="text-sm font-extrabold text-white">Report Designer</h3>
+            <p className="text-xs text-purple-100 font-semibold">{isSwahili ? "Ripoti za PDF" : "Print-Ready PDF"}</p>
+            <h3 className="text-sm font-extrabold text-white">{isSwahili ? "Muundo wa Ripoti" : "Report Designer"}</h3>
           </div>
         </Link>
       </div>

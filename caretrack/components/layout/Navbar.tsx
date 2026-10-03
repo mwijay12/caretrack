@@ -24,6 +24,8 @@ import SearchInput from "@/components/search/SearchInput";
 import SearchPalette from "@/components/search/SearchPalette";
 import FirestoreSyncIndicator from "@/components/ui/FirestoreSyncIndicator";
 import SyncHealthBadge from "@/components/offline/SyncHealthBadge";
+import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
+import { useLanguage } from "@/context/LanguageContext";
 import { ROUTES } from "@/constants";
 
 interface NavbarProps {
@@ -35,6 +37,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   const { user, profile, isManager, isSocialWorker, loading } = useAuthContext();
   const { settings } = useCenterSettings();
   const { setIsOpen: setOpenSearch } = useGlobalSearch();
+  const { t } = useLanguage();
 
   const handleLogout = async () => {
     clearSessionCookie();
@@ -48,7 +51,11 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   const initials = getInitials(displayName);
   const userPhoto = profile?.photoURL || user?.photoURL || "";
 
-  const roleLabel = isManager ? "Manager" : isSocialWorker ? "Social Worker" : "Staff";
+  const roleLabel = isManager
+    ? t("role_manager", "Manager")
+    : isSocialWorker
+    ? t("role_social_worker", "Social Worker")
+    : t("role_assistant", "Staff");
   const roleBadgeClass = isManager
     ? "bg-purple-100 text-purple-700 border-purple-200"
     : isSocialWorker
@@ -117,6 +124,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           <FirestoreSyncIndicator />
         </div>
 
+        {/* Language Switcher (Instant Toggle/Dropdown) */}
+        <LanguageSwitcher />
+
         {/* Real-time Notification Bell */}
         <NotificationBell />
 
@@ -172,7 +182,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                 className="cursor-pointer text-xs font-medium text-slate-700"
               >
                 <User className="w-4 h-4 mr-2 text-slate-500" />
-                My Profile &amp; Settings
+                {t("nav_my_profile", "My Profile & Settings")}
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />
@@ -182,7 +192,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                 className="cursor-pointer text-xs font-medium text-red-600 focus:text-red-700 focus:bg-red-50"
               >
                 <LogOut className="w-4 h-4 mr-2" />
-                Log out of System
+                {t("nav_logout", "Log out of System")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

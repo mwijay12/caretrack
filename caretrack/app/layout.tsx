@@ -59,6 +59,7 @@ export const viewport: Viewport = {
 import OfflineBanner from "@/components/pwa/OfflineBanner";
 import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
 import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 export default function RootLayout({
   children,
@@ -70,11 +71,13 @@ export default function RootLayout({
       <body className={`${inter.className} ${inter.variable}`} suppressHydrationWarning>
         <GlobalErrorBoundary>
           <AuthProvider>
-            <OfflineBanner />
-            <ServiceWorkerRegistration />
-            <PWAInstallPrompt />
-            {children}
-            <Toaster position="top-right" richColors closeButton />
+            <LanguageProvider>
+              <OfflineBanner />
+              <ServiceWorkerRegistration />
+              <PWAInstallPrompt />
+              {children}
+              <Toaster position="top-right" richColors closeButton />
+            </LanguageProvider>
           </AuthProvider>
         </GlobalErrorBoundary>
       </body>

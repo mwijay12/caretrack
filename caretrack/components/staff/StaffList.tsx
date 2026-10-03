@@ -12,6 +12,7 @@ import StaffFilters, { StaffFilterState } from "./StaffFilters";
 import EmptyState from "@/components/shared/EmptyState";
 import { extractUniquePositions } from "@/lib/firebase/staff";
 import { useAuthContext } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { ROUTES } from "@/constants";
 
 interface StaffListProps {
@@ -53,6 +54,7 @@ function StaffListSkeleton() {
 export default function StaffList({ staff, loading }: StaffListProps) {
   const router = useRouter();
   const { isManager } = useAuthContext();
+  const { t, isSwahili } = useLanguage();
 
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
   const [currentPage, setCurrentPage] = useState(1);
@@ -132,11 +134,11 @@ export default function StaffList({ staff, loading }: StaffListProps) {
           size="icon"
           className={`h-8 w-8 ${
             viewMode === "grid"
-              ? "bg-violet-600 hover:bg-violet-700"
+              ? "bg-blue-600 hover:bg-blue-700 text-white"
               : "text-gray-500"
           }`}
           onClick={() => setViewMode("grid")}
-          title="Grid view"
+          title={isSwahili ? "Mwonekano wa gridi" : "Grid view"}
         >
           <LayoutGrid className="w-4 h-4" />
         </Button>
@@ -145,11 +147,11 @@ export default function StaffList({ staff, loading }: StaffListProps) {
           size="icon"
           className={`h-8 w-8 ${
             viewMode === "table"
-              ? "bg-violet-600 hover:bg-violet-700"
+              ? "bg-blue-600 hover:bg-blue-700 text-white"
               : "text-gray-500"
           }`}
           onClick={() => setViewMode("table")}
-          title="Table view"
+          title={isSwahili ? "Mwonekano wa jedwali" : "Table view"}
         >
           <List className="w-4 h-4" />
         </Button>
@@ -163,17 +165,17 @@ export default function StaffList({ staff, loading }: StaffListProps) {
             filters.search ||
             filters.status !== "all" ||
             filters.position !== "all"
-              ? "No staff match your filters"
-              : "No staff members yet"
+              ? t("staff_no_match")
+              : t("staff_no_members_yet")
           }
           description={
             filters.search ||
             filters.status !== "all" ||
             filters.position !== "all"
-              ? "Try adjusting your search or filters."
+              ? t("staff_adjust_filters")
               : isManager
-              ? "Get started by adding the first staff member."
-              : "No staff members have been added to the system yet."
+              ? t("staff_get_started")
+              : (isSwahili ? "Bado hakuna wafanyakazi waliosajiliwa kwenye mfumo." : "No staff members have been added to the system yet.")
           }
           action={
             isManager &&
@@ -182,10 +184,10 @@ export default function StaffList({ staff, loading }: StaffListProps) {
             filters.position === "all" ? (
               <Button
                 onClick={() => router.push(`${ROUTES.STAFF}/new`)}
-                className="bg-violet-600 hover:bg-violet-700 text-white"
+                className="bg-blue-600 hover:bg-blue-700 text-white"
                 size="sm"
               >
-                Add First Staff Member
+                {t("staff_add_first")}
               </Button>
             ) : undefined
           }

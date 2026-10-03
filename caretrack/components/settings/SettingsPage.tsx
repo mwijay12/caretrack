@@ -21,17 +21,22 @@ import DangerZoneTab from "./DangerZoneTab";
 import DemoManagementTab from "./DemoManagementTab";
 import SidebarCustomizationTab from "./SidebarCustomizationTab";
 import { useAuthContext } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function SettingsPage() {
   const { isManager } = useAuthContext();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState("profile");
 
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
       <PageHeader
-        title="Settings & Preferences"
-        description="Manage your user profile, center details, sidebar navigation modules, and demo suite."
+        title={t("settings_title", "Settings & Preferences")}
+        description={t(
+          "settings_subtitle",
+          "Manage your user profile, center details, sidebar navigation modules, and demo suite."
+        )}
         icon={SettingsIcon}
       />
 
@@ -46,20 +51,20 @@ export default function SettingsPage() {
           {/* Tab 1: Profile — both roles */}
           <TabsTrigger
             value="profile"
-            className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2"
+            className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 cursor-pointer"
           >
             <User className="w-3.5 h-3.5" />
-            My Profile
+            {t("settings_tab_profile", "My Profile")}
           </TabsTrigger>
 
           {/* Tab 2: Sidebar & Modules — manager only */}
           {isManager && (
             <TabsTrigger
               value="sidebar"
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-violet-700 data-[state=active]:text-violet-800"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-violet-700 data-[state=active]:text-violet-800 cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-violet-600" />
-              Sidebar &amp; Modules
+              {t("settings_tab_sidebar", "Sidebar & Modules")}
             </TabsTrigger>
           )}
 
@@ -67,10 +72,10 @@ export default function SettingsPage() {
           {isManager && (
             <TabsTrigger
               value="demo"
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-indigo-700 data-[state=active]:text-indigo-800"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-indigo-700 data-[state=active]:text-indigo-800 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              Demo &amp; Presentation Suite
+              {t("settings_tab_demo", "Demo Suite")}
             </TabsTrigger>
           )}
 
@@ -78,10 +83,10 @@ export default function SettingsPage() {
           {isManager && (
             <TabsTrigger
               value="center"
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 cursor-pointer"
             >
               <Building2 className="w-3.5 h-3.5" />
-              Center Settings
+              {t("settings_tab_center", "Center Settings")}
             </TabsTrigger>
           )}
 
@@ -89,10 +94,10 @@ export default function SettingsPage() {
           {isManager && (
             <TabsTrigger
               value="pdpc"
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-blue-700 data-[state=active]:text-blue-800"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-blue-700 data-[state=active]:text-blue-800 cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-              PDPC &amp; Data Governance
+              {t("settings_tab_pdpc", "PDPC & Data Governance")}
             </TabsTrigger>
           )}
 
@@ -100,10 +105,10 @@ export default function SettingsPage() {
           {isManager && (
             <TabsTrigger
               value="system"
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 cursor-pointer"
             >
               <Sliders className="w-3.5 h-3.5" />
-              System Preferences
+              {t("settings_tab_system", "System Preferences")}
             </TabsTrigger>
           )}
 
@@ -111,10 +116,10 @@ export default function SettingsPage() {
           {isManager && (
             <TabsTrigger
               value="danger"
-              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-red-600 data-[state=active]:text-red-700"
+              className="data-[state=active]:bg-white data-[state=active]:shadow-sm px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 text-red-600 data-[state=active]:text-red-700 cursor-pointer"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              Danger Zone
+              {t("settings_tab_danger", "Danger Zone")}
             </TabsTrigger>
           )}
         </TabsList>

@@ -266,6 +266,7 @@ export interface CenterSettings {
   logoURL: string;
   logoStoragePath: string;
   dateFormat: "DD/MM/YYYY" | "MM/DD/YYYY";
+  language?: "en" | "sw";
   sidebarSettings?: SidebarSettings;
   // PDPC & Data Governance (Tanzania Personal Data Protection Act, 2022)
   pdpcRegistrationNumber?: string;

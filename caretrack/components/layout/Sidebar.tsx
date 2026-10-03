@@ -12,12 +12,32 @@ import { cn } from "@/lib/utils";
 import { APP_NAME, ROUTES } from "@/constants";
 import { useAuthContext } from "@/context/AuthContext";
 import { useCenterSettings } from "@/hooks/useCenterSettings";
+import { useLanguage } from "@/context/LanguageContext";
 import { resolveVisibleNavItems } from "@/lib/sidebarConfig";
+
+const NAV_TRANSLATION_KEYS: Record<string, string> = {
+  dashboard: "nav_dashboard",
+  children: "nav_children",
+  staff: "nav_staff",
+  care_plans: "nav_care_plans",
+  healthcare: "nav_healthcare",
+  social_work: "nav_social_work",
+  field_work: "nav_field_work",
+  stock: "nav_stock",
+  sync: "nav_sync",
+  analytics: "nav_analytics",
+  reports: "nav_reports",
+  accounts: "nav_accounts",
+  audit: "nav_audit",
+  export: "nav_export",
+  settings: "nav_settings",
+};
 
 export default function Sidebar() {
   const pathname = usePathname();
   const { role, isManager, isSocialWorker, profile } = useAuthContext();
   const { settings } = useCenterSettings();
+  const { t } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
@@ -77,7 +97,7 @@ export default function Sidebar() {
         <button
           onClick={toggleCollapse}
           className="p-1.5 rounded-md text-brand-300 hover:text-white hover:bg-brand-800 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-400"
-          title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+          title={collapsed ? t("nav_expand_sidebar", "Expand Sidebar") : t("nav_collapse_sidebar", "Collapse Sidebar")}
         >
           {collapsed ? (
             <ChevronRight className="w-4 h-4" />
@@ -92,10 +112,10 @@ export default function Sidebar() {
         <div className="px-4 py-2.5 border-b border-brand-800/80 bg-brand-950/40">
           <p className="text-[10px] text-brand-400 font-semibold uppercase tracking-wider">
             {isManager
-              ? "Manager Portal"
+              ? t("nav_portal_manager", "Manager Portal")
               : isSocialWorker
-              ? "Social Worker Portal"
-              : "Assistant Portal"}
+              ? t("nav_portal_social_worker", "Social Worker Portal")
+              : t("nav_portal_assistant", "Assistant Portal")}
           </p>
         </div>
       )}
@@ -108,11 +128,16 @@ export default function Sidebar() {
             (item.href !== ROUTES.DASHBOARD &&
               pathname.startsWith(item.href + "/"));
 
+          const translatedLabel = t(
+            NAV_TRANSLATION_KEYS[item.id] || item.label,
+            item.label
+          );
+
           return (
             <Link
               key={item.href}
               href={item.href}
-              title={collapsed ? item.label : undefined}
+              title={collapsed ? translatedLabel : undefined}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group relative",
                 isActive
@@ -129,7 +154,7 @@ export default function Sidebar() {
 
               {!collapsed && (
                 <div className="flex-1 flex items-center justify-between min-w-0">
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate">{translatedLabel}</span>
                   {item.badgeText && (
                     <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-brand-700/80 text-brand-200 border border-brand-600 truncate ml-1.5">
                       {item.badgeText}
@@ -146,7 +171,7 @@ export default function Sidebar() {
               {/* Floating tooltip on hover when collapsed */}
               {collapsed && (
                 <div className="absolute left-full ml-3 px-2.5 py-1 bg-gray-900 text-white text-xs font-semibold rounded-md shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap z-50">
-                  {item.label}
+                  {translatedLabel}
                   {item.badgeText ? ` (${item.badgeText})` : ""}
                 </div>
               )}

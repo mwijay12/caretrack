@@ -7,11 +7,13 @@ import PageHeader from "@/components/shared/PageHeader";
 import StaffList from "@/components/staff/StaffList";
 import { useRealtimeStaff } from "@/hooks/useRealtimeStaff";
 import { useAuthContext } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { ROUTES } from "@/constants";
 
 export default function StaffPage() {
   const router = useRouter();
   const { isManager } = useAuthContext();
+  const { t, isSwahili } = useLanguage();
 
   const {
     allStaff,
@@ -26,11 +28,11 @@ export default function StaffPage() {
     <div className="space-y-6">
       {/* Page header */}
       <PageHeader
-        title="Staff"
+        title={t("staff_page_title")}
         description={
           initialLoad
-            ? "Loading staff profiles..."
-            : `${allStaff.length} staff member${allStaff.length !== 1 ? "s" : ""} in real time`
+            ? t("staff_page_loading")
+            : `${allStaff.length} ${t("staff_page_desc")}`
         }
         icon={UserCircle}
         action={
@@ -41,7 +43,7 @@ export default function StaffPage() {
               onClick={() => router.push(`${ROUTES.STAFF}/new`)}
             >
               <UserPlus className="w-4 h-4 mr-2" />
-              Add Staff
+              {t("staff_add_member")}
             </Button>
           ) : undefined
         }
@@ -51,7 +53,7 @@ export default function StaffPage() {
       {fromCache && (
         <div className="flex items-center gap-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
           <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
-          <span>Showing cached staff list. Reconnecting to Firestore for live updates...</span>
+          <span>{t("staff_cached_alert")}</span>
         </div>
       )}
 
@@ -61,7 +63,7 @@ export default function StaffPage() {
           <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-red-800">
-              Failed to load staff
+              {t("staff_failed_load")}
             </p>
             <p className="text-sm text-red-600 mt-0.5">{error}</p>
           </div>

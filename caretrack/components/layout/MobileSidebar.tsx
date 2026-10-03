@@ -17,7 +17,26 @@ import { cn } from "@/lib/utils";
 import { APP_NAME, ROUTES } from "@/constants";
 import { useAuthContext } from "@/context/AuthContext";
 import { useCenterSettings } from "@/hooks/useCenterSettings";
+import { useLanguage } from "@/context/LanguageContext";
 import { resolveVisibleNavItems } from "@/lib/sidebarConfig";
+
+const NAV_TRANSLATION_KEYS: Record<string, string> = {
+  dashboard: "nav_dashboard",
+  children: "nav_children",
+  staff: "nav_staff",
+  care_plans: "nav_care_plans",
+  healthcare: "nav_healthcare",
+  social_work: "nav_social_work",
+  field_work: "nav_field_work",
+  stock: "nav_stock",
+  sync: "nav_sync",
+  analytics: "nav_analytics",
+  reports: "nav_reports",
+  accounts: "nav_accounts",
+  audit: "nav_audit",
+  export: "nav_export",
+  settings: "nav_settings",
+};
 
 interface MobileSidebarProps {
   open: boolean;
@@ -42,6 +61,7 @@ export default function MobileSidebar({
   const pathname = usePathname();
   const { role, isManager, isSocialWorker, profile } = useAuthContext();
   const { settings } = useCenterSettings();
+  const { t } = useLanguage();
 
   const handleOpenChange = (isOpen: boolean) => {
     if (onOpenChange) {
@@ -99,10 +119,10 @@ export default function MobileSidebar({
         <div className="px-5 py-2 border-b border-brand-800/80 bg-brand-950/40 flex items-center justify-between">
           <p className="text-[10px] text-brand-400 font-semibold uppercase tracking-wider">
             {isManager
-              ? "Manager Portal"
+              ? t("nav_portal_manager", "Manager Portal")
               : isSocialWorker
-              ? "Social Worker Portal"
-              : "Assistant Portal"}
+              ? t("nav_portal_social_worker", "Social Worker Portal")
+              : t("nav_portal_assistant", "Assistant Portal")}
           </p>
           <span className="text-[9px] text-brand-300 bg-brand-800/60 px-1.5 py-0.5 rounded">
             Specialized Modules
@@ -121,6 +141,11 @@ export default function MobileSidebar({
               pathname === item.href ||
               (item.href !== ROUTES.DASHBOARD &&
                 pathname.startsWith(item.href + "/"));
+
+            const translatedLabel = t(
+              NAV_TRANSLATION_KEYS[item.id] || item.label,
+              item.label
+            );
 
             return (
               <SheetClose asChild key={item.href}>
@@ -142,7 +167,7 @@ export default function MobileSidebar({
                     )}
                   />
                   <div className="flex-1 flex items-center justify-between min-w-0">
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate">{translatedLabel}</span>
                     {item.badgeText && (
                       <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-brand-700/80 text-brand-200 border border-brand-600 truncate ml-1.5">
                         {item.badgeText}

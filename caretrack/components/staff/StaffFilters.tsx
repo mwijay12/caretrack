@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { useLanguage } from "@/context/LanguageContext";
+
 export interface StaffFilterState {
   search: string;
   status: string;
@@ -33,6 +35,8 @@ export default function StaffFilters({
   filteredCount,
   positions,
 }: StaffFiltersProps) {
+  const { t, isSwahili } = useLanguage();
+
   const hasActiveFilters =
     filters.search ||
     filters.status !== "all" ||
@@ -51,7 +55,7 @@ export default function StaffFilters({
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
-            placeholder="Search by name, position, or duty station..."
+            placeholder={isSwahili ? "Tafuta kwa jina, cheo, au kituo cha kazi..." : "Search by name, position, or duty station..."}
             value={filters.search}
             onChange={(e) =>
               onFiltersChange({ ...filters, search: e.target.value })
@@ -76,15 +80,15 @@ export default function StaffFilters({
           }
         >
           <SelectTrigger className="w-full sm:w-44 h-10">
-            <SelectValue placeholder="All Categories" />
+            <SelectValue placeholder={isSwahili ? "Aina za Wafanyakazi" : "All Categories"} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            <SelectItem value="permanent">Permanent Staff</SelectItem>
-            <SelectItem value="volunteer">Volunteers (Wajitoleo)</SelectItem>
-            <SelectItem value="intern">Internships (Interns)</SelectItem>
-            <SelectItem value="field_worker">Field Workers</SelectItem>
-            <SelectItem value="contract">Fixed Contract</SelectItem>
+            <SelectItem value="all">{isSwahili ? "Aina Zote" : "All Categories"}</SelectItem>
+            <SelectItem value="permanent">{isSwahili ? "Wafanyakazi wa Kudumu" : "Permanent Staff"}</SelectItem>
+            <SelectItem value="volunteer">{isSwahili ? "Wajitoleo" : "Volunteers"}</SelectItem>
+            <SelectItem value="intern">{isSwahili ? "Wanafunzi wa Mafunzo" : "Internships"}</SelectItem>
+            <SelectItem value="field_worker">{isSwahili ? "Kazi za Nyanjani" : "Field Workers"}</SelectItem>
+            <SelectItem value="contract">{isSwahili ? "Mkataba Maalum" : "Fixed Contract"}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -96,10 +100,10 @@ export default function StaffFilters({
           }
         >
           <SelectTrigger className="w-full sm:w-40 h-10">
-            <SelectValue placeholder="All Positions" />
+            <SelectValue placeholder={isSwahili ? "Cheo / Wadhifa" : "All Positions"} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Positions</SelectItem>
+            <SelectItem value="all">{isSwahili ? "Cheo / Wadhifa Wowote" : "All Positions"}</SelectItem>
             {positions.map((pos) => (
               <SelectItem key={pos} value={pos}>
                 {pos}
@@ -116,12 +120,12 @@ export default function StaffFilters({
           }
         >
           <SelectTrigger className="w-full sm:w-32 h-10">
-            <SelectValue placeholder="Status" />
+            <SelectValue placeholder={isSwahili ? "Hali" : "Status"} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
+            <SelectItem value="all">{isSwahili ? "Hali Zote" : "All Status"}</SelectItem>
+            <SelectItem value="active">{t("status_active")}</SelectItem>
+            <SelectItem value="inactive">{t("status_inactive")}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -134,7 +138,7 @@ export default function StaffFilters({
             className="h-10 px-3 text-gray-500 hover:text-gray-700 shrink-0"
           >
             <X className="w-4 h-4 mr-1" />
-            Reset
+            {isSwahili ? "Weka Upya" : "Reset"}
           </Button>
         )}
       </div>
@@ -143,11 +147,23 @@ export default function StaffFilters({
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Filter className="w-3 h-3" />
         <span>
-          Showing{" "}
-          <span className="font-medium text-gray-700">{filteredCount}</span>{" "}
-          of{" "}
-          <span className="font-medium text-gray-700">{totalCount}</span>{" "}
-          staff members
+          {isSwahili ? (
+            <>
+              Inaonyesha{" "}
+              <span className="font-medium text-gray-700">{filteredCount}</span>{" "}
+              kati ya{" "}
+              <span className="font-medium text-gray-700">{totalCount}</span>{" "}
+              wafanyakazi
+            </>
+          ) : (
+            <>
+              Showing{" "}
+              <span className="font-medium text-gray-700">{filteredCount}</span>{" "}
+              of{" "}
+              <span className="font-medium text-gray-700">{totalCount}</span>{" "}
+              staff members
+            </>
+          )}
         </span>
       </div>
     </div>

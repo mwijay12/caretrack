@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import ActiveFilterBadges from "./ActiveFilterBadges";
 import { ChildrenFilterState } from "@/lib/search/searchEngine";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface ChildrenFilterPanelProps {
   filters: ChildrenFilterState;
@@ -25,33 +26,40 @@ export default function ChildrenFilterPanel({
   onFilterChange,
   onReset,
 }: ChildrenFilterPanelProps) {
+  const { t, isSwahili } = useLanguage();
   const badges = [];
 
   if (filters.query) {
     badges.push({
       id: "query",
-      label: `Search: "${filters.query}"`,
+      label: `${isSwahili ? "Tafuta" : "Search"}: "${filters.query}"`,
       onRemove: () => onFilterChange("query", ""),
     });
   }
   if (filters.gender !== "all") {
+    const genderText =
+      filters.gender === "male"
+        ? t("filter_gender_male")
+        : filters.gender === "female"
+        ? t("filter_gender_female")
+        : filters.gender;
     badges.push({
       id: "gender",
-      label: `Gender: ${filters.gender}`,
+      label: `${isSwahili ? "Jinsia" : "Gender"}: ${genderText}`,
       onRemove: () => onFilterChange("gender", "all"),
     });
   }
   if (filters.educationLevel) {
     badges.push({
       id: "education",
-      label: `Education: ${filters.educationLevel}`,
+      label: `${isSwahili ? "Elimu" : "Education"}: ${filters.educationLevel}`,
       onRemove: () => onFilterChange("educationLevel", ""),
     });
   }
   if (filters.admissionYear) {
     badges.push({
       id: "year",
-      label: `Admitted: ${filters.admissionYear}`,
+      label: `${isSwahili ? "Mwaka wa Kupokewa" : "Admitted"}: ${filters.admissionYear}`,
       onRemove: () => onFilterChange("admissionYear", ""),
     });
   }
@@ -65,7 +73,7 @@ export default function ChildrenFilterPanel({
           <Input
             value={filters.query}
             onChange={(e) => onFilterChange("query", e.target.value)}
-            placeholder="Search by child name or education..."
+            placeholder={t("filter_search_child")}
             className="pl-9 h-10 text-sm border-gray-200"
           />
         </div>
@@ -76,12 +84,12 @@ export default function ChildrenFilterPanel({
           onValueChange={(val) => onFilterChange("gender", val as ChildrenFilterState["gender"])}
         >
           <SelectTrigger className="w-full md:w-36 h-10 text-xs">
-            <SelectValue placeholder="Gender" />
+            <SelectValue placeholder={isSwahili ? "Jinsia" : "Gender"} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Genders</SelectItem>
-            <SelectItem value="male">Male</SelectItem>
-            <SelectItem value="female">Female</SelectItem>
+            <SelectItem value="all">{t("filter_gender_all")}</SelectItem>
+            <SelectItem value="male">{t("filter_gender_male")}</SelectItem>
+            <SelectItem value="female">{t("filter_gender_female")}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -93,15 +101,15 @@ export default function ChildrenFilterPanel({
           }
         >
           <SelectTrigger className="w-full md:w-44 h-10 text-xs">
-            <SelectValue placeholder="Education Level" />
+            <SelectValue placeholder={t("filter_edu_placeholder")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all_edu">All Education Levels</SelectItem>
-            <SelectItem value="Preschool">Preschool</SelectItem>
-            <SelectItem value="Primary">Primary</SelectItem>
-            <SelectItem value="Secondary">Secondary</SelectItem>
-            <SelectItem value="High School">High School</SelectItem>
-            <SelectItem value="Not Enrolled">Not Enrolled</SelectItem>
+            <SelectItem value="all_edu">{t("filter_edu_all")}</SelectItem>
+            <SelectItem value="Preschool">{t("filter_edu_preschool")}</SelectItem>
+            <SelectItem value="Primary">{t("filter_edu_primary")}</SelectItem>
+            <SelectItem value="Secondary">{t("filter_edu_secondary")}</SelectItem>
+            <SelectItem value="High School">{t("filter_edu_highschool")}</SelectItem>
+            <SelectItem value="Not Enrolled">{t("filter_edu_not_enrolled")}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -111,15 +119,15 @@ export default function ChildrenFilterPanel({
           onValueChange={(val) => onFilterChange("sortBy", val as ChildrenFilterState["sortBy"])}
         >
           <SelectTrigger className="w-full md:w-44 h-10 text-xs">
-            <SelectValue placeholder="Sort by" />
+            <SelectValue placeholder={t("filter_sort_placeholder")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="admission_newest">Newest Admission</SelectItem>
-            <SelectItem value="admission_oldest">Oldest Admission</SelectItem>
-            <SelectItem value="name_asc">Name (A → Z)</SelectItem>
-            <SelectItem value="name_desc">Name (Z → A)</SelectItem>
-            <SelectItem value="age_youngest">Youngest Age</SelectItem>
-            <SelectItem value="age_oldest">Oldest Age</SelectItem>
+            <SelectItem value="admission_newest">{t("filter_sort_newest")}</SelectItem>
+            <SelectItem value="admission_oldest">{t("filter_sort_oldest")}</SelectItem>
+            <SelectItem value="name_asc">{t("filter_sort_name_asc")}</SelectItem>
+            <SelectItem value="name_desc">{t("filter_sort_name_desc")}</SelectItem>
+            <SelectItem value="age_youngest">{t("filter_sort_age_youngest")}</SelectItem>
+            <SelectItem value="age_oldest">{t("filter_sort_age_oldest")}</SelectItem>
           </SelectContent>
         </Select>
       </div>

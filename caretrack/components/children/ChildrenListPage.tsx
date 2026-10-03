@@ -7,6 +7,7 @@ import ChildrenFilterPanel from "@/components/search/ChildrenFilterPanel";
 import EmptyState from "@/components/ui/EmptyState";
 import { useRealtimeChildren } from "@/hooks/useRealtimeChildren";
 import { useAuthContext } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,6 +15,7 @@ import { Baby, Plus, Calendar, GraduationCap, ArrowRight, WifiOff, ShieldCheck }
 
 export default function ChildrenListPage() {
   const { isManager, isSocialWorker } = useAuthContext();
+  const { t, isSwahili } = useLanguage();
   const {
     filteredChildren,
     initialLoad,
@@ -28,15 +30,15 @@ export default function ChildrenListPage() {
   return (
     <div className="space-y-6 pb-12">
       <PageHeader
-        title="Children Profiles"
-        description="Manage profiles, education, health records, and legal documents for all children in real time."
+        title={t("children_profiles_title")}
+        description={t("children_profiles_desc")}
         icon={Baby}
         action={
           isManager || isSocialWorker ? (
             <Link href={`${ROUTES.CHILDREN}/new`}>
               <Button className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold h-10 px-4">
                 <Plus className="w-4 h-4 mr-2" />
-                Add New Child
+                {t("children_add_btn")}
               </Button>
             </Link>
           ) : undefined
@@ -51,14 +53,14 @@ export default function ChildrenListPage() {
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-xs font-bold text-blue-950">
-              Mazingira ya Majaribio (PDPC Sandbox Demo Environment)
+              {t("children_sandbox_title")}
             </h3>
             <span className="text-[10px] font-semibold bg-blue-200/80 text-blue-800 px-2 py-0.5 rounded-full">
-              Taarifa za Mfano / Simulated Data
+              {t("children_sandbox_badge")}
             </span>
           </div>
           <p className="text-[11px] text-blue-900 leading-relaxed">
-            Rekodi na wasifu wote wa watoto unaoonekana hapa ni <strong>taarifa za kubuni (fictitious sample records)</strong> kwa madhumuni ya mafunzo na maonyesho ya mfumo kulingana na Kifungu cha 30 cha Sheria ya PDPA 2022. Hakuna taarifa halisi au siri za mtoto yeyote zinazowekwa hadharani.
+            {t("children_sandbox_desc")}
           </p>
         </div>
       </div>
@@ -67,7 +69,7 @@ export default function ChildrenListPage() {
       {fromCache && (
         <div className="flex items-center gap-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">
           <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
-          <span>Showing cached profiles. Reconnecting to Firestore for live updates...</span>
+          <span>{t("children_cached_alert")}</span>
         </div>
       )}
 
@@ -96,13 +98,13 @@ export default function ChildrenListPage() {
       ) : filteredChildren.length === 0 ? (
         <EmptyState
           icon={Baby}
-          title="No children found"
+          title={t("children_empty_title")}
           description={
             activeFilterCount > 0
-              ? "No children matched your filter criteria."
-              : "No children profiles have been added yet."
+              ? t("children_no_match")
+              : t("children_none_added")
           }
-          actionLabel={activeFilterCount > 0 ? "Clear Filters" : isManager ? "Add Child" : undefined}
+          actionLabel={activeFilterCount > 0 ? t("children_clear_filters") : isManager ? t("children_add_btn") : undefined}
           onAction={activeFilterCount > 0 ? resetFilters : undefined}
           actionHref={activeFilterCount === 0 && isManager ? `${ROUTES.CHILDREN}/new` : undefined}
         />
@@ -128,13 +130,17 @@ export default function ChildrenListPage() {
                     </h3>
                     <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                       <span className="text-[9px] font-bold bg-blue-100 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded">
-                        DEMO
+                        {t("status_demo")}
                       </span>
                       <Badge
                         variant="outline"
                         className="text-[10px] bg-blue-50 text-blue-700 border-blue-200 capitalize"
                       >
-                        {child.gender || "Not specified"}
+                        {child.gender === "male"
+                          ? t("children_filter_male")
+                          : child.gender === "female"
+                          ? t("children_filter_female")
+                          : t("children_gender_unspecified")}
                       </Badge>
                       {child.status && (
                         <Badge
@@ -158,14 +164,14 @@ export default function ChildrenListPage() {
                   {child.admissionDate && (
                     <div className="flex items-center gap-2">
                       <Calendar className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                      <span>Admitted: {child.admissionDate}</span>
+                      <span>{t("children_admitted_prefix")}: {child.admissionDate}</span>
                     </div>
                   )}
                 </div>
               </div>
 
               <div className="pt-4 mt-3 border-t border-gray-100 flex items-center justify-between text-xs text-brand-600 font-medium">
-                <span>View Full Profile</span>
+                <span>{t("children_view_profile")}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>
             </Link>
