@@ -59,7 +59,7 @@ export default function MobileSidebar({
   onOpenChange,
 }: MobileSidebarProps) {
   const pathname = usePathname();
-  const { role, isManager, isSocialWorker, profile } = useAuthContext();
+  const { role, isManager, isSocialWorker, isDemo, profile } = useAuthContext();
   const { settings } = useCenterSettings();
   const { t } = useLanguage();
 
@@ -118,7 +118,9 @@ export default function MobileSidebar({
         {/* Role indicator */}
         <div className="px-5 py-2 border-b border-brand-800/80 bg-brand-950/40 flex items-center justify-between">
           <p className="text-[10px] text-brand-400 font-semibold uppercase tracking-wider">
-            {isManager
+            {isDemo
+              ? "Guest Preview"
+              : isManager
               ? t("nav_portal_manager", "Manager Portal")
               : isSocialWorker
               ? t("nav_portal_social_worker", "Social Worker Portal")

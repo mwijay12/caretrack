@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "@/lib/dom-guards";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthContext";
 import GlobalErrorBoundary from "@/components/GlobalErrorBoundary";
@@ -46,6 +47,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
   },
+  other: {
+    google: "notranslate",
+  },
 };
 
 export const viewport: Viewport = {
@@ -67,8 +71,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className="notranslate" translate="no" suppressHydrationWarning>
+      <body className={`${inter.className} ${inter.variable} notranslate`} translate="no" suppressHydrationWarning>
         <GlobalErrorBoundary>
           <AuthProvider>
             <LanguageProvider>

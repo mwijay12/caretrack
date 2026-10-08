@@ -35,7 +35,7 @@ const NAV_TRANSLATION_KEYS: Record<string, string> = {
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { role, isManager, isSocialWorker, profile } = useAuthContext();
+  const { role, isManager, isSocialWorker, isDemo, profile } = useAuthContext();
   const { settings } = useCenterSettings();
   const { t, isSwahili } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
@@ -121,7 +121,9 @@ export default function Sidebar() {
       {!collapsed && (
         <div className="px-4 py-2 border-b border-brand-800/80 bg-brand-950/40 shrink-0">
           <p className="text-[10px] text-brand-400 font-semibold uppercase tracking-wider">
-            {isManager
+            {isDemo
+              ? "Guest Preview"
+              : isManager
               ? t("nav_portal_manager", "Manager Portal")
               : isSocialWorker
               ? t("nav_portal_social_worker", "Social Worker Portal")

@@ -23,7 +23,7 @@ export interface UseCenterSettingsReturn {
 }
 
 export function useCenterSettings(): UseCenterSettingsReturn {
-  const { user } = useAuthContext();
+  const { user, isDemo } = useAuthContext();
   const [settings, setSettings] = useState<CenterSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -31,6 +31,20 @@ export function useCenterSettings(): UseCenterSettingsReturn {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   useEffect(() => {
+    // Guest preview: static sample center profile, no Firestore.
+    if (isDemo) {
+      let cancelled = false;
+      import("@/lib/demo/mockData").then(({ DEMO_MOCK_SETTINGS }) => {
+        if (cancelled) return;
+        setSettings(DEMO_MOCK_SETTINGS);
+        setLoading(false);
+        setError(null);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     if (!user) {
       setLoading(false);
       return;
@@ -53,10 +67,16 @@ export function useCenterSettings(): UseCenterSettingsReturn {
     return () => {
       unsubscribe();
     };
-  }, [user, refreshTrigger]);
+  }, [user, isDemo, refreshTrigger]);
 
   const save = useCallback(
     async (data: Partial<CenterSettings>): Promise<boolean> => {
+      // Guest preview is read-only — never write to Firestore.
+      if (isDemo) {
+        const { blockDemoAction } = await import("@/lib/demo/guard");
+        blockDemoAction(true);
+        return false;
+      }
       if (!user) return false;
       try {
         setSaving(true);
@@ -72,11 +92,16 @@ export function useCenterSettings(): UseCenterSettingsReturn {
         setSaving(false);
       }
     },
-    [user]
+    [user, isDemo]
   );
 
   const uploadLogo = useCallback(
     async (file: File): Promise<boolean> => {
+      if (isDemo) {
+        const { blockDemoAction } = await import("@/lib/demo/guard");
+        blockDemoAction(true);
+        return false;
+      }
       if (!user) return false;
       try {
         setSaving(true);
@@ -110,11 +135,16 @@ export function useCenterSettings(): UseCenterSettingsReturn {
         setSaving(false);
       }
     },
-    [user, settings?.logoStoragePath]
+    [user, isDemo, settings?.logoStoragePath]
   );
 
   const switchPreset = useCallback(
     async (presetId: string): Promise<boolean> => {
+      if (isDemo) {
+        const { blockDemoAction } = await import("@/lib/demo/guard");
+        blockDemoAction(true);
+        return false;
+      }
       if (!user) return false;
       try {
         setSaving(true);
@@ -130,7 +160,7 @@ export function useCenterSettings(): UseCenterSettingsReturn {
         setSaving(false);
       }
     },
-    [user]
+    [user, isDemo]
   );
 
   const refresh = useCallback(() => {

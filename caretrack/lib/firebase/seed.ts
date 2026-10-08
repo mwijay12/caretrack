@@ -30,6 +30,20 @@ export async function wipeDemoDatabase(): Promise<{
   totalDeleted: number;
 }> {
   try {
+    // Never allow wipe from guest preview (localStorage flag, no auth needed).
+    if (typeof window !== "undefined") {
+      try {
+        if (localStorage.getItem("caretrack_demo_mode") === "true") {
+          return {
+            success: false,
+            message: "Guest Preview ni read-only — kitendo hicho kimezimwa kwa wageni.",
+            totalDeleted: 0,
+          };
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
     const WIPE_COLLECTIONS = [
       COLLECTIONS.CHILDREN,
       COLLECTIONS.STAFF,
@@ -706,6 +720,19 @@ export async function seedInitialDatabase(
   userId: string = "system"
 ): Promise<{ success: boolean; message: string; countSummary?: Record<string, number> }> {
   try {
+    // Never allow seeding from guest preview.
+    if (typeof window !== "undefined") {
+      try {
+        if (localStorage.getItem("caretrack_demo_mode") === "true") {
+          return {
+            success: false,
+            message: "Guest Preview ni read-only — kitendo hicho kimezimwa kwa wageni.",
+          };
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
     const now = new Date().toISOString();
 
     // ── 1. Seed Verified Center Settings ──────────────────────────────────────

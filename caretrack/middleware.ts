@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import {
   PUBLIC_ROUTES,
   MANAGER_ONLY_ROUTES,
+  VIEWER_BLOCKED_ROUTES,
 } from "@/lib/permissions";
 
 // Cookie names
@@ -65,9 +66,9 @@ export function middleware(request: NextRequest) {
   );
 
   if (isPublicRoute) {
-    // If already logged in, redirect away from login
+    // If already logged in, redirect away from login/preview entry points
     const sessionCookie = request.cookies.get(SESSION_COOKIE);
-    if (sessionCookie && pathname === "/login") {
+    if (sessionCookie && (pathname === "/login" || pathname === "/preview")) {
       const redirectResp = NextResponse.redirect(
         new URL("/dashboard", request.url)
       );
@@ -95,8 +96,25 @@ export function middleware(request: NextRequest) {
 
   if (isManagerOnlyRoute) {
     const roleCookie = request.cookies.get(ROLE_COOKIE);
-    // Only block if role cookie exists and is explicitly assistant
-    if (roleCookie && roleCookie.value === "assistant") {
+    // Block assistants AND guest viewers from manager areas
+    if (roleCookie && (roleCookie.value === "assistant" || roleCookie.value === "viewer")) {
+      const dashboardUrl = new URL("/dashboard", request.url);
+      dashboardUrl.searchParams.set("access", "denied");
+      const redirectResp = NextResponse.redirect(dashboardUrl);
+      return addSecurityHeaders(redirectResp);
+    }
+  }
+
+  // Guest preview (viewer) may view dashboards but never reach
+  // accounts, settings writes, audit, or sync internals.
+  const isViewerBlockedRoute = VIEWER_BLOCKED_ROUTES.some(
+    (route) =>
+      pathname === route || pathname.startsWith(route + "/")
+  );
+
+  if (isViewerBlockedRoute) {
+    const roleCookie = request.cookies.get(ROLE_COOKIE);
+    if (roleCookie && roleCookie.value === "viewer") {
       const dashboardUrl = new URL("/dashboard", request.url);
       dashboardUrl.searchParams.set("access", "denied");
       const redirectResp = NextResponse.redirect(dashboardUrl);

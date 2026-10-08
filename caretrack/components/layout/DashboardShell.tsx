@@ -5,7 +5,7 @@ import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import MobileSidebar from "./MobileSidebar";
 import MobileBottomNav from "./MobileBottomNav";
-import OfflineQueueStatus from "@/components/offline/OfflineQueueStatus";
+import PromoShowcaseBanner from "@/components/demo/PromoShowcaseBanner";
 
 interface DashboardShellProps {
   children: React.ReactNode;
@@ -28,6 +28,7 @@ export default function DashboardShell({ children }: DashboardShellProps) {
       {/* Main content area */}
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar onMenuClick={() => setMobileSidebarOpen(true)} />
+        <PromoShowcaseBanner />
         <main className="flex-1 p-4 md:p-6 pb-24 md:pb-6 max-w-7xl mx-auto w-full">
           {children}
         </main>

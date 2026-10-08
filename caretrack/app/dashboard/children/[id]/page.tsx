@@ -20,11 +20,13 @@ import ChildProfileSkeleton from "@/components/children/ChildProfileSkeleton";
 import { getChildById } from "@/lib/firebase/children";
 import { Child } from "@/types";
 import { ROUTES } from "@/constants";
+import { useAuthContext } from "@/context/AuthContext";
 
 export default function ChildDetailPage() {
   const params = useParams();
   const router = useRouter();
   const childId = params.id as string;
+  const { isDemo } = useAuthContext();
 
   const [child, setChild] = useState<Child | null>(null);
   const [loading, setLoading] = useState(true);
@@ -36,6 +38,13 @@ export default function ChildDetailPage() {
     try {
       setLoading(true);
       setError(null);
+      // Guest preview: resolve from static sample data, never Firestore.
+      if (isDemo) {
+        const { DEMO_MOCK_CHILDREN } = await import("@/lib/demo/mockData");
+        const found = DEMO_MOCK_CHILDREN.find((c) => c.id === childId) || DEMO_MOCK_CHILDREN[0];
+        setChild(found);
+        return;
+      }
       const data = await getChildById(childId);
       setChild(data);
     } catch (err) {
@@ -45,7 +54,7 @@ export default function ChildDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [childId]);
+  }, [childId, isDemo]);
 
   useEffect(() => {
     fetchChild();

@@ -145,6 +145,18 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     // Settings — own profile only
     "settings:view_own",
   ],
+  // Guest preview — read-only, no writes, no exports, no account management
+  viewer: [
+    "children:view",
+    "careplans:view",
+    "healthcare:view",
+    "social_work:view",
+    "stock:view",
+    "analytics:view",
+    "staff:view",
+    "reports:view",
+    "settings:view_own",
+  ],
 };
 
 // ─── Permission checker ────────────────────────────────────────────────────────
@@ -170,9 +182,21 @@ export const MANAGER_ONLY_ROUTES = [
   "/dashboard/staff/new",
 ];
 
+// ─── Routes blocked for guest preview (viewer role) ───────────────────────────
+// Guests can preview dashboards, lists and charts, but must never reach
+// account management, settings writes, or audit trails.
+export const VIEWER_BLOCKED_ROUTES = [
+  "/dashboard/accounts",
+  "/dashboard/staff/new",
+  "/dashboard/settings",
+  "/dashboard/audit",
+  "/dashboard/sync",
+  "/dashboard/export",
+];
+
 // ─── Public routes (no auth needed) ───────────────────────────────────────────
 
-export const PUBLIC_ROUTES = ["/login"];
+export const PUBLIC_ROUTES = ["/login", "/preview"];
 
 // ─── Auth-required routes ──────────────────────────────────────────────────────
 

@@ -68,9 +68,10 @@ import { useOfflineQueue } from "@/hooks/useOfflineQueue";
 import { useOfflineWrite } from "@/hooks/useOfflineWrite";
 import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
+import DemoReadOnlyNotice from "@/components/demo/DemoReadOnlyNotice";
 
 export default function FieldWorkDesk() {
-  const { user, profile } = useAuthContext();
+  const { user, profile, isDemo } = useAuthContext();
   const { t, isSwahili } = useLanguage();
   const { isOnline } = useNetworkStatus();
   const { operations, counts, syncing, syncNow } = useOfflineQueue();
@@ -117,6 +118,14 @@ export default function FieldWorkDesk() {
     async function load() {
       setLoading(true);
       try {
+        // Guest preview: static sample children, no visits, never Firestore.
+        if (isDemo) {
+          const { DEMO_MOCK_CHILDREN } = await import("@/lib/demo/mockData");
+          setChildren(DEMO_MOCK_CHILDREN);
+          setVisits([]);
+          if (DEMO_MOCK_CHILDREN.length > 0) setSelectedChildId(DEMO_MOCK_CHILDREN[0].id);
+          return;
+        }
         if (isOnline) {
           const [cList, vList] = await Promise.all([
             getChildren(),
@@ -146,7 +155,7 @@ export default function FieldWorkDesk() {
       }
     }
     load();
-  }, [isOnline]);
+  }, [isOnline, isDemo]);
 
   const toggleSupportNeed = (need: string) => {
     setSupportNeeds((prev) =>
@@ -156,6 +165,11 @@ export default function FieldWorkDesk() {
 
   const handleSaveVisit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isDemo) {
+      const { blockDemoAction } = await import("@/lib/demo/guard");
+      blockDemoAction(true);
+      return;
+    }
     if (!selectedChildId) {
       toast.error("Please select a child.");
       return;
@@ -244,6 +258,11 @@ export default function FieldWorkDesk() {
   };
 
   const handleDelete = async (id: string) => {
+    if (isDemo) {
+      const { blockDemoAction } = await import("@/lib/demo/guard");
+      blockDemoAction(true);
+      return;
+    }
     if (!confirm("Are you sure you want to delete this home visit report?")) return;
     try {
       await deleteHomeVisit(id);
@@ -269,6 +288,7 @@ export default function FieldWorkDesk() {
 
   return (
     <div className="space-y-6 animate-fade-in-down">
+      {isDemo && <DemoReadOnlyNotice />}
       {/* Network & Offline Status Banner */}
       <div
         className={`p-4 rounded-2xl border transition-all ${

@@ -21,7 +21,16 @@ import { ROUTES } from "@/constants";
 
 export default function QuickActions() {
   const router = useRouter();
-  const { isManager, isSocialWorker } = useAuthContext();
+  const { isManager, isSocialWorker, isDemo } = useAuthContext();
+
+  const handleAction = async (href: string, requiresWrite: boolean) => {
+    if (isDemo && requiresWrite) {
+      const { blockDemoAction } = await import("@/lib/demo/guard");
+      blockDemoAction(true);
+      return;
+    }
+    router.push(href);
+  };
 
   const actions = [
     {
@@ -30,6 +39,7 @@ export default function QuickActions() {
       icon: Presentation,
       href: ROUTES.ANALYTICS,
       color: "bg-indigo-600 hover:bg-indigo-700 text-white",
+      requiresWrite: false,
     },
     {
       label: "Donor & Visual Reports",
@@ -37,6 +47,7 @@ export default function QuickActions() {
       icon: Sparkles,
       href: ROUTES.REPORTS,
       color: "bg-blue-600 hover:bg-blue-700 text-white",
+      requiresWrite: false,
     },
     {
       label: "Field Work",
@@ -44,6 +55,7 @@ export default function QuickActions() {
       icon: Home,
       href: ROUTES.FIELD_WORK,
       color: "bg-emerald-700 hover:bg-emerald-800 text-white",
+      requiresWrite: false,
     },
     {
       label: "Care Plans",
@@ -51,6 +63,7 @@ export default function QuickActions() {
       icon: Target,
       href: ROUTES.CARE_PLANS,
       color: "bg-teal-600 hover:bg-teal-700 text-white",
+      requiresWrite: false,
     },
     {
       label: "Social Work & Visitors",
@@ -58,6 +71,7 @@ export default function QuickActions() {
       icon: HeartHandshake,
       href: ROUTES.SOCIAL_WORK,
       color: "bg-purple-600 hover:bg-purple-700 text-white",
+      requiresWrite: false,
     },
     {
       label: "Healthcare & Clinic",
@@ -65,6 +79,7 @@ export default function QuickActions() {
       icon: Heart,
       href: ROUTES.HEALTHCARE,
       color: "bg-rose-600 hover:bg-rose-700 text-white",
+      requiresWrite: false,
     },
     {
       label: "Consumables Stock",
@@ -72,13 +87,15 @@ export default function QuickActions() {
       icon: Package,
       href: ROUTES.STOCK,
       color: "bg-emerald-600 hover:bg-emerald-700 text-white",
+      requiresWrite: false,
     },
     {
       label: "Add Child",
-      description: "Register a child profile",
+      description: isDemo ? "Disabled in Guest Preview" : "Register a child profile",
       icon: UserPlus,
       href: `${ROUTES.CHILDREN}/new`,
       color: "bg-brand-600 hover:bg-brand-700 text-white",
+      requiresWrite: true,
     },
     {
       label: "Staff & Contracts",
@@ -86,6 +103,7 @@ export default function QuickActions() {
       icon: UserCircle,
       href: ROUTES.STAFF,
       color: "bg-violet-600 hover:bg-violet-700 text-white",
+      requiresWrite: false,
     },
   ];
 
@@ -102,11 +120,13 @@ export default function QuickActions() {
           {actions.map((action) => (
             <button
               key={action.label}
-              onClick={() => router.push(action.href)}
+              onClick={() => handleAction(action.href, action.requiresWrite)}
+              disabled={isDemo && action.requiresWrite}
               className={`
                 flex items-center gap-3 w-full p-3 rounded-lg text-left
                 transition-all duration-150 active:scale-[0.98]
                 ${action.color}
+                ${isDemo && action.requiresWrite ? "opacity-60 cursor-not-allowed" : ""}
               `}
             >
               <div className="w-8 h-8 rounded-md bg-white/20 flex items-center justify-center shrink-0">

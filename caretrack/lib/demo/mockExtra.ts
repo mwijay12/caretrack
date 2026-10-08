@@ -1,0 +1,111 @@
+import type { CarePlan, ConsumableItem, MedicalRecord, SocialVisitorLog } from "@/types";
+
+const NOW = new Date().toISOString();
+
+export const DEMO_MOCK_CARE_PLANS: CarePlan[] = [
+  {
+    id: "demo-plan-01",
+    childId: "demo-child-01",
+    childName: "Baraka J.",
+    title: "Sample Grade 3 Academic & Growth Plan",
+    status: "active",
+    startDate: "2026-01-15",
+    targetDate: "2026-12-15",
+    reviewDate: "2026-09-30",
+    socialWorkerName: "Sample Social Worker",
+    educationLevel: "Grade 3 (Sunray Primary)",
+    educationGoals: "Sample: improve English reading fluency.",
+    healthGoals: "Sample: balanced nutrition and sports.",
+    emotionalGoals: "Sample: peer leadership.",
+    lifeSkillsGoals: "Sample: daily tidying routines.",
+    interventions: [
+      { id: "int-1", title: "Sample weekend reading club", targetDate: "2026-03-01", status: "completed" },
+      { id: "int-2", title: "Sample term review meeting", targetDate: "2026-09-15", status: "in_progress" },
+    ],
+    progressNotes: "Sample progress note for preview.",
+    createdAt: NOW,
+    updatedAt: NOW,
+    createdBy: "demo",
+  },
+  {
+    id: "demo-plan-02",
+    childId: "demo-child-02",
+    childName: "Neema A.",
+    title: "Sample Grade 5 Choir & Science Plan",
+    status: "in_review",
+    startDate: "2026-02-01",
+    targetDate: "2026-11-30",
+    socialWorkerName: "Sample Social Worker",
+    educationLevel: "Grade 5 (Sunray Primary)",
+    educationGoals: "Sample: science project completion.",
+    interventions: [],
+    createdAt: NOW,
+    updatedAt: NOW,
+    createdBy: "demo",
+  },
+];
+
+export const DEMO_MOCK_MEDICAL_RECORDS: MedicalRecord[] = [
+  {
+    id: "demo-med-01",
+    childId: "demo-child-01",
+    childName: "Baraka J.",
+    visitDate: "2026-07-15",
+    facilityName: "Sample Health Centre",
+    attendingDoctor: "Sample Clinician",
+    reason: "Sample routine checkup",
+    diagnosis: "Sample: good general health",
+    temperature: 36.6,
+    weight: 29.5,
+    height: 132,
+    status: "recovered",
+    notes: "Sample record for preview.",
+    createdAt: NOW,
+    createdBy: "demo",
+  },
+  {
+    id: "demo-med-02",
+    childId: "demo-child-05",
+    childName: "Baby Zawadi M.",
+    visitDate: "2026-07-20",
+    facilityName: "Sample Pediatric Clinic",
+    attendingDoctor: "Sample Clinician",
+    reason: "Sample well-child checkup",
+    diagnosis: "Sample: thriving infant",
+    temperature: 36.8,
+    weight: 7.8,
+    height: 67,
+    status: "recovered",
+    notes: "Sample record for preview.",
+    createdAt: NOW,
+    createdBy: "demo",
+  },
+];
+
+export const DEMO_MOCK_STOCK: ConsumableItem[] = [
+  { id: "demo-stock-01", name: "Rice (Sample)", swahiliName: "Mchele", category: "food_kitchen", quantity: 250, unit: "kg", minThreshold: 80, location: "Sample Pantry A", status: "in_stock", notes: "Sample for preview.", createdAt: NOW, updatedAt: NOW },
+  { id: "demo-stock-02", name: "Maize Flour (Sample)", swahiliName: "Unga", category: "food_kitchen", quantity: 320, unit: "kg", minThreshold: 100, location: "Sample Pantry B", status: "in_stock", notes: "Sample for preview.", createdAt: NOW, updatedAt: NOW },
+  { id: "demo-stock-03", name: "Table Salt (Sample)", swahiliName: "Chumvi", category: "food_kitchen", quantity: 8, unit: "kg", minThreshold: 20, location: "Sample Shelf 1", status: "low_stock", notes: "Sample low stock.", createdAt: NOW, updatedAt: NOW },
+  { id: "demo-stock-04", name: "Cooking Oil (Sample)", swahiliName: "Mafuta", category: "food_kitchen", quantity: 85, unit: "litres", minThreshold: 30, location: "Sample Store 2", status: "in_stock", notes: "Sample for preview.", createdAt: NOW, updatedAt: NOW },
+  { id: "demo-stock-05", name: "Baby Diapers (Sample)", swahiliName: "Nepesi", category: "hygiene_cleaning", quantity: 210, unit: "pieces", minThreshold: 60, location: "Sample Nursery Shelf", status: "in_stock", notes: "Sample for preview.", createdAt: NOW, updatedAt: NOW },
+  { id: "demo-stock-06", name: "Exercise Books (Sample)", swahiliName: "Daftari", category: "school_stationery", quantity: 280, unit: "pieces", minThreshold: 50, location: "Sample Edu Store", status: "in_stock", notes: "Sample for preview.", createdAt: NOW, updatedAt: NOW },
+];
+
+export const DEMO_MOCK_VISITOR_LOGS: SocialVisitorLog[] = [
+  {
+    id: "demo-visit-01",
+    childId: "demo-child-01",
+    childName: "Baraka J.",
+    visitorName: "Sample Guardian",
+    relationship: "Guardian (Sample)",
+    visitDate: "2026-08-10T10:00",
+    durationMinutes: 45,
+    isSupervised: true,
+    supervisedByStaffName: "Sample Social Worker",
+    purpose: "Sample family bonding visit",
+    socialWorkerObservations: "Sample observation for preview.",
+    createdAt: NOW,
+    loggedBy: "demo",
+    loggedByName: "Sample Social Worker",
+  },
+];

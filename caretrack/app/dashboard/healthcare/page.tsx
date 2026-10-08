@@ -29,9 +29,12 @@ import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
 import { ROUTES } from "@/constants";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAuthContext } from "@/context/AuthContext";
+import DemoReadOnlyNotice from "@/components/demo/DemoReadOnlyNotice";
 
 export default function HealthcarePage() {
   const { t, isSwahili } = useLanguage();
+  const { isDemo } = useAuthContext();
   const [records, setRecords] = useState<MedicalRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -39,6 +42,12 @@ export default function HealthcarePage() {
   const loadData = async () => {
     setLoading(true);
     try {
+      // Guest preview: static sample records, never Firestore.
+      if (isDemo) {
+        const { DEMO_MOCK_MEDICAL_RECORDS } = await import("@/lib/demo/mockExtra");
+        setRecords(DEMO_MOCK_MEDICAL_RECORDS);
+        return;
+      }
       const recs = await getMedicalRecords(undefined, 200);
       setRecords(recs);
     } catch {
@@ -50,7 +59,8 @@ export default function HealthcarePage() {
 
   useEffect(() => {
     loadData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDemo]);
 
   const filteredRecords = records.filter((r) => {
     return (
@@ -66,6 +76,7 @@ export default function HealthcarePage() {
 
   return (
     <div className="space-y-6 animate-fade-in-down">
+      {isDemo && <DemoReadOnlyNotice />}
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

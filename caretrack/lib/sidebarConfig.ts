@@ -217,6 +217,30 @@ export function resolveVisibleNavItems(
   settings: SidebarSettings | null | undefined
 ): Array<NavModuleDefinition & { badgeText?: string }> {
   const currentRole: UserRole = userRole || "assistant";
+
+  // Guest preview: fixed safe set — never show accounts, audit, export,
+  // settings writes, or sync internals, regardless of stored settings.
+  if (currentRole === "viewer") {
+    const VIEWER_SAFE = new Set([
+      "dashboard",
+      "children",
+      "staff",
+      "healthcare",
+      "care_plans",
+      "social_work",
+      "field_work",
+      "stock",
+      "analytics",
+      "reports",
+    ]);
+    return ALL_NAV_MODULES.filter((mod) => VIEWER_SAFE.has(mod.id)).map(
+      (mod) => ({
+        ...mod,
+        badgeText: mod.defaultBadge,
+      })
+    );
+  }
+
   const modulesMap = settings?.modules || DEFAULT_SIDEBAR_SETTINGS.modules || {};
 
   return ALL_NAV_MODULES.filter((mod) => {

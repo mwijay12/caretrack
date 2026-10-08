@@ -41,9 +41,12 @@ import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
 import { useRole } from "@/hooks/useRole";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAuthContext } from "@/context/AuthContext";
+import DemoReadOnlyNotice from "@/components/demo/DemoReadOnlyNotice";
 
 export default function StockPage() {
   const { can } = useRole();
+  const { isDemo } = useAuthContext();
   const { t, isSwahili } = useLanguage();
 
   const [items, setItems] = useState<ConsumableItem[]>([]);
@@ -62,6 +65,13 @@ export default function StockPage() {
   const loadStockData = async () => {
     setLoading(true);
     try {
+      // Guest preview: static sample pantry, never Firestore.
+      if (isDemo) {
+        const { DEMO_MOCK_STOCK } = await import("@/lib/demo/mockExtra");
+        setItems(DEMO_MOCK_STOCK);
+        setTransactions([]);
+        return;
+      }
       const [itemsData, txData] = await Promise.all([
         getConsumableItems(),
         getStockTransactions(undefined, 50),
@@ -77,7 +87,8 @@ export default function StockPage() {
 
   useEffect(() => {
     loadStockData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDemo]);
 
   const filteredItems = items.filter((item) => {
     const matchesQuery =
@@ -105,6 +116,7 @@ export default function StockPage() {
 
   return (
     <div className="space-y-6 animate-fade-in-down">
+      {isDemo && <DemoReadOnlyNotice />}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

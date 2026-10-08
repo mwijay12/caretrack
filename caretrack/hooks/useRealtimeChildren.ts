@@ -27,7 +27,7 @@ export interface UseRealtimeChildrenReturn {
 }
 
 export function useRealtimeChildren(): UseRealtimeChildrenReturn {
-  const { user } = useAuthContext();
+  const { user, isDemo } = useAuthContext();
   const [allChildren, setAllChildren] = useState<Child[]>([]);
   const [loading, setLoading] = useState(true);
   const [initialLoad, setInitialLoad] = useState(true);
@@ -35,6 +35,19 @@ export function useRealtimeChildren(): UseRealtimeChildrenReturn {
   const [fromCache, setFromCache] = useState(false);
 
   useEffect(() => {
+    // Guest preview: serve static sample data, never touch Firestore
+    // (demo has no Firebase Auth session, so all real queries would 403).
+    if (isDemo) {
+      import("@/lib/demo/mockData").then(({ DEMO_MOCK_CHILDREN }) => {
+        setAllChildren(DEMO_MOCK_CHILDREN);
+        setFromCache(false);
+        setError(null);
+        setLoading(false);
+        setInitialLoad(false);
+      });
+      return;
+    }
+
     if (!user) {
       setLoading(false);
       setInitialLoad(false);
@@ -81,7 +94,7 @@ export function useRealtimeChildren(): UseRealtimeChildrenReturn {
     );
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, isDemo]);
 
   const {
     filters,

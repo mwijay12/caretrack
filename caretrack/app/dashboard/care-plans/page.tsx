@@ -35,9 +35,12 @@ import { toast } from "sonner";
 import { ROUTES } from "@/constants";
 import { useRole } from "@/hooks/useRole";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAuthContext } from "@/context/AuthContext";
+import DemoReadOnlyNotice from "@/components/demo/DemoReadOnlyNotice";
 
 export default function CarePlansPage() {
   const { can } = useRole();
+  const { isDemo } = useAuthContext();
   const { t, isSwahili, language } = useLanguage();
   const [plans, setPlans] = useState<CarePlan[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,6 +57,12 @@ export default function CarePlansPage() {
   const loadPlans = async () => {
     setLoading(true);
     try {
+      // Guest preview: static sample plans, never Firestore.
+      if (isDemo) {
+        const { DEMO_MOCK_CARE_PLANS } = await import("@/lib/demo/mockExtra");
+        setPlans(DEMO_MOCK_CARE_PLANS);
+        return;
+      }
       const data = await getAllCarePlans();
       setPlans(data);
     } catch {
@@ -65,9 +74,15 @@ export default function CarePlansPage() {
 
   useEffect(() => {
     loadPlans();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDemo]);
 
   const handleStatusChange = async (planId: string, nextStatus: CarePlanStatus) => {
+    if (isDemo) {
+      const { blockDemoAction } = await import("@/lib/demo/guard");
+      blockDemoAction(true);
+      return;
+    }
     try {
       await updateCarePlan(planId, { status: nextStatus });
       setPlans((prev) =>
@@ -96,6 +111,7 @@ export default function CarePlansPage() {
 
   return (
     <div className="space-y-6 animate-fade-in-down">
+      {isDemo && <DemoReadOnlyNotice />}
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

@@ -30,7 +30,7 @@ export interface UseAlertsReturn {
 }
 
 export function useAlerts(): UseAlertsReturn {
-  const { user, isManager } = useAuthContext();
+  const { user, isManager, isDemo } = useAuthContext();
 
   const [children, setChildren] = useState<Child[]>([]);
   const [staff, setStaff] = useState<StaffProfile[]>([]);
@@ -48,6 +48,25 @@ export function useAlerts(): UseAlertsReturn {
 
   const fetchData = useCallback(async () => {
     if (!user) return;
+
+    // Guest preview: compute alerts from static sample data, never Firestore.
+    if (isDemo) {
+      try {
+        setLoading(true);
+        setError(null);
+        const { DEMO_MOCK_CHILDREN, DEMO_MOCK_STAFF } = await import("@/lib/demo/mockData");
+        setChildren(DEMO_MOCK_CHILDREN);
+        setStaff(DEMO_MOCK_STAFF);
+        setReports([]);
+      } catch {
+        setChildren([]);
+        setStaff([]);
+        setReports([]);
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     try {
       setLoading(true);
@@ -87,7 +106,7 @@ export function useAlerts(): UseAlertsReturn {
     } finally {
       setLoading(false);
     }
-  }, [user, isManager, refreshTrigger]);
+  }, [user, isManager, isDemo, refreshTrigger]);
 
   useEffect(() => {
     fetchData();

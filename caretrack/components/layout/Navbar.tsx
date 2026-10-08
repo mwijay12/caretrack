@@ -22,8 +22,7 @@ import { getInitials } from "@/lib/utils";
 import NotificationBell from "@/components/alerts/NotificationBell";
 import SearchInput from "@/components/search/SearchInput";
 import SearchPalette from "@/components/search/SearchPalette";
-import FirestoreSyncIndicator from "@/components/ui/FirestoreSyncIndicator";
-import SyncHealthBadge from "@/components/offline/SyncHealthBadge";
+import OfflineSyncQuickPill from "@/components/offline/OfflineSyncQuickPill";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { useLanguage } from "@/context/LanguageContext";
 import { ROUTES } from "@/constants";
@@ -34,14 +33,18 @@ interface NavbarProps {
 
 export default function Navbar({ onMenuClick }: NavbarProps) {
   const router = useRouter();
-  const { user, profile, isManager, isSocialWorker, loading } = useAuthContext();
+  const { user, profile, isManager, isSocialWorker, loading, isDemo, exitDemoMode } = useAuthContext();
   const { settings } = useCenterSettings();
   const { setIsOpen: setOpenSearch } = useGlobalSearch();
   const { t } = useLanguage();
 
   const handleLogout = async () => {
     clearSessionCookie();
-    await signOut();
+    if (isDemo) {
+      exitDemoMode();
+    } else {
+      await signOut();
+    }
     router.replace(ROUTES.LOGIN);
   };
 
@@ -51,12 +54,16 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   const initials = getInitials(displayName);
   const userPhoto = profile?.photoURL || user?.photoURL || "";
 
-  const roleLabel = isManager
+  const roleLabel = isDemo
+    ? "Guest Preview"
+    : isManager
     ? t("role_manager", "Manager")
     : isSocialWorker
     ? t("role_social_worker", "Social Worker")
     : t("role_assistant", "Staff");
-  const roleBadgeClass = isManager
+  const roleBadgeClass = isDemo
+    ? "bg-emerald-100 text-emerald-700 border-emerald-200"
+    : isManager
     ? "bg-purple-100 text-purple-700 border-purple-200"
     : isSocialWorker
     ? "bg-blue-100 text-blue-700 border-blue-200"
@@ -114,21 +121,16 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           <Search className="w-4 h-4 text-slate-600" />
         </button>
 
-        {/* Sync Health Badge */}
-        <div className="hidden md:inline-flex">
-          <SyncHealthBadge />
-        </div>
-
-        {/* Firestore Sync Indicator */}
-        <div className="hidden sm:inline-flex">
-          <FirestoreSyncIndicator />
+        {/* Universal Offline & Sync Status Quick Pill */}
+        <div className="inline-flex">
+          <OfflineSyncQuickPill />
         </div>
 
         {/* Language Switcher (Instant Toggle/Dropdown) */}
         <LanguageSwitcher />
 
-        {/* Real-time Notification Bell */}
-        <NotificationBell />
+        {/* Real-time Notification Bell — hidden in guest preview */}
+        {!isDemo && <NotificationBell />}
 
         {/* User Dropdown Profile */}
         {!loading && (
@@ -170,7 +172,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                     className={`text-[10px] font-semibold w-fit mt-1 ${roleBadgeClass}`}
                   >
                     <Shield className="w-2.5 h-2.5 mr-1" />
-                    {roleLabel} &bull; Firebase Verified
+                    {roleLabel} {isDemo ? "• Read Only" : "• Firebase Verified"}
                   </Badge>
                 </div>
               </DropdownMenuLabel>
@@ -192,7 +194,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                 className="cursor-pointer text-xs font-medium text-red-600 focus:text-red-700 focus:bg-red-50"
               >
                 <LogOut className="w-4 h-4 mr-2" />
-                {t("nav_logout", "Log out of System")}
+                {isDemo ? "Toka Guest Preview" : t("nav_logout", "Log out of System")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

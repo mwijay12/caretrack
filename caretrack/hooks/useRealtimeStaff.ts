@@ -27,7 +27,7 @@ export interface UseRealtimeStaffReturn {
 }
 
 export function useRealtimeStaff(): UseRealtimeStaffReturn {
-  const { user } = useAuthContext();
+  const { user, isDemo } = useAuthContext();
   const [allStaff, setAllStaff] = useState<StaffProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [initialLoad, setInitialLoad] = useState(true);
@@ -35,6 +35,18 @@ export function useRealtimeStaff(): UseRealtimeStaffReturn {
   const [fromCache, setFromCache] = useState(false);
 
   useEffect(() => {
+    // Guest preview: static sample staff, no Firestore.
+    if (isDemo) {
+      import("@/lib/demo/mockData").then(({ DEMO_MOCK_STAFF }) => {
+        setAllStaff(DEMO_MOCK_STAFF);
+        setFromCache(false);
+        setError(null);
+        setLoading(false);
+        setInitialLoad(false);
+      });
+      return;
+    }
+
     if (!user) {
       setLoading(false);
       setInitialLoad(false);
@@ -74,7 +86,7 @@ export function useRealtimeStaff(): UseRealtimeStaffReturn {
     );
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, isDemo]);
 
   const {
     filters,

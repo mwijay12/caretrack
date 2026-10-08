@@ -35,7 +35,7 @@ function AccessAlertHandler() {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuthContext();
+  const { user, isDemo } = useAuthContext();
   const dashboardStats = useDashboardStats();
   const { allChildren, initialLoad: childrenLoading } = useRealtimeChildren();
   const [seeding, setSeeding] = useState(false);
@@ -43,6 +43,11 @@ export default function DashboardPage() {
   const loading = dashboardStats.loading && childrenLoading;
 
   const handleSeedDatabase = async () => {
+    if (isDemo) {
+      const { blockDemoAction } = await import("@/lib/demo/guard");
+      blockDemoAction(true);
+      return;
+    }
     setSeeding(true);
     const toastId = toast.loading("Populating Firestore database with demo collections...");
     try {
@@ -107,8 +112,8 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* Database Empty Banner */}
-      {isDatabaseEmpty && (
+      {/* Database Empty Banner — never in guest preview (read-only mock) */}
+      {isDatabaseEmpty && !isDemo && (
         <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 rounded-xl p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 animate-fade-in-down">
           <div className="flex items-start gap-3.5">
             <div className="p-3 bg-blue-600 text-white rounded-xl shadow-sm">

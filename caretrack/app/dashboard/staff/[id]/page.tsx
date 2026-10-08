@@ -17,11 +17,13 @@ import StaffProfileSkeleton from "@/components/staff/StaffProfileSkeleton";
 import { getStaffById } from "@/lib/firebase/staff";
 import { StaffProfile } from "@/types";
 import { ROUTES } from "@/constants";
+import { useAuthContext } from "@/context/AuthContext";
 
 export default function StaffProfilePage() {
   const params = useParams();
   const router = useRouter();
   const staffId = params.id as string;
+  const { isDemo } = useAuthContext();
 
   const [staff, setStaff] = useState<StaffProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,6 +40,13 @@ export default function StaffProfilePage() {
 
       try {
         setLoading(true);
+        // Guest preview: static sample staff, never Firestore.
+        if (isDemo) {
+          const { DEMO_MOCK_STAFF } = await import("@/lib/demo/mockData");
+          const found = DEMO_MOCK_STAFF.find((s) => s.id === staffId) || DEMO_MOCK_STAFF[0];
+          setStaff(found);
+          return;
+        }
         const data = await getStaffById(staffId);
 
         if (!data) {
@@ -56,7 +65,7 @@ export default function StaffProfilePage() {
     }
 
     fetchStaff();
-  }, [staffId]);
+  }, [staffId, isDemo]);
 
   // ── Loading state ──────────────────────────────────────────
   if (loading) {

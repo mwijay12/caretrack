@@ -12,6 +12,7 @@ interface UseRoleReturn {
   isManager: boolean;
   isSocialWorker: boolean;
   isAssistant: boolean;
+  isViewer: boolean;
   loading: boolean;
   can: (permission: Permission) => boolean;
   hasAccess: (requiredRole: UserRole) => boolean;
@@ -20,14 +21,19 @@ interface UseRoleReturn {
 export function useRole(): UseRoleReturn {
   const { role, isManager, isSocialWorker, isAssistant, loading } =
     useAuthContext();
+  const isViewer = role === "viewer";
 
   const can = (permission: Permission): boolean => {
     return hasPermission(role, permission);
   };
 
   const hasAccess = (requiredRole: UserRole): boolean => {
+    if (requiredRole === "viewer") {
+      return true;
+    }
     if (requiredRole === "assistant") {
-      return isManager || isSocialWorker || isAssistant;
+      // Viewer may preview read-only pages gated at assistant level.
+      return isManager || isSocialWorker || isAssistant || isViewer;
     }
     if (requiredRole === "social_worker") {
       return isManager || isSocialWorker;
@@ -43,6 +49,7 @@ export function useRole(): UseRoleReturn {
     isManager,
     isSocialWorker,
     isAssistant,
+    isViewer,
     loading,
     can,
     hasAccess,

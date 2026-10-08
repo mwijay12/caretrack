@@ -323,7 +323,7 @@ export default function CreateAccountDialog({
                 <Select
                   defaultValue="assistant"
                   onValueChange={(val) =>
-                    setValue("role", val as UserRole, {
+                    setValue("role", val as Exclude<UserRole, "viewer">, {
                       shouldValidate: true,
                     })
                   }

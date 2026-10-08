@@ -81,7 +81,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 
 export default function SocialWorkDashboardPage() {
-  const { user, profile } = useAuthContext();
+  const { user, profile, isDemo } = useAuthContext();
   const { can } = useRole();
   const { t, isSwahili } = useLanguage();
 
@@ -110,6 +110,19 @@ export default function SocialWorkDashboardPage() {
     async function loadData() {
       setLoading(true);
       try {
+        // Guest preview: static sample data, never Firestore.
+        if (isDemo) {
+          const [{ DEMO_MOCK_CHILDREN }, { DEMO_MOCK_VISITOR_LOGS }] = await Promise.all([
+            import("@/lib/demo/mockData"),
+            import("@/lib/demo/mockExtra"),
+          ]);
+          setChildren(DEMO_MOCK_CHILDREN);
+          setVisitorLogs(DEMO_MOCK_VISITOR_LOGS);
+          if (DEMO_MOCK_CHILDREN.length > 0) {
+            setSelectedChildId(DEMO_MOCK_CHILDREN[0].id);
+          }
+          return;
+        }
         const [cList, vList] = await Promise.all([
           getChildren(),
           getVisitorLogs(),
@@ -126,10 +139,16 @@ export default function SocialWorkDashboardPage() {
       }
     }
     loadData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDemo]);
 
   const handleCreateVisitorLog = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isDemo) {
+      const { blockDemoAction } = await import("@/lib/demo/guard");
+      blockDemoAction(true);
+      return;
+    }
     if (!visitorName.trim()) {
       toast.error(isSwahili ? "Tafadhali weka jina la mgeni." : "Please enter the visitor's name.");
       return;
@@ -183,6 +202,11 @@ export default function SocialWorkDashboardPage() {
   };
 
   const handleDeleteVisitorLog = async (id: string) => {
+    if (isDemo) {
+      const { blockDemoAction } = await import("@/lib/demo/guard");
+      blockDemoAction(true);
+      return;
+    }
     const confirmMsg = isSwahili
       ? "Una uhakika unataka kufuta kumbukumbu hii ya mgeni?"
       : "Are you sure you want to delete this visitor log?";
@@ -211,6 +235,13 @@ export default function SocialWorkDashboardPage() {
 
   return (
     <div className="space-y-6 animate-fade-in-down">
+      {isDemo && (
+        <div className="mb-1 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5">
+          <p className="text-xs text-emerald-900 leading-relaxed">
+            Guest Preview — unaona sampuli (read-only). Kuongeza, kuhariri na kufuta kumefungwa kwa wageni.
+          </p>
+        </div>
+      )}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

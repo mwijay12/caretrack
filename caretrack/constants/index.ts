@@ -5,6 +5,7 @@ export const ROLES = {
   MANAGER: "manager",
   SOCIAL_WORKER: "social_worker",
   ASSISTANT: "assistant",
+  VIEWER: "viewer",
 } as const;
 
 export const ROUTES = {

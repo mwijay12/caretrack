@@ -14,6 +14,7 @@ import { useAuthContext } from "@/context/AuthContext";
 import { signIn, signInWithGoogle } from "@/lib/firebase/auth";
 import { setSessionCookie } from "@/lib/cookies";
 import { APP_NAME, ROUTES } from "@/constants";
+import { DEMO_ENABLED } from "@/lib/demo/config";
 import { cn } from "@/lib/utils";
 
 // ─── Validation Schema ─────────────────────────────────────────────────────────
@@ -36,7 +37,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isAuthenticated, loading } = useAuthContext();
+  const { isAuthenticated, loading, enterDemoMode } = useAuthContext();
 
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -316,7 +317,7 @@ function LoginFormContent() {
               variant="outline"
               onClick={handleGoogleSignIn}
               disabled={isSubmitting}
-              className="w-full h-11 font-medium border-gray-300 hover:bg-gray-50 flex items-center justify-center gap-3 transition-colors"
+              className="w-full h-11 font-medium border-slate-300 hover:bg-slate-50 flex items-center justify-center gap-3 transition-colors text-slate-800"
             >
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                 <path
@@ -336,14 +337,37 @@ function LoginFormContent() {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <span>Sign in with Google</span>
+              <span>Ingia na Google (Instant Evaluation)</span>
             </Button>
+            <p className="text-[11px] text-center text-slate-500 mt-1.5">
+              Akaunti za nje huingia salama katika Demo & Promo Mode bila kuathiri data za uzalishaji.
+            </p>
+
+            {/* Instant Demo / Live Preview Mode — read-only guest preview */}
+            {DEMO_ENABLED && (
+              <div className="mt-4 pt-4 border-t border-dashed border-slate-200">
+                <Button
+                  type="button"
+                  onClick={() => {
+                    enterDemoMode("viewer");
+                    router.replace(redirectTo);
+                  }}
+                  disabled={isSubmitting}
+                  className="w-full h-11 font-semibold bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center gap-2 shadow-xs transition-all"
+                >
+                  <span>✨ Jaribu Mfumo Bila Akaunti (Guest Preview)</span>
+                </Button>
+                <p className="text-[11px] text-center text-slate-500 mt-1.5">
+                  Tazama sampuli za mfumo mara moja kama mgeni bila kujisajili.
+                </p>
+              </div>
+            )}
 
             {/* Footer note */}
-            <div className="mt-6 pt-5 border-t">
+            <div className="mt-4 pt-4 border-t">
               <p className="text-xs text-center text-muted-foreground">
-                Don&apos;t have an account? Contact your center manager to create
-                one for you.
+                Don&apos;t have an account? Contact your center manager
+                {DEMO_ENABLED ? " or use Guest Preview above." : "."}
               </p>
             </div>
           </CardContent>

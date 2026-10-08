@@ -27,7 +27,7 @@ export interface DashboardStats {
 }
 
 export function useDashboardStats(): DashboardStats {
-  const { user } = useAuthContext();
+  const { user, isDemo } = useAuthContext();
   const [children, setChildren] = useState<Child[]>([]);
   const [staff, setStaff] = useState<StaffProfile[]>([]);
   const [childrenLoading, setChildrenLoading] = useState(true);
@@ -35,8 +35,27 @@ export function useDashboardStats(): DashboardStats {
   const [error, setError] = useState<string | null>(null);
   const [fromCache, setFromCache] = useState(false);
 
+  // Guest preview: use static sample data, no Firestore listeners.
+  useEffect(() => {
+    if (!isDemo) return;
+    let cancelled = false;
+    import("@/lib/demo/mockData").then(({ DEMO_MOCK_CHILDREN, DEMO_MOCK_STAFF }) => {
+      if (cancelled) return;
+      setChildren(DEMO_MOCK_CHILDREN);
+      setStaff(DEMO_MOCK_STAFF);
+      setChildrenLoading(false);
+      setStaffLoading(false);
+      setFromCache(false);
+      setError(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDemo]);
+
   // Real-time children listener
   useEffect(() => {
+    if (isDemo) return;
     if (!user) {
       setChildrenLoading(false);
       return;
@@ -65,10 +84,11 @@ export function useDashboardStats(): DashboardStats {
     );
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, isDemo]);
 
   // Real-time staff listener
   useEffect(() => {
+    if (isDemo) return;
     if (!user) {
       setStaffLoading(false);
       return;
@@ -95,7 +115,7 @@ export function useDashboardStats(): DashboardStats {
     );
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, isDemo]);
 
   const stats = useMemo(() => {
     const today = startOfDay(new Date());
