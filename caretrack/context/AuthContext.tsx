@@ -14,7 +14,12 @@ import { onAuthChange, getUserRole } from "@/lib/firebase/auth";
 import { syncUserProfile, getUserProfile } from "@/lib/firebase/firestore";
 import { setSessionCookie, clearSessionCookie } from "@/lib/cookies";
 import { UserProfile, UserRole } from "@/types";
-import { DEMO_ENABLED, DEMO_ROLE_KEY, DEMO_STORAGE_KEY } from "@/lib/demo/config";
+import {
+  DEMO_ENABLED,
+  DEMO_ROLE_KEY,
+  DEMO_STORAGE_KEY,
+  DEMO_USER_TYPE_KEY,
+} from "@/lib/demo/config";
 
 // ─── Context Shape ─────────────────────────────────────────────────────────────
 
@@ -71,11 +76,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsDemo(true);
     setIsGoogleEvaluator(false);
     setRole(demoRole);
-    setSessionCookie(demoRole);
+    try {
+      setSessionCookie(demoRole);
+    } catch {
+      // cookies (js-cookie) only work in browser — ignore on server
+    }
     if (typeof window !== "undefined") {
-      localStorage.setItem(DEMO_STORAGE_KEY, "true");
-      localStorage.setItem(DEMO_ROLE_KEY, demoRole);
-      localStorage.removeItem(DEMO_USER_TYPE_KEY);
+      try {
+        localStorage.setItem(DEMO_STORAGE_KEY, "true");
+        localStorage.setItem(DEMO_ROLE_KEY, demoRole);
+        // Explicit guest marker so a signed-out Google evaluator
+        // demo is never mistaken for a guest preview on next load.
+        localStorage.setItem(DEMO_USER_TYPE_KEY, "guest");
+      } catch {
+        // private-mode storage may throw — demo still works in-memory
+      }
     }
     const mockProfile: UserProfile = {
       uid: "demo_guest",
@@ -94,15 +109,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } as unknown as User);
   }, []);
 
-  const switchDemoRole = useCallback((newRole: UserRole) => {
-    if (!isDemo) return;
-    setRole(newRole);
-    setSessionCookie(newRole);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(DEMO_ROLE_KEY, newRole);
-    }
-    setProfile((prev) => (prev ? { ...prev, role: newRole } : prev));
-  }, [isDemo]);
+  const switchDemoRole = useCallback(
+    (newRole: UserRole) => {
+      if (!isDemo) return;
+      setRole(newRole);
+      try {
+        setSessionCookie(newRole);
+      } catch {
+        // ignore server-side cookie errors
+      }
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(DEMO_ROLE_KEY, newRole);
+        } catch {
+          // ignore storage errors
+        }
+      }
+      setProfile((prev) => (prev ? { ...prev, role: newRole } : prev));
+    },
+    [isDemo]
+  );
 
   const exitDemoMode = useCallback(async () => {
     setIsDemo(false);
@@ -110,11 +136,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setProfile(null);
     setRole(null);
-    clearSessionCookie();
+    try {
+      clearSessionCookie();
+    } catch {
+      // ignore server-side cookie errors
+    }
     if (typeof window !== "undefined") {
-      localStorage.removeItem(DEMO_STORAGE_KEY);
-      localStorage.removeItem(DEMO_ROLE_KEY);
-      localStorage.removeItem(DEMO_USER_TYPE_KEY);
+      try {
+        localStorage.removeItem(DEMO_STORAGE_KEY);
+        localStorage.removeItem(DEMO_ROLE_KEY);
+        localStorage.removeItem(DEMO_USER_TYPE_KEY);
+      } catch {
+        // ignore storage errors
+      }
     }
     try {
       const { signOut } = await import("@/lib/firebase/auth");
@@ -140,18 +174,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isDemo, isGoogleEvaluator]);
 
   useEffect(() => {
-    // Check if guest preview was persisted
-    const storedDemo = typeof window !== "undefined" ? localStorage.getItem(DEMO_STORAGE_KEY) : null;
-    const storedUserType = typeof window !== "undefined" ? localStorage.getItem(DEMO_USER_TYPE_KEY) : null;
-    const storedRole = (typeof window !== "undefined" ? localStorage.getItem(DEMO_ROLE_KEY) : null) as UserRole | null;
+    // Read persisted demo state synchronously for instant UI,
+    // but ALWAYS subscribe to Firebase so Google sign-in works
+    // even when a guest preview was stored before.
+    const readStoredDemo = () => {
+      if (typeof window === "undefined")
+        return { storedDemo: null, storedUserType: null, storedRole: null } as {
+          storedDemo: string | null;
+          storedUserType: string | null;
+          storedRole: UserRole | null;
+        };
+      try {
+        return {
+          storedDemo: localStorage.getItem(DEMO_STORAGE_KEY),
+          storedUserType: localStorage.getItem(DEMO_USER_TYPE_KEY),
+          storedRole: localStorage.getItem(DEMO_ROLE_KEY) as UserRole | null,
+        };
+      } catch {
+        return { storedDemo: null, storedUserType: null, storedRole: null };
+      }
+    };
 
-    if (storedDemo === "true" && storedUserType !== "google_evaluator") {
-      enterDemoMode(storedRole || "viewer");
-      setLoading(false);
-      return;
+    const initial = readStoredDemo();
+    // Optimistic guest restore (no Firebase user yet). The live
+    // onAuthChange below will correct this if a real user is signed in.
+    if (initial.storedDemo === "true" && initial.storedUserType !== "google_evaluator") {
+      enterDemoMode(initial.storedRole || "viewer");
     }
 
+    const clearDemoStorage = () => {
+      if (typeof window === "undefined") return;
+      try {
+        localStorage.removeItem(DEMO_STORAGE_KEY);
+        localStorage.removeItem(DEMO_ROLE_KEY);
+        localStorage.removeItem(DEMO_USER_TYPE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+    };
+
     const unsubscribe = onAuthChange(async (firebaseUser) => {
+      const { storedRole } = readStoredDemo();
       if (firebaseUser) {
         setUser(firebaseUser);
         try {
@@ -159,8 +222,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const userEmail = firebaseUser.email || "";
           const isAdmin = isAuthorizedProductionAdmin(userEmail);
 
-          // Check if there is an existing production profile in Firestore
-          const existingProfile = await getUserProfile(firebaseUser.uid);
+          // Check if there is an existing production profile in Firestore.
+          // A permission-denied / offline read must NOT lock staff out —
+          // fall back to claims instead of forcing demo mode.
+          let existingProfile: UserProfile | null = null;
+          try {
+            existingProfile = await getUserProfile(firebaseUser.uid);
+          } catch (profileErr) {
+            console.warn("Profile read warning (using claims fallback):", profileErr);
+          }
 
           if (isAdmin) {
             // Authorized Altraware Core Team / Center Owner — full production manager
@@ -168,12 +238,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setIsGoogleEvaluator(false);
             const userRole = (await getUserRole(firebaseUser)) || "manager";
             setRole(userRole);
-            setSessionCookie(userRole);
-            if (typeof window !== "undefined") {
-              localStorage.removeItem(DEMO_STORAGE_KEY);
-              localStorage.removeItem(DEMO_ROLE_KEY);
-              localStorage.removeItem(DEMO_USER_TYPE_KEY);
+            try {
+              setSessionCookie(userRole);
+            } catch {
+              // ignore server-side cookie errors
             }
+            clearDemoStorage();
 
             await syncUserProfile(firebaseUser.uid, {
               email: userEmail,
@@ -182,20 +252,111 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               photoURL: firebaseUser.photoURL || "",
             }).catch((err) => console.warn("Profile sync warning:", err));
 
-            const profileData = await getUserProfile(firebaseUser.uid);
-            setProfile(profileData);
-          } else if (existingProfile && existingProfile.isActive && existingProfile.role && existingProfile.role !== "viewer") {
+            try {
+              const profileData = await getUserProfile(firebaseUser.uid);
+              setProfile(profileData);
+            } catch (profileErr) {
+              console.warn("Profile re-read warning:", profileErr);
+            }
+          } else if (
+            existingProfile &&
+            existingProfile.isActive &&
+            existingProfile.role &&
+            existingProfile.role !== "viewer"
+          ) {
             // Recognized center staff member with active role assigned by manager
             setIsDemo(false);
             setIsGoogleEvaluator(false);
             setRole(existingProfile.role);
-            setSessionCookie(existingProfile.role);
-            if (typeof window !== "undefined") {
-              localStorage.removeItem(DEMO_STORAGE_KEY);
-              localStorage.removeItem(DEMO_ROLE_KEY);
-              localStorage.removeItem(DEMO_USER_TYPE_KEY);
+            try {
+              setSessionCookie(existingProfile.role);
+            } catch {
+              // ignore server-side cookie errors
             }
+            clearDemoStorage();
             setProfile(existingProfile);
+          } else if (existingProfile && existingProfile.role === "viewer") {
+            // Explicit viewer account created by manager — real login,
+            // same read-only permissions as demo but with a real session.
+            setIsDemo(false);
+            setIsGoogleEvaluator(false);
+            setRole("viewer");
+            try {
+              setSessionCookie("viewer");
+            } catch {
+              // ignore server-side cookie errors
+            }
+            clearDemoStorage();
+            setProfile(existingProfile);
+          } else if (!existingProfile) {
+            // No Firestore profile (new user OR transient read failure).
+            // If the token carries a real staff claim, honor it as a
+            // production login instead of forcing evaluator demo.
+            const claimRole = await getUserRole(firebaseUser);
+            if (
+              claimRole &&
+              (claimRole === "manager" ||
+                claimRole === "social_worker" ||
+                claimRole === "assistant")
+            ) {
+              setIsDemo(false);
+              setIsGoogleEvaluator(false);
+              setRole(claimRole);
+              try {
+                setSessionCookie(claimRole);
+              } catch {
+                // ignore server-side cookie errors
+              }
+              clearDemoStorage();
+              setProfile({
+                uid: firebaseUser.uid,
+                email: userEmail,
+                name:
+                  firebaseUser.displayName ||
+                  userEmail.split("@")[0] ||
+                  "Staff Member",
+                role: claimRole,
+                photoURL: firebaseUser.photoURL || "",
+                isActive: true,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              } as unknown as UserProfile);
+            } else {
+              // External user / Google evaluator entering the platform
+              // Safely assign Demo & Promo Showcase Mode!
+              const chosenRole = storedRole || "viewer";
+              setIsDemo(true);
+              setIsGoogleEvaluator(true);
+              setRole(chosenRole);
+              try {
+                setSessionCookie(chosenRole);
+              } catch {
+                // ignore server-side cookie errors
+              }
+
+              if (typeof window !== "undefined") {
+                try {
+                  localStorage.setItem(DEMO_STORAGE_KEY, "true");
+                  localStorage.setItem(DEMO_ROLE_KEY, chosenRole);
+                  localStorage.setItem(DEMO_USER_TYPE_KEY, "google_evaluator");
+                } catch {
+                  // ignore storage errors
+                }
+              }
+
+              // Create safe in-memory evaluator profile reflecting their Google identity
+              const evaluatorProfile: UserProfile = {
+                uid: firebaseUser.uid,
+                email: userEmail,
+                name: firebaseUser.displayName || userEmail.split("@")[0] || "Evaluator",
+                role: chosenRole,
+                photoURL: firebaseUser.photoURL || "",
+                isActive: true,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              } as unknown as UserProfile;
+              setProfile(evaluatorProfile);
+            }
           } else {
             // External user / Google evaluator entering the platform
             // Safely assign Demo & Promo Showcase Mode!
@@ -203,12 +364,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setIsDemo(true);
             setIsGoogleEvaluator(true);
             setRole(chosenRole);
-            setSessionCookie(chosenRole);
+            try {
+              setSessionCookie(chosenRole);
+            } catch {
+              // ignore server-side cookie errors
+            }
 
             if (typeof window !== "undefined") {
-              localStorage.setItem(DEMO_STORAGE_KEY, "true");
-              localStorage.setItem(DEMO_ROLE_KEY, chosenRole);
-              localStorage.setItem(DEMO_USER_TYPE_KEY, "google_evaluator");
+              try {
+                localStorage.setItem(DEMO_STORAGE_KEY, "true");
+                localStorage.setItem(DEMO_ROLE_KEY, chosenRole);
+                localStorage.setItem(DEMO_USER_TYPE_KEY, "google_evaluator");
+              } catch {
+                // ignore storage errors
+              }
             }
 
             // Create safe in-memory evaluator profile reflecting their Google identity
@@ -226,24 +395,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         } catch (error) {
           console.warn("Auth profile resolution warning:", error);
-          // Fallback to safe demo viewer
+          // Fallback to safe demo viewer (never lock the user on a spinner)
           setIsDemo(true);
           setIsGoogleEvaluator(true);
           setRole("viewer");
-          setSessionCookie("viewer");
+          try {
+            setSessionCookie("viewer");
+          } catch {
+            // ignore server-side cookie errors
+          }
+          setProfile((prev) =>
+            prev
+              ? prev
+              : ({
+                  uid: firebaseUser.uid,
+                  email: firebaseUser.email || "",
+                  name:
+                    firebaseUser.displayName ||
+                    (firebaseUser.email || "").split("@")[0] ||
+                    "Evaluator",
+                  role: "viewer",
+                  photoURL: firebaseUser.photoURL || "",
+                  isActive: true,
+                  createdAt: new Date().toISOString(),
+                  updatedAt: new Date().toISOString(),
+                } as unknown as UserProfile)
+          );
         }
       } else {
-        // Signed out
-        setUser(null);
-        setProfile(null);
-        setRole(null);
-        setIsDemo(false);
-        setIsGoogleEvaluator(false);
-        clearSessionCookie();
-        if (typeof window !== "undefined") {
-          localStorage.removeItem(DEMO_STORAGE_KEY);
-          localStorage.removeItem(DEMO_ROLE_KEY);
-          localStorage.removeItem(DEMO_USER_TYPE_KEY);
+        // No Firebase session — keep a persisted GUEST preview,
+        // but never keep a stale google_evaluator demo after sign-out.
+        const current = readStoredDemo();
+        if (current.storedDemo === "true" && current.storedUserType !== "google_evaluator") {
+          enterDemoMode(current.storedRole || "viewer");
+        } else {
+          setUser(null);
+          setProfile(null);
+          setRole(null);
+          setIsDemo(false);
+          setIsGoogleEvaluator(false);
+          try {
+            clearSessionCookie();
+          } catch {
+            // ignore server-side cookie errors
+          }
+          clearDemoStorage();
         }
       }
       setLoading(false);
