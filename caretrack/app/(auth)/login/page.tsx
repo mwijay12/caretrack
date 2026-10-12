@@ -41,6 +41,7 @@ function LoginFormContent() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [showGuestHint, setShowGuestHint] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
@@ -100,15 +101,28 @@ function LoginFormContent() {
   };
 
   // ── Submit Handler ─────────────────────────────────────────────
+  // Email + password works ONLY for accounts a manager already created.
+  // A random/guest email will always fail here — guests should use the
+  // Guest Preview button or Google sign-in instead (see hint below).
   const onSubmit = async (data: LoginFormValues) => {
     setIsSubmitting(true);
     setAuthError(null);
+    setShowGuestHint(false);
 
     try {
-      const { user, error } = await signIn(data.email, data.password);
+      const { user, error, code } = await signIn(data.email, data.password);
 
       if (error || !user) {
-        setAuthError(error || "Login failed. Please try again.");
+        const { isCredentialError } = await import("@/lib/firebase/auth");
+        if (isCredentialError(code)) {
+          setAuthError(
+            "Hakuna akaunti yenye email hii (au password si sahihi). Kama wewe ni mgeni, tumia Guest Preview hapo chini au Ingia na Google."
+          );
+          setShowGuestHint(true);
+        } else {
+          console.error("[Login] email sign-in error code:", code);
+          setAuthError(error || "Login failed. Please try again.");
+        }
         setIsSubmitting(false);
         return;
       }
@@ -133,11 +147,13 @@ function LoginFormContent() {
   const handleGoogleSignIn = async () => {
     setIsGoogleSubmitting(true);
     setAuthError(null);
+    setShowGuestHint(false);
 
     try {
-      const { user, error } = await signInWithGoogle();
+      const { user, error, code } = await signInWithGoogle();
 
       if (error || !user) {
+        console.error("[Login] Google sign-in error code:", code);
         setAuthError(error || "Google sign in failed. Please try again.");
         setIsGoogleSubmitting(false);
         return;
@@ -248,7 +264,19 @@ function LoginFormContent() {
               {authError && (
                 <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-lg">
                   <AlertCircle className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
-                  <p className="text-sm text-red-700">{authError}</p>
+                  <div>
+                    <p className="text-sm text-red-700">{authError}</p>
+                    {showGuestHint && (
+                      <p className="text-xs text-red-600 mt-1.5 leading-relaxed">
+                        Uko hapa kama mgeni? Bonyeza{" "}
+                        <span className="font-semibold">
+                          ✨ Jaribu Mfumo Bila Akaunti
+                        </span>{" "}
+                        hapo chini kuingia mara moja bila kujisajili — au
+                        tumia kitufe cha Google.
+                      </p>
+                    )}
+                  </div>
                 </div>
               )}
 

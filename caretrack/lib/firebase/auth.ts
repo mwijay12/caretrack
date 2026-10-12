@@ -11,7 +11,10 @@ import { auth } from "./config";
 import { UserRole } from "@/types";
 import { logLogin, logLogout } from "@/lib/audit/logger";
 
-// Sign in with email and password
+// Sign in with email and password.
+// NOTE: only accounts already created in Firebase Auth (by a manager)
+// can sign in here. Random/guest emails will always fail — guests must
+// use the Guest Preview button or Google sign-in instead.
 export async function signIn(email: string, password: string) {
   try {
     const userCredential = await signInWithEmailAndPassword(
@@ -22,10 +25,11 @@ export async function signIn(email: string, password: string) {
     const user = userCredential.user;
     const role = await getUserRole(user);
     logLogin(user.uid, user.displayName || user.email || "User", role || "assistant");
-    return { user, error: null };
+    return { user, error: null, code: null as string | null };
   } catch (error) {
     const errorCode = (error as { code?: string })?.code || "";
-    return { user: null, error: parseAuthError(errorCode) };
+    console.error("[Auth] email sign-in failed:", errorCode, error);
+    return { user: null, error: parseAuthError(errorCode), code: errorCode };
   }
 }
 
@@ -40,10 +44,11 @@ export async function signInWithGoogle() {
     const user = userCredential.user;
     const role = await getUserRole(user);
     logLogin(user.uid, user.displayName || user.email || "User", role || "viewer");
-    return { user, error: null };
+    return { user, error: null, code: null as string | null };
   } catch (error) {
     const errorCode = (error as { code?: string })?.code || "";
-    return { user: null, error: parseAuthError(errorCode) };
+    console.error("[Auth] Google sign-in failed:", errorCode, error);
+    return { user: null, error: parseAuthError(errorCode), code: errorCode };
   }
 }
 
@@ -103,8 +108,25 @@ export function parseAuthError(code: string): string {
     "auth/account-exists-with-different-credential": "This email is already registered with a different sign-in method. Use email & password instead.",
     "auth/popup-redirect-cancelled": "Sign-in was cancelled. Please try again.",
     "auth/redirect-cancelled-by-user": "Sign-in was cancelled. Please try again.",
+    "auth/operation-not-allowed": "This sign-in method is disabled. Contact your manager or use Guest Preview.",
+    "auth/web-storage-unsupported": "Browser storage is blocked (private mode?). Allow cookies/storage and try again.",
+    "auth/account-exists-with-different-credential": "This email is already registered with a different sign-in method. Use email & password instead.",
+    "auth/credential-already-in-use": "This credential is already linked to another account.",
+    "auth/requires-recent-login": "Please sign in again to continue.",
+    "auth/user-token-expired": "Session expired. Please sign in again.",
   };
   return errors[code] || "An unexpected error occurred. Please try again.";
+}
+
+// Error codes meaning "no such account / wrong password".
+// Callers use this to suggest Guest Preview or Google sign-in instead.
+export function isCredentialError(code: string | null | undefined): boolean {
+  return (
+    code === "auth/invalid-credential" ||
+    code === "auth/user-not-found" ||
+    code === "auth/wrong-password" ||
+    code === "auth/invalid-email"
+  );
 }
 
 // Subscribe to auth state changes
