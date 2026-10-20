@@ -2,18 +2,54 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // Helper functions
+    // ── Identity helpers ─────────────────────────────────────────────────────
+
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    function isManager() {
-      return isAuthenticated();
+    function callerEmail() {
+      return isAuthenticated() && request.auth.token.email != null
+        ? request.auth.token.email.lower()
+        : '';
     }
+
+    function isSuperAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.email_verified == true &&
+        (
+          callerEmail() == 'clemencengunda08@gmail.com' ||
+          callerEmail() == 'altrawaretechnology@gmail.com'
+        );
+    }
+
+    function callerRole() {
+      return isAuthenticated() ? request.auth.token.role : null;
+    }
+
+    function isManager() {
+      return isSuperAdmin() || callerRole() == 'manager';
+    }
+
+    function isStaff() {
+      return isManager() ||
+        callerRole() == 'social_worker' ||
+        callerRole() == 'assistant';
+    }
+
+    function canRead() {
+      return isAuthenticated() && (isStaff() || callerRole() == 'viewer');
+    }
+
+    function canWrite() {
+      return isAuthenticated() && isStaff();
+    }
+
+    // ── Validation helpers ───────────────────────────────────────────────────
 
     function isValidImage() {
       return request.resource.contentType.matches('image/.*') &&
-        request.resource.size < 5 * 1024 * 1024; // 5MB
+        request.resource.size < 5 * 1024 * 1024;
     }
 
     function isValidDocument() {
@@ -22,7 +58,7 @@ service firebase.storage {
         request.resource.contentType.matches('application/vnd.openxmlformats.*') ||
         request.resource.contentType.matches('application/msword') ||
         request.resource.contentType.matches('image/.*')
-      ) && request.resource.size < 10 * 1024 * 1024; // 10MB
+      ) && request.resource.size < 10 * 1024 * 1024;
     }
 
     function isValidExportFile() {
@@ -30,40 +66,57 @@ service firebase.storage {
         request.resource.contentType.matches('application/vnd.openxmlformats.*') ||
         request.resource.contentType.matches('application/pdf') ||
         request.resource.contentType.matches('text/csv')
-      ) && request.resource.size < 20 * 1024 * 1024; // 20MB
+      ) && request.resource.size < 20 * 1024 * 1024;
     }
 
-    // Children photos
+    // ── Children photos & documents ──────────────────────────────────────────
+
     match /children/photos/{allPaths=**} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow write: if canWrite() && isValidImage();
+      allow delete: if isManager();
     }
 
-    // Children documents
     match /children/documents/{allPaths=**} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow write: if canWrite() && isValidDocument();
+      allow delete: if isManager();
     }
 
-    // Staff photos
+    // ── Staff photos ─────────────────────────────────────────────────────────
+
     match /staff/photos/{allPaths=**} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow write: if isManager() && isValidImage();
+      allow delete: if isManager();
     }
 
-    // Report templates
+    // ── Report templates ─────────────────────────────────────────────────────
+
     match /reports/templates/{allPaths=**} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow write: if isManager() && isValidDocument();
+      allow delete: if isManager();
     }
 
-    // Generated reports
+    // ── Generated reports & exports ──────────────────────────────────────────
+
     match /reports/generated/{allPaths=**} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow write: if canWrite() && isValidExportFile();
+      allow delete: if isManager();
     }
 
-    // Settings logo
+    // ── Center logo ──────────────────────────────────────────────────────────
+
     match /settings/logo/{allPaths=**} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow write: if isManager() && isValidImage();
+      allow delete: if isManager();
     }
 
-    // Default catch-all deny
+    // ── Deny everything else ─────────────────────────────────────────────────
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

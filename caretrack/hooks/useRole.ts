@@ -19,11 +19,16 @@ interface UseRoleReturn {
 }
 
 export function useRole(): UseRoleReturn {
-  const { role, isManager, isSocialWorker, isAssistant, loading } =
+  const { role, isManager, isSocialWorker, isAssistant, isDemo, loading } =
     useAuthContext();
   const isViewer = role === "viewer";
 
   const can = (permission: Permission): boolean => {
+    // Demo/evaluator sessions are read-only even when previewing a
+    // manager or staff role in the UI.
+    if (isDemo && !permission.endsWith(":view")) {
+      return false;
+    }
     return hasPermission(role, permission);
   };
 

@@ -1,24 +1,71 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
+import { adminAuth } from "@/lib/firebase-admin/config";
+import { hasStaffAuthority } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
 
+const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY;
+const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET;
+
 cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "lzgseuwi",
-  api_key: process.env.CLOUDINARY_API_KEY || "724242336784578",
-  api_secret: process.env.CLOUDINARY_API_SECRET || "u8NI2dGK496b9FqptN6sDQq_3fM",
+  cloud_name: CLOUDINARY_CLOUD_NAME,
+  api_key: CLOUDINARY_API_KEY,
+  api_secret: CLOUDINARY_API_SECRET,
   secure: true,
 });
 
 export async function POST(req: NextRequest) {
   try {
+    // Uploads are privileged: require a valid Firebase ID token with a
+    // staff claim (or one of the protected super-admin emails).
+    const authHeader = req.headers.get("authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    let decodedToken;
+    try {
+      decodedToken = await adminAuth.verifyIdToken(authHeader.slice(7));
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid or expired authentication token." },
+        { status: 401 }
+      );
+    }
+
+    if (!hasStaffAuthority(decodedToken)) {
+      return NextResponse.json(
+        { error: "Uploads are restricted to staff accounts." },
+        { status: 403 }
+      );
+    }
+
+    if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+      return NextResponse.json(
+        { error: "Media service is not configured." },
+        { status: 503 }
+      );
+    }
+
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
-    const folder = (formData.get("folder") as string) || "caretrack/uploads";
+    const requestedFolder = (formData.get("folder") as string) || "caretrack/uploads";
+    const folder = requestedFolder.startsWith("caretrack/")
+      ? requestedFolder
+      : "caretrack/uploads";
 
     if (!file) {
       return NextResponse.json(
         { error: "No file provided" },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      return NextResponse.json(
+        { error: "File is too large. Maximum size is 20MB." },
         { status: 400 }
       );
     }

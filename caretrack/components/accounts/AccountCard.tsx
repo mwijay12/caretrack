@@ -19,6 +19,7 @@ import { UserProfile } from "@/types";
 import { getInitials, formatDate, cn } from "@/lib/utils";
 import { useAuthContext } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { isSuperAdminEmail } from "@/lib/auth/roles";
 import DeactivateAccountDialog from "./DeactivateAccountDialog";
 
 interface AccountCardProps {
@@ -36,6 +37,27 @@ export default function AccountCard({
 
   const isCurrentUser = currentUser?.uid === account.uid;
   const isManager = account.role === "manager";
+  const isSuperAdmin = isSuperAdminEmail(account.email);
+
+  const roleLabel = isSuperAdmin
+    ? isSwahili
+      ? "Super Admin"
+      : "Super Admin"
+    : isManager
+      ? isSwahili
+        ? "Meneja"
+        : "Manager"
+      : account.role === "social_worker"
+        ? isSwahili
+          ? "Ustawi wa Jamii"
+          : "Social Worker"
+        : account.role === "viewer"
+          ? isSwahili
+            ? "Mtazamaji"
+            : "Viewer"
+          : isSwahili
+            ? "Msaidizi"
+            : "Assistant";
 
   return (
     <>
@@ -55,9 +77,11 @@ export default function AccountCard({
                   <AvatarFallback
                     className={cn(
                       "text-sm font-bold",
-                      isManager
-                        ? "bg-blue-100 text-blue-700"
-                        : "bg-gray-100 text-gray-600"
+                      isSuperAdmin
+                        ? "bg-amber-100 text-amber-700"
+                        : isManager
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-gray-100 text-gray-600"
                     )}
                   >
                     {getInitials(account.name || "User")}
@@ -96,17 +120,19 @@ export default function AccountCard({
                     variant="outline"
                     className={cn(
                       "text-[10px] px-1.5 py-0 font-medium",
-                      isManager
-                        ? "bg-blue-50 text-blue-700 border-blue-200"
-                        : "bg-gray-50 text-gray-600 border-gray-200"
+                      isSuperAdmin
+                        ? "bg-amber-50 text-amber-700 border-amber-300"
+                        : isManager
+                          ? "bg-blue-50 text-blue-700 border-blue-200"
+                          : "bg-gray-50 text-gray-600 border-gray-200"
                     )}
                   >
-                    {isManager ? (
+                    {isSuperAdmin || isManager ? (
                       <Crown className="w-2.5 h-2.5 mr-1 inline" />
                     ) : (
                       <Shield className="w-2.5 h-2.5 mr-1 inline" />
                     )}
-                    {isManager ? (isSwahili ? "Meneja" : "Manager") : (isSwahili ? "Msaidizi" : "Assistant")}
+                    {roleLabel}
                   </Badge>
 
                   {/* Active status badge */}
@@ -153,7 +179,22 @@ export default function AccountCard({
             {/* Actions */}
             <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
               {/* Deactivate / Reactivate button */}
-              {isCurrentUser ? (
+              {isSuperAdmin ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled
+                  className="text-xs text-amber-700 bg-amber-50 border-amber-200 cursor-not-allowed"
+                  title={
+                    isSwahili
+                      ? "Super admin hulindwa na hawezi kusitishwa"
+                      : "Protected super admin — cannot be deactivated"
+                  }
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
+                  {isSwahili ? "Amelindwa" : "Protected"}
+                </Button>
+              ) : isCurrentUser ? (
                 <Button
                   variant="outline"
                   size="sm"

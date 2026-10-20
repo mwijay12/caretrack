@@ -3,20 +3,67 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ═══════════════════════════════════════════════════
-    // HELPER FUNCTIONS
+    // IDENTITY HELPERS
     // ═══════════════════════════════════════════════════
 
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Any authenticated user has manager/admin capabilities
+    function callerEmail() {
+      return isAuthenticated() && request.auth.token.email != null
+        ? request.auth.token.email.lower()
+        : '';
+    }
+
+    // Only these two exact, verified accounts hold full production authority.
+    function isSuperAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.email_verified == true &&
+        (
+          callerEmail() == 'clemencengunda08@gmail.com' ||
+          callerEmail() == 'altrawaretechnology@gmail.com'
+        );
+    }
+
+    function callerRole() {
+      return isAuthenticated() ? request.auth.token.role : null;
+    }
+
     function isManager() {
-      return isAuthenticated();
+      return isSuperAdmin() || callerRole() == 'manager';
+    }
+
+    function isSocialWorker() {
+      return callerRole() == 'social_worker';
     }
 
     function isAssistant() {
-      return isAuthenticated();
+      return callerRole() == 'assistant';
+    }
+
+    function isViewer() {
+      return callerRole() == 'viewer';
+    }
+
+    function isStaff() {
+      return isManager() || isSocialWorker() || isAssistant();
+    }
+
+    function canRead() {
+      return isAuthenticated() && (isStaff() || isViewer());
+    }
+
+    function canWrite() {
+      return isAuthenticated() && isStaff();
+    }
+
+    function managerOnly() {
+      return isAuthenticated() && isManager();
+    }
+
+    function managerOrSocialWorker() {
+      return isAuthenticated() && (isManager() || isSocialWorker());
     }
 
     function isOwner(userId) {
@@ -28,21 +75,26 @@ service cloud.firestore {
     // ═══════════════════════════════════════════════════
 
     match /children/{childId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update: if managerOrSocialWorker();
+      allow delete: if managerOnly();
 
-      // Timeline subcollection
       match /timeline/{eventId} {
-        allow read, write: if isAuthenticated();
+        allow read: if canRead();
+        allow create, update: if managerOrSocialWorker();
+        allow delete: if managerOnly();
       }
 
-      // Education subcollection
       match /education/{allPaths=**} {
-        allow read, write: if isAuthenticated();
+        allow read: if canRead();
+        allow create, update: if managerOrSocialWorker();
+        allow delete: if managerOnly();
       }
 
-      // AI Summaries subcollection
       match /aiSummaries/{allPaths=**} {
-        allow read, write: if isAuthenticated();
+        allow read: if canRead();
+        allow create: if canWrite();
+        allow update, delete: if managerOnly();
       }
     }
 
@@ -51,7 +103,8 @@ service cloud.firestore {
     // ═══════════════════════════════════════════════════
 
     match /staff/{staffId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOnly();
     }
 
     // ═══════════════════════════════════════════════════
@@ -59,57 +112,75 @@ service cloud.firestore {
     // ═══════════════════════════════════════════════════
 
     match /users/{userId} {
-      allow read, write: if isAuthenticated();
+      allow read: if managerOnly() || isOwner(userId);
+
+      // Only managers/super admins create account profiles. Self-service
+      // updates may never change role, activation status or email.
+      allow create: if managerOnly();
+      // Super admins may repair their own profile record on sign-in.
+      // Everyone else may edit profile details only; role, activation and
+      // email changes go through the Admin API.
+      allow update: if (isSuperAdmin() && isOwner(userId)) ||
+        (
+          (managerOnly() || isOwner(userId)) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isActive', 'email'])
+        );
+      allow delete: if isSuperAdmin();
     }
 
     // ═══════════════════════════════════════════════════
-    // GENERATED REPORTS COLLECTION
+    // REPORTS
     // ═══════════════════════════════════════════════════
 
     match /generatedReports/{reportId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update: if canWrite();
+      allow delete: if managerOnly();
     }
-
-    // ═══════════════════════════════════════════════════
-    // REPORT TEMPLATES COLLECTION
-    // ═══════════════════════════════════════════════════
 
     match /reportTemplates/{templateId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOnly();
+    }
+
+    match /reports/{reportId} {
+      allow read: if canRead();
+      allow create, update: if canWrite();
+      allow delete: if managerOnly();
     }
 
     // ═══════════════════════════════════════════════════
-    // SETTINGS COLLECTION
+    // SETTINGS
     // ═══════════════════════════════════════════════════
 
     match /settings/{docId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOnly();
     }
 
     // ═══════════════════════════════════════════════════
-    // AUDIT LOGS COLLECTION
+    // AUDIT & AI LOGS
     // ═══════════════════════════════════════════════════
 
     match /auditLogs/{logId} {
-      allow read, create: if isAuthenticated();
+      allow read: if managerOnly();
+      allow create: if canWrite();
       allow update, delete: if false;
     }
-
-    // ═══════════════════════════════════════════════════
-    // AI LOGS COLLECTION
-    // ═══════════════════════════════════════════════════
 
     match /aiLogs/{logId} {
-      allow read, create: if isAuthenticated();
+      allow read: if managerOnly();
+      allow create: if canWrite();
       allow update, delete: if false;
     }
 
     // ═══════════════════════════════════════════════════
-    // CARE PLANS COLLECTION
+    // CARE PLANS
     // ═══════════════════════════════════════════════════
 
     match /carePlans/{planId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOrSocialWorker();
     }
 
     // ═══════════════════════════════════════════════════
@@ -117,11 +188,14 @@ service cloud.firestore {
     // ═══════════════════════════════════════════════════
 
     match /inventory/{itemId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOnly();
     }
 
     match /inventoryTransactions/{transactionId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create: if canWrite();
+      allow update, delete: if managerOnly();
     }
 
     // ═══════════════════════════════════════════════════
@@ -129,11 +203,13 @@ service cloud.firestore {
     // ═══════════════════════════════════════════════════
 
     match /healthRecords/{recordId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOrSocialWorker();
     }
 
     match /healthProfiles/{profileId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOrSocialWorker();
     }
 
     // ═══════════════════════════════════════════════════
@@ -141,23 +217,37 @@ service cloud.firestore {
     // ═══════════════════════════════════════════════════
 
     match /socialVisitors/{visitorId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOrSocialWorker();
     }
 
     match /socialAffairs/{childId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOrSocialWorker();
     }
 
     match /infantDevelopment/{childId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOrSocialWorker();
     }
 
     match /homeVisits/{visitId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOrSocialWorker();
     }
 
     match /donationPledges/{pledgeId} {
-      allow read, write: if isAuthenticated();
+      allow read: if canRead();
+      allow create, update, delete: if managerOrSocialWorker();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // NOTIFICATIONS
+    // ═══════════════════════════════════════════════════
+
+    match /notifications/{notificationId} {
+      allow read: if canRead();
+      allow create, update, delete: if managerOnly();
     }
 
     // ═══════════════════════════════════════════════════

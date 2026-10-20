@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAuthContext } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { CONTACT_EMAIL } from "@/lib/auth/roles";
 import { UserRole } from "@/types";
 
 export default function PromoShowcaseBanner() {
@@ -56,14 +57,15 @@ export default function PromoShowcaseBanner() {
             <p className="text-slate-200 text-center md:text-left leading-relaxed">
               {isSwahili ? (
                 <span>
-                  Unajaribu <strong className="text-white font-semibold">CareTrack Enterprise</strong>. Kila kituo kinapojiunga, hupewa{" "}
-                  <span className="text-blue-300 font-medium underline decoration-blue-400/50">Database yao mpya na ya kipekee</span>{" "}
-                  ili kulinda usiri (PDPC Act 2022).
+                  Unajaribu <strong className="text-white font-semibold">CareTrack Enterprise</strong>. Data unayoona ni ya mfano na mabadiliko hayahifadhiwi. Ili kutumia mfumo kwa kituo au taasisi yako,{" "}
+                  <span className="text-blue-300 font-medium underline decoration-blue-400/50">wasiliana na Altraware</span>{" "}
+                  ili upate database yako ya kipekee na iliyolindwa (PDPC Act 2022).
                 </span>
               ) : (
                 <span>
-                  Exploring <strong className="text-white font-semibold">CareTrack Enterprise</strong>. Each center gets their own{" "}
-                  <span className="text-blue-300 font-medium underline decoration-blue-400/50">dedicated cloud database</span> upon onboarding.
+                  Exploring <strong className="text-white font-semibold">CareTrack Enterprise</strong>. This is sample data and changes are not saved. To use CareTrack for your center,{" "}
+                  <span className="text-blue-300 font-medium underline decoration-blue-400/50">contact Altraware</span>{" "}
+                  for your own dedicated, protected database.
                 </span>
               )}
             </p>
@@ -99,7 +101,7 @@ export default function PromoShowcaseBanner() {
               className="h-7 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3 shadow-xs border border-emerald-400/30 flex items-center gap-1.5"
             >
               <Database className="w-3 h-3" />
-              <span>{isSwahili ? "Omba Database ya Kituo Chako" : "Request Center Database"}</span>
+              <span>{isSwahili ? "Pata CareTrack kwa Kituo Chako" : "Get CareTrack for Your Center"}</span>
             </Button>
 
             {/* Dismiss banner icon */}
@@ -123,13 +125,13 @@ export default function PromoShowcaseBanner() {
             </div>
             <DialogTitle className="text-lg font-bold text-slate-900">
               {isSwahili
-                ? "Omba Database Mpya ya Kituo Chako"
-                : "Request a Dedicated Center Database"}
+                ? "Pata CareTrack kwa Kituo Chako"
+                : "Get CareTrack for Your Center"}
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-600 leading-relaxed">
               {isSwahili
-                ? "Altraware Technologies inakupa instance mpya ya kipekee ya CareTrack yenye jina la kituo chako, nembo yako, na data zako zilizolindwa kisheria (Tanzania PDPC Act No. 11 ya 2022)."
-                : "Altraware Technologies provisions a brand-new, isolated CareTrack database tenant tailored to your facility's branding and governance."}
+                ? "Altraware Technologies hukutengenezea mfumo maalum wa CareTrack wenye jina la kituo chako, nembo yako, na data zako zilizolindwa kisheria (Tanzania PDPC Act No. 11 ya 2022)."
+                : "Altraware Technologies builds a tailored CareTrack instance with your facility's branding and legally protected data (Tanzania PDPC Act No. 11 of 2022)."}
             </DialogDescription>
           </DialogHeader>
 
@@ -179,9 +181,9 @@ export default function PromoShowcaseBanner() {
                   asChild
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs h-9"
                 >
-                  <a href="mailto:altrawaretechnologies@gmail.com?subject=Ombi la Database ya CareTrack&body=Habari Altraware Technologies,%0D%0A%0D%0ATungependa kupata Database mpya na ya kipekee ya mfumo wa CareTrack kwa ajili ya kituo chetu.">
+                  <a href={`mailto:${CONTACT_EMAIL}?subject=CareTrack kwa Kituo Changu&body=Habari Altraware Technologies,%0D%0A%0D%0ATungependa kupata mfumo wa CareTrack kwa ajili ya kituo/taasisi yetu.%0D%0A%0D%0AJina la kituo:%0D%0AEneo:%0D%0AIdadi ya watoto:%0D%0A`}>
                     <Mail className="w-3.5 h-3.5 mr-1.5" />
-                    {isSwahili ? "Tuma Barua Pepe (Email)" : "Send Official Email"}
+                    {isSwahili ? "Tuma Barua Pepe" : "Send Official Email"}
                   </a>
                 </Button>
                 <Button
@@ -192,6 +194,9 @@ export default function PromoShowcaseBanner() {
                   {isSwahili ? "Funga" : "Close"}
                 </Button>
               </div>
+              <p className="text-center text-[11px] text-slate-500 pt-1">
+                {CONTACT_EMAIL}
+              </p>
             </div>
           </div>
         </DialogContent>

@@ -6,6 +6,7 @@ import { useAuthContext } from "@/context/AuthContext";
 import LoadingScreen from "./LoadingScreen";
 import AccessDenied from "@/components/shared/AccessDenied";
 import { ROUTES } from "@/constants";
+import { demoUpgradeMessage } from "@/lib/auth/roles";
 
 interface ManagerGuardProps {
   children: React.ReactNode;
@@ -18,7 +19,7 @@ export default function ManagerGuard({
   title,
   description,
 }: ManagerGuardProps) {
-  const { isManager, isAuthenticated, loading } =
+  const { isManager, isAuthenticated, isDemo, loading } =
     useAuthContext();
   const router = useRouter();
 
@@ -39,6 +40,17 @@ export default function ManagerGuard({
   if (!isAuthenticated) {
     return (
       <LoadingScreen message="Redirecting to login..." />
+    );
+  }
+
+  // Demo preview may render a manager-like UI, but manager-only
+  // pages and writes remain locked for every demo/evaluator session.
+  if (isDemo) {
+    return (
+      <AccessDenied
+        title="Demo Mode — Manager Tools Locked"
+        description={demoUpgradeMessage()}
+      />
     );
   }
 

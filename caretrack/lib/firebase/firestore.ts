@@ -33,7 +33,7 @@ export async function syncUserProfile(
       uid,
       email: data.email,
       name: data.name || data.email.split("@")[0],
-      role: data.role || "manager",
+      role: data.role || "viewer",
       phone: data.phone || "",
       photoURL: data.photoURL || "",
       isActive: true,

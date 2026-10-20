@@ -10,7 +10,7 @@ interface OnboardingGuardProps {
 }
 
 export default function OnboardingGuard({ children }: OnboardingGuardProps) {
-  const { user, isManager, loading: authLoading } = useAuthContext();
+  const { user, isManager, isDemo, loading: authLoading } = useAuthContext();
   const router = useRouter();
   const pathname = usePathname();
   const [checked, setChecked] = useState(false);
@@ -18,7 +18,7 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
   useEffect(() => {
     if (authLoading) return;
 
-    if (!user || !isManager) {
+    if (!user || !isManager || isDemo) {
       setChecked(true);
       return;
     }
@@ -44,7 +44,7 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
     }
 
     checkOnboarding();
-  }, [user, isManager, authLoading, router, pathname]);
+  }, [user, isManager, isDemo, authLoading, router, pathname]);
 
   if (!checked && !authLoading) {
     return (

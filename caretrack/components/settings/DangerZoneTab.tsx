@@ -30,6 +30,8 @@ import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import { ROUTES, COLLECTIONS } from "@/constants";
 import { useCenterSettings } from "@/hooks/useCenterSettings";
+import { useAuthContext } from "@/context/AuthContext";
+import { blockDemoAction } from "@/lib/demo/guard";
 import { db } from "@/lib/firebase/config";
 import {
   collection,
@@ -94,6 +96,7 @@ async function restoreCollection(
 
 export default function DangerZoneTab() {
   const { settings } = useCenterSettings();
+  const { isDemo } = useAuthContext();
   const { t, isSwahili } = useLanguage();
   // ── Wipe state ─────────────────────────────────────────────────────────────
   const [wipeConfirm, setWipeConfirm] = useState("");
@@ -121,6 +124,7 @@ export default function DangerZoneTab() {
 
   // ── DOWNLOAD BACKUP ────────────────────────────────────────────────────────
   const handleDownloadBackup = async () => {
+    if (blockDemoAction(isDemo)) return;
     setBackingUp(true);
     setBackupProgress(0);
 
@@ -238,6 +242,7 @@ export default function DangerZoneTab() {
 
   // ── CONFIRM RESTORE ────────────────────────────────────────────────────────
   const handleRestore = async () => {
+    if (blockDemoAction(isDemo)) return;
     if (!pendingRestore) return;
     setRestoring(true);
     setRestoreProgress(0);
@@ -270,6 +275,7 @@ export default function DangerZoneTab() {
 
   // ── WIPE ALL DATA ─────────────────────────────────────────────────────────
   const handleWipe = async () => {
+    if (blockDemoAction(isDemo)) return;
     if (wipeConfirm !== "WIPE ALL DATA") return;
 
     setWiping(true);

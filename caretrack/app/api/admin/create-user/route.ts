@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminAuth, adminDb } from "@/lib/firebase-admin/config";
 import { COLLECTIONS } from "@/constants";
 import { logAccountCreate } from "@/lib/audit/logger";
+import { hasManagerAuthority } from "@/lib/auth/server";
+import { isSuperAdminEmail } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +34,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const normalizedEmail = String(email).trim().toLowerCase();
+
+    // Protected super-admin identities can never be re-created, replaced
+    // or assigned through the accounts UI / API.
+    if (isSuperAdminEmail(normalizedEmail)) {
+      return NextResponse.json(
+        { error: "This email is reserved for a protected super admin." },
+        { status: 403 }
+      );
+    }
+
     // Verify requesting user is a manager
     let decodedToken;
     try {
@@ -43,7 +56,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (decodedToken.role !== "manager") {
+    if (!hasManagerAuthority(decodedToken)) {
       return NextResponse.json(
         { error: "Unauthorized. Only managers can create accounts." },
         { status: 403 }
@@ -52,7 +65,7 @@ export async function POST(request: NextRequest) {
 
     // Create Firebase Auth user
     const newUser = await adminAuth.createUser({
-      email,
+      email: normalizedEmail,
       password,
       displayName: name,
       emailVerified: false,
@@ -68,7 +81,7 @@ export async function POST(request: NextRequest) {
       .doc(newUser.uid)
       .set({
         uid: newUser.uid,
-        email,
+        email: normalizedEmail,
         name,
         role,
         phone: phone || "",

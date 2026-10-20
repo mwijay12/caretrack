@@ -15,6 +15,7 @@ import { signIn, signInWithGoogle } from "@/lib/firebase/auth";
 import { setSessionCookie } from "@/lib/cookies";
 import { APP_NAME, ROUTES } from "@/constants";
 import { DEMO_ENABLED } from "@/lib/demo/config";
+import { CONTACT_EMAIL, isSuperAdminEmail } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
 // ─── Validation Schema ─────────────────────────────────────────────────────────
@@ -65,38 +66,26 @@ function LoginFormContent() {
   });
 
   // Resolve the safest cookie role for middleware BEFORE AuthContext
-  // finishes classifying (admin → claim/manager, staff → Firestore role,
-  // everyone else → viewer so external Google users land in Demo Mode).
-  const resolveEffectiveRole = async (uid: string, email: string | null) => {
+  // finishes classifying. Only the exact super-admin emails and verified
+  // custom claims grant a non-viewer role; everyone else is read-only.
+  const resolveEffectiveRole = async (email: string | null) => {
     try {
-      const [{ getUserRole }, { isAuthorizedProductionAdmin }, { getUserProfile }] =
-        await Promise.all([
-          import("@/lib/firebase/auth"),
-          import("@/lib/demo/config"),
-          import("@/lib/firebase/firestore"),
-        ]);
-      if (isAuthorizedProductionAdmin(email)) {
-        // Need a Firebase User object for claims — fetch lazily.
-        const { auth } = await import("@/lib/firebase/config");
-        const claimRole = auth.currentUser ? await getUserRole(auth.currentUser) : null;
-        return claimRole || "manager";
+      const [{ getUserRole }, { auth }] = await Promise.all([
+        import("@/lib/firebase/auth"),
+        import("@/lib/firebase/config"),
+      ]);
+
+      if (isSuperAdminEmail(email) && auth.currentUser?.emailVerified) {
+        return "manager" as const;
       }
-      try {
-        const profile = await getUserProfile(uid);
-        if (profile && profile.isActive && profile.role) return profile.role;
-      } catch {
-        // Firestore denied/offline — fall through to claims/viewer
+
+      if (auth.currentUser) {
+        const claimRole = await getUserRole(auth.currentUser);
+        if (claimRole) return claimRole;
       }
-      if (email) {
-        const { auth } = await import("@/lib/firebase/config");
-        if (auth.currentUser) {
-          const claimRole = await getUserRole(auth.currentUser);
-          if (claimRole) return claimRole;
-        }
-      }
-      return "viewer";
+      return "viewer" as const;
     } catch {
-      return "viewer";
+      return "viewer" as const;
     }
   };
 
@@ -127,7 +116,7 @@ function LoginFormContent() {
         return;
       }
 
-      const effectiveRole = await resolveEffectiveRole(user.uid, user.email);
+      const effectiveRole = await resolveEffectiveRole(user.email);
 
       // Set session + role cookies for middleware
       setSessionCookie(effectiveRole);
@@ -159,7 +148,7 @@ function LoginFormContent() {
         return;
       }
 
-      const effectiveRole = await resolveEffectiveRole(user.uid, user.email);
+      const effectiveRole = await resolveEffectiveRole(user.email);
       setSessionCookie(effectiveRole);
       router.replace(redirectTo);
     } catch {
@@ -417,12 +406,20 @@ function LoginFormContent() {
                       d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                     />
                   </svg>
-                  <span>Ingia na Google (Instant Evaluation)</span>
+                  <span>Ingia na Google (Demo / Tathmini)</span>
                 </>
               )}
             </Button>
             <p className="text-[11px] text-center text-slate-500 mt-1.5">
-              Akaunti za nje huingia salama katika Demo & Promo Mode bila kuathiri data za uzalishaji.
+              Akaunti za nje huingia salama katika Demo Mode ya kusoma tu. Ili
+              kutumia CareTrack kwa kituo chako, wasiliana na{" "}
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="font-medium text-brand-600 hover:underline"
+              >
+                {CONTACT_EMAIL}
+              </a>
+              .
             </p>
 
             {/* Instant Demo / Live Preview Mode — read-only guest preview */}
@@ -445,8 +442,15 @@ function LoginFormContent() {
             {/* Footer note */}
             <div className="mt-4 pt-4 border-t">
               <p className="text-xs text-center text-muted-foreground">
-                Don&apos;t have an account? Contact your center manager
-                {DEMO_ENABLED ? " or use Guest Preview above." : "."}
+                Need CareTrack for your center? Contact Altraware Technologies
+                at{" "}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="font-medium text-brand-600 hover:underline"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+                .
               </p>
             </div>
           </CardContent>

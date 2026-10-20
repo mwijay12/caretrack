@@ -34,6 +34,7 @@ import DonorExecutiveReport from "./DonorExecutiveReport";
 import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import { deleteGeneratedReport } from "@/lib/firebase/generatedReports";
+import { blockDemoAction } from "@/lib/demo/guard";
 import { useAuthContext } from "@/context/AuthContext";
 import { useCenterSettings } from "@/hooks/useCenterSettings";
 import { useLanguage } from "@/context/LanguageContext";
@@ -42,11 +43,17 @@ export default function ReportsListPage() {
   const [reports, setReports] = useState<GeneratedReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const { isManager } = useAuthContext();
+  const { isManager, isDemo, loading: authLoading } = useAuthContext();
   const { settings } = useCenterSettings();
   const { t, isSwahili } = useLanguage();
 
   const loadReports = useCallback(async () => {
+    if (isDemo) {
+      setReports([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       // Fetch all reports directly from collection to avoid missing docs without index or missing fields
@@ -89,16 +96,18 @@ export default function ReportsListPage() {
     } finally {
       setLoading(false);
     }
-  }, [settings?.centerName, isSwahili]);
+  }, [settings?.centerName, isSwahili, isDemo]);
 
   useEffect(() => {
+    if (authLoading) return;
     loadReports();
-  }, [loadReports]);
+  }, [authLoading, loadReports]);
 
   const { filters, setFilter, resetFilters, filteredReports } =
     useReportsFilters(reports);
 
   const handleDelete = async (id: string, name: string) => {
+    if (blockDemoAction(isDemo)) return;
     const confirmMsg = isSwahili
       ? `Una uhakika unataka kufuta "${name}" kwenye kumbukumbu za ripoti?`
       : `Are you sure you want to delete "${name}" from report history?`;

@@ -40,9 +40,11 @@ import { formatDate } from "@/lib/utils";
 import { toast } from "sonner";
 import { DEMO_CHILDREN_DATA, DEMO_STAFF_DATA } from "@/lib/firebase/seed";
 import { useCenterSettings } from "@/hooks/useCenterSettings";
+import { useAuthContext } from "@/context/AuthContext";
 
 export default function DonorExecutiveReport() {
   const { settings } = useCenterSettings();
+  const { isDemo, loading: authLoading } = useAuthContext();
   const [children, setChildren] = useState<Child[]>([]);
   const [staff, setStaff] = useState<StaffProfile[]>([]);
   const [carePlans, setCarePlans] = useState<CarePlan[]>([]);
@@ -53,8 +55,19 @@ export default function DonorExecutiveReport() {
   const reportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (authLoading) return;
+    setLoading(true);
+
+    if (isDemo) {
+      setChildren(DEMO_CHILDREN_DATA.map((ch, i) => ({ id: `ch-${i}`, ...ch })) as unknown as Child[]);
+      setStaff(DEMO_STAFF_DATA.map((stf, i) => ({ id: `stf-${i}`, ...stf })) as unknown as StaffProfile[]);
+      setCarePlans([]);
+      setStockItems([]);
+      setLoading(false);
+      return;
+    }
+
     async function loadData() {
-      setLoading(true);
       try {
         const [c, s, cp, st] = await Promise.all([
           getAllChildren(),
@@ -78,7 +91,7 @@ export default function DonorExecutiveReport() {
       }
     }
     loadData();
-  }, []);
+  }, [isDemo, authLoading]);
 
   // Compute metrics & demographics
   const totalChildren = children.length || 54;

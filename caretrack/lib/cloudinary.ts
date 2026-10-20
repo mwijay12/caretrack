@@ -1,4 +1,5 @@
 import { compressImage } from "@/lib/utils/imageCompressor";
+import { auth } from "@/lib/firebase/config";
 
 export interface UploadResult {
   url: string;
@@ -24,8 +25,15 @@ export async function uploadToCloudinary(
     formData.append("file", fileToUpload);
     formData.append("folder", folder);
 
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+      throw new Error("You must be signed in to upload files.");
+    }
+    const idToken = await currentUser.getIdToken();
+
     const response = await fetch("/api/upload", {
       method: "POST",
+      headers: { Authorization: `Bearer ${idToken}` },
       body: formData,
     });
 

@@ -96,8 +96,9 @@ export function middleware(request: NextRequest) {
 
   if (isManagerOnlyRoute) {
     const roleCookie = request.cookies.get(ROLE_COOKIE);
-    // Block assistants AND guest viewers from manager areas
-    if (roleCookie && (roleCookie.value === "assistant" || roleCookie.value === "viewer")) {
+    // Only an explicit manager role may enter. Missing/forged stale
+    // cookies, assistants, social workers and demo viewers are denied.
+    if (!roleCookie || roleCookie.value !== "manager") {
       const dashboardUrl = new URL("/dashboard", request.url);
       dashboardUrl.searchParams.set("access", "denied");
       const redirectResp = NextResponse.redirect(dashboardUrl);

@@ -5,6 +5,7 @@ import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import MobileSidebar from "./MobileSidebar";
 import MobileBottomNav from "./MobileBottomNav";
+import OfflineQueueStatus from "@/components/offline/OfflineQueueStatus";
 import PromoShowcaseBanner from "@/components/demo/PromoShowcaseBanner";
 
 interface DashboardShellProps {

@@ -180,18 +180,25 @@ export function getRolePermissions(role: UserRole): Permission[] {
 export const MANAGER_ONLY_ROUTES = [
   "/dashboard/accounts",
   "/dashboard/staff/new",
+  "/dashboard/audit",
+  "/dashboard/reports/pdf-builder",
+  "/onboarding",
 ];
 
 // ─── Routes blocked for guest preview (viewer role) ───────────────────────────
 // Guests can preview dashboards, lists and charts, but must never reach
-// account management, settings writes, or audit trails.
+// account management, settings writes, audit trails, onboarding writes,
+// or create/export flows.
 export const VIEWER_BLOCKED_ROUTES = [
   "/dashboard/accounts",
   "/dashboard/staff/new",
+  "/dashboard/children/new",
   "/dashboard/settings",
   "/dashboard/audit",
   "/dashboard/sync",
   "/dashboard/export",
+  "/dashboard/reports/pdf-builder",
+  "/onboarding",
 ];
 
 // ─── Public routes (no auth needed) ───────────────────────────────────────────

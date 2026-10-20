@@ -8,6 +8,7 @@ import { Child, StaffProfile, CenterSettings } from "@/types";
 import { getCenterSettings } from "@/lib/firebase/settings";
 import { useAuthContext } from "@/context/AuthContext";
 import { DEMO_CHILDREN_DATA, DEMO_STAFF_DATA } from "@/lib/firebase/seed";
+import { DEMO_MOCK_SETTINGS } from "@/lib/demo/mockData";
 import { PDFReportData } from "@/components/reports/pdf-builder/CareTrackReportPDF";
 import { format } from "date-fns";
 
@@ -44,7 +45,7 @@ export interface UsePDFReportReturn {
 }
 
 export function usePDFReport(): UsePDFReportReturn {
-  const { user, profile } = useAuthContext();
+  const { user, profile, isDemo, loading: authLoading } = useAuthContext();
 
   const [children, setChildren] = useState<Child[]>(() => {
     return DEMO_CHILDREN_DATA.map((c, i) => ({ id: `demo-child-${i}`, ...c })) as unknown as Child[];
@@ -89,6 +90,15 @@ export function usePDFReport(): UsePDFReportReturn {
   }, [user, profile]);
 
   const fetchData = useCallback(async () => {
+    if (isDemo) {
+      setChildren(DEMO_CHILDREN_DATA.map((c, i) => ({ id: `demo-child-${i}`, ...c })) as unknown as Child[]);
+      setStaff(DEMO_STAFF_DATA.map((s, i) => ({ id: `demo-staff-${i}`, ...s })) as unknown as StaffProfile[]);
+      setCenterSettings(DEMO_MOCK_SETTINGS);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
@@ -132,11 +142,12 @@ export function usePDFReport(): UsePDFReportReturn {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isDemo]);
 
   useEffect(() => {
+    if (authLoading) return;
     fetchData();
-  }, [fetchData, refreshTrigger]);
+  }, [authLoading, fetchData, refreshTrigger]);
 
   const refresh = useCallback(() => {
     setRefreshTrigger((n) => n + 1);

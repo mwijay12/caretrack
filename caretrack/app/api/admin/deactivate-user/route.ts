@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminAuth, adminDb } from "@/lib/firebase-admin/config";
 import { COLLECTIONS } from "@/constants";
 import { logAccountDeactivate } from "@/lib/audit/logger";
+import { hasManagerAuthority } from "@/lib/auth/server";
+import { isSuperAdminEmail } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +31,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (decodedToken.role !== "manager") {
+    if (!hasManagerAuthority(decodedToken)) {
       return NextResponse.json(
         { error: "Unauthorized. Only managers can deactivate accounts." },
         { status: 403 }
@@ -41,6 +43,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "You cannot deactivate your own account." },
         { status: 400 }
+      );
+    }
+
+    // Protected super admins can never be deactivated, even by another manager.
+    let targetUser;
+    try {
+      targetUser = await adminAuth.getUser(targetUid);
+    } catch {
+      return NextResponse.json(
+        { error: "Target account not found." },
+        { status: 404 }
+      );
+    }
+
+    if (isSuperAdminEmail(targetUser.email)) {
+      return NextResponse.json(
+        { error: "A protected super admin account cannot be deactivated." },
+        { status: 403 }
       );
     }
 

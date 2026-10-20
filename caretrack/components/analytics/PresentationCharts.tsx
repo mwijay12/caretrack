@@ -46,11 +46,13 @@ import { getMedicalRecords } from "@/lib/firebase/healthcare";
 import { useCenterSettings } from "@/hooks/useCenterSettings";
 import { DEMO_CHILDREN_DATA, DEMO_STAFF_DATA } from "@/lib/firebase/seed";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAuthContext } from "@/context/AuthContext";
 
 const PIE_COLORS = ["#2563EB", "#EC4899", "#8B5CF6", "#10B981", "#F59E0B", "#06B6D4"];
 
 export default function PresentationCharts() {
   const { settings } = useCenterSettings();
+  const { isDemo, loading: authLoading } = useAuthContext();
   const { t, isSwahili } = useLanguage();
   const [children, setChildren] = useState<Child[]>([]);
   const [staff, setStaff] = useState<StaffProfile[]>([]);
@@ -90,8 +92,20 @@ export default function PresentationCharts() {
   }, [presentationMode]);
 
   useEffect(() => {
+    if (authLoading) return;
+    setLoading(true);
+
+    if (isDemo) {
+      setChildren(DEMO_CHILDREN_DATA.map((ch, i) => ({ id: `ch-${i}`, ...ch })) as unknown as Child[]);
+      setStaff(DEMO_STAFF_DATA.map((stf, i) => ({ id: `stf-${i}`, ...stf })) as unknown as StaffProfile[]);
+      setCarePlans([]);
+      setStockItems([]);
+      setMedicalRecords([]);
+      setLoading(false);
+      return;
+    }
+
     async function loadAllData() {
-      setLoading(true);
       try {
         const [c, s, cp, st, mr] = await Promise.all([
           getAllChildren(),
@@ -119,7 +133,7 @@ export default function PresentationCharts() {
       }
     }
     loadAllData();
-  }, []);
+  }, [isDemo, authLoading]);
 
   // Effective metrics with realistic fallback figures
   const effectiveChildrenCount = children.length || 54;

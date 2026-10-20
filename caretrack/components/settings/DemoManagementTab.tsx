@@ -36,10 +36,11 @@ import { toast } from "sonner";
 import { seedInitialDatabase, wipeDemoDatabase, checkDatabaseEmpty } from "@/lib/firebase/seed";
 import { useAuthContext } from "@/context/AuthContext";
 import { useDashboardStats } from "@/hooks/useDashboardStats";
+import { blockDemoAction } from "@/lib/demo/guard";
 import SystemTutorialModal from "@/components/tutorials/SystemTutorialModal";
 
 export default function DemoManagementTab() {
-  const { user } = useAuthContext();
+  const { user, isDemo } = useAuthContext();
   const dashboardStats = useDashboardStats();
   const [isEmpty, setIsEmpty] = useState<boolean | null>(null);
   const [seeding, setSeeding] = useState(false);
@@ -59,6 +60,7 @@ export default function DemoManagementTab() {
   }, [dashboardStats.totalChildren]);
 
   const handleSeedDemoData = async () => {
+    if (blockDemoAction(isDemo)) return;
     setSeeding(true);
     setSeedProgress(15);
     const toastId = toast.loading("Populating comprehensive presentation demo dataset...");
@@ -92,6 +94,7 @@ export default function DemoManagementTab() {
   };
 
   const handleWipeDemoData = async () => {
+    if (blockDemoAction(isDemo)) return;
     setWiping(true);
     setWipeProgress(20);
     const toastId = toast.loading("Wiping demo records and resetting database...");

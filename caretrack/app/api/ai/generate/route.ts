@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuth } from "@/lib/firebase-admin/config";
+import { hasStaffAuthority } from "@/lib/auth/server";
 import { checkAIRateLimit } from "@/lib/ai/rateLimiter";
 import { routeAIRequest } from "@/lib/ai/router";
 import { buildPrompt, CARETRACK_SYSTEM_PROMPT } from "@/lib/ai/promptTemplates";
@@ -31,6 +32,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const decodedToken = await adminAuth.verifyIdToken(idToken);
     uid = decodedToken.uid;
     userRole = (decodedToken.role as string) || "user";
+
+    // Viewers and demo/evaluator accounts may never consume AI credits.
+    if (!hasStaffAuthority(decodedToken)) {
+      return NextResponse.json(
+        {
+          error: "AI generation is restricted to staff accounts.",
+          code: AI_ERROR_CODES.UNAUTHORIZED,
+        },
+        { status: 403 }
+      );
+    }
   } catch (error: unknown) {
     const err = error as Error;
     console.error("[AI Route] Auth verification failed:", err.message);

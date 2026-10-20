@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminAuth, adminDb } from "@/lib/firebase-admin/config";
 import { COLLECTIONS } from "@/constants";
 import { checkRateLimit, getClientIP } from "@/lib/utils/rateLimiter";
+import { hasManagerAuthority } from "@/lib/auth/server";
+import { isSuperAdminEmail } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -54,9 +56,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (decodedToken.role !== "manager") {
+    if (!hasManagerAuthority(decodedToken)) {
       return NextResponse.json(
         { error: "Unauthorized. Only managers can assign roles." },
+        { status: 403 }
+      );
+    }
+
+    // Protected super admins can never be demoted or reassigned.
+    let targetUser;
+    try {
+      targetUser = await adminAuth.getUser(targetUid);
+    } catch {
+      return NextResponse.json(
+        { error: "Target account not found." },
+        { status: 404 }
+      );
+    }
+
+    if (isSuperAdminEmail(targetUser.email)) {
+      return NextResponse.json(
+        { error: "The role of a protected super admin cannot be changed." },
         { status: 403 }
       );
     }
