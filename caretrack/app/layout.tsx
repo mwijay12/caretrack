@@ -1,19 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import "@/lib/dom-guards";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/AuthContext";
 import GlobalErrorBoundary from "@/components/GlobalErrorBoundary";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-  preload: false,
-  fallback: ["system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
-  adjustFontFallback: false,
-});
 
 export const metadata: Metadata = {
   title: {
@@ -72,7 +62,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="notranslate" translate="no" suppressHydrationWarning>
-      <body className={`${inter.className} ${inter.variable} notranslate`} translate="no" suppressHydrationWarning>
+      <body className="notranslate" translate="no" suppressHydrationWarning>
         <GlobalErrorBoundary>
           <AuthProvider>
             <LanguageProvider>
