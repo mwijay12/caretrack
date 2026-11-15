@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import '../database/database_helper.dart';
 import '../models/child.dart';
 import '../models/health_record.dart';
@@ -10,16 +13,21 @@ import 'connectivity_service.dart';
 class SyncService extends ChangeNotifier {
   final DatabaseHelper _db = DatabaseHelper();
   final ConnectivityService _connectivity = ConnectivityService();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseStorage _storage = FirebaseStorage.instance;
 
   bool _isSyncing = false;
   int _pendingCount = 0;
   String? _lastSyncError;
   DateTime? _lastSyncTime;
+  bool _isAuthenticated = false;
 
   bool get isSyncing => _isSyncing;
   int get pendingCount => _pendingCount;
   String? get lastSyncError => _lastSyncError;
   DateTime? get lastSyncTime => _lastSyncTime;
+  bool get isAuthenticated => _isAuthenticated;
 
   SyncService() {
     _init();
@@ -28,10 +36,20 @@ class SyncService extends ChangeNotifier {
   Future<void> _init() async {
     await _connectivity.initialize();
     _loadPendingCount();
+
     _connectivity.connectionStream.listen((isConnected) {
-      if (isConnected) {
+      if (isConnected && _isAuthenticated) {
         syncPendingData();
       }
+    });
+
+    // Listen to auth state
+    _auth.authStateChanges().listen((user) {
+      _isAuthenticated = user != null;
+      if (user != null) {
+        syncPendingData();
+      }
+      notifyListeners();
     });
   }
 
@@ -40,7 +58,23 @@ class SyncService extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Public: mark something for sync ──
+  // ── Auth ──
+  Future<void> signInAnonymously() async {
+    try {
+      await _auth.signInAnonymously();
+    } catch (e) {
+      _lastSyncError = 'Auth failed: $e';
+      notifyListeners();
+    }
+  }
+
+  Future<void> signOut() async {
+    await _auth.signOut();
+    _isAuthenticated = false;
+    notifyListeners();
+  }
+
+  // ── Queue for sync ──
   Future<void> queueInsert(String table, String localId, Map<String, dynamic> data) async {
     final record = SyncRecord(
       tableName: table,
@@ -67,9 +101,14 @@ class SyncService extends ChangeNotifier {
     await _loadPendingCount();
   }
 
-  // ── Main sync logic ──
+  // ── Main sync ──
   Future<void> syncPendingData() async {
     if (_isSyncing) return;
+    if (!_isAuthenticated) {
+      _lastSyncError = 'Not authenticated';
+      notifyListeners();
+      return;
+    }
     final connected = await _connectivity.checkConnection();
     if (!connected) {
       _lastSyncError = 'No internet connection';
@@ -83,19 +122,19 @@ class SyncService extends ChangeNotifier {
 
     try {
       final items = await _db.getPendingSyncItems();
+      final uid = _auth.currentUser!.uid;
 
       for (final item in items) {
         try {
-          await _syncItem(item);
+          await _syncItem(item, uid);
           await _db.markSyncItemSynced(item.id!);
         } catch (e) {
           await _db.markSyncItemError(item.id!, e.toString());
         }
       }
 
-      // Also mark local-only unsynced children/records for sync
-      await _syncUnsyncedChildren();
-      await _syncUnsyncedRecords();
+      await _syncUnsyncedChildren(uid);
+      await _syncUnsyncedRecords(uid);
 
       _lastSyncTime = DateTime.now();
     } catch (e) {
@@ -107,79 +146,75 @@ class SyncService extends ChangeNotifier {
     }
   }
 
-  Future<void> _syncItem(SyncRecord item) async {
+  Future<void> _syncItem(SyncRecord item, String uid) async {
     final data = jsonDecode(item.payload) as Map<String, dynamic>;
 
-    // Example: POST to your API endpoint
-    // Replace with your actual backend URL
-    final response = await http.post(
-      Uri.parse('https://api.caretrack.example.com/sync/${item.tableName}'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'action': item.action,
-        'record_id': item.recordId,
-        'data': data,
-      }),
-      timeout: const Duration(seconds: 15),
-    );
+    final docRef = _firestore.collection('users').doc(uid).collection(item.tableName).doc(item.recordId);
 
-    if (response.statusCode >= 400) {
-      throw Exception('Server returned ${response.statusCode}');
+    if (item.action == 'delete') {
+      await docRef.delete();
+      return;
     }
 
-    // Parse server response for assigned server IDs
-    final responseBody = jsonDecode(response.body) as Map<String, dynamic>;
-    final serverId = responseBody['server_id'];
-    if (serverId != null && item.tableName == 'children') {
-      await _db.markChildSynced(int.tryParse(item.recordId) ?? 0, serverId);
+    await docRef.set({
+      ...data,
+      'synced_at': FieldValue.serverTimestamp(),
+      'local_id': item.recordId,
+      'synced': true,
+    }, SetOptions(merge: true));
+
+    if (item.tableName == 'children') {
+      await _db.markChildSynced(int.tryParse(item.recordId) ?? 0, item.recordId);
     }
   }
 
-  Future<void> _syncUnsyncedChildren() async {
+  Future<void> _syncUnsyncedChildren(String uid) async {
     final children = await _db.getChildren(syncedOnly: false);
     final unsynced = children.where((c) => !c.isSynced).toList();
 
     for (final child in unsynced) {
       try {
-        final response = await http.post(
-          Uri.parse('https://api.caretrack.example.com/sync/children'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode(child.toMap()..remove('id')),
-          timeout: const Duration(seconds: 15),
-        );
-        if (response.statusCode < 400) {
-          final body = jsonDecode(response.body) as Map<String, dynamic>;
-          await _db.markChildSynced(child.id!, body['server_id']);
-        }
+        final data = child.toMap()..remove('id');
+        final docRef = _firestore.collection('users').doc(uid).collection('children').doc(child.localId);
+        await docRef.set({...data, 'synced_at': FieldValue.serverTimestamp(), 'synced': true}, SetOptions(merge: true));
+        await _db.markChildSynced(child.id!, child.localId!);
       } catch (_) {
-        // Will be retried on next sync
+        // retry on next sync
       }
     }
   }
 
-  Future<void> _syncUnsyncedRecords() async {
+  Future<void> _syncUnsyncedRecords(String uid) async {
     final records = await _db.getHealthRecords(syncedOnly: false);
     final unsynced = records.where((r) => !r.isSynced).toList();
 
     for (final record in unsynced) {
       try {
-        final response = await http.post(
-          Uri.parse('https://api.caretrack.example.com/sync/health_records'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode(record.toMap()..remove('id')),
-          timeout: const Duration(seconds: 15),
-        );
-        if (response.statusCode < 400) {
-          final body = jsonDecode(response.body) as Map<String, dynamic>;
-          await _db.markRecordSynced(record.id!, body['server_id']);
-        }
+        final data = record.toMap()..remove('id');
+        final docRef = _firestore.collection('users').doc(uid).collection('health_records').doc(record.childLocalId + '_${record.createdAt.millisecondsSinceEpoch}');
+        await docRef.set({...data, 'synced_at': FieldValue.serverTimestamp(), 'synced': true}, SetOptions(merge: true));
+        await _db.markRecordSynced(record.id!, record.childLocalId);
       } catch (_) {
-        // Will be retried on next sync
+        // retry on next sync
       }
     }
   }
 
-  /// Call this when saving a new child/record offline
+  /// Upload image to Firebase Storage
+  Future<String?> uploadImage(File imageFile, String path) async {
+    if (!_isAuthenticated) return null;
+    try {
+      final ref = _storage.ref().child(path);
+      await ref.putFile(imageFile);
+      return await ref.getDownloadURL();
+    } catch (e) {
+      _lastSyncError = 'Image upload failed: $e';
+      notifyListeners();
+      return null;
+    }
+  }
+
+  /// Mark a local record for sync (called after saving offline)
   Future<void> markForSync({
     required String table,
     required String recordId,
@@ -192,9 +227,8 @@ class SyncService extends ChangeNotifier {
       await queueInsert(table, recordId, data);
     }
 
-    // Try sync immediately if online
     final connected = await _connectivity.checkConnection();
-    if (connected) {
+    if (connected && _isAuthenticated) {
       syncPendingData();
     }
   }

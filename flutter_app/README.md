@@ -1,82 +1,73 @@
 # CareTrack Mobile (Flutter)
 
-Offline-first Flutter app for recording health data, with automatic sync when back online.
+Offline-first Flutter app for recording health data, with **Firebase** sync when back online.
 
 ## Features
 
-- ✅ Record children profiles & health records entirely offline (SQLite local DB)
-- ✅ Auto-sync queue — pending items sync when internet returns
-- ✅ Connectivity listener (auto-triggers sync on reconnect)
-- ✅ Sync status dashboard (online/offline, pending counts, last error)
-- ✅ Dashboard with totals & unsynced counts
-- ✅ Ready to build as Android APK
+- ✅ **Offline-first:** Save children profiles & health records to local SQLite (sqflite)
+- ✅ **Firebase sync:** Syncs to Firestore when online (anonymous auth)
+- ✅ **Auto-sync queue:** Pending items sync automatically on reconnect
+- ✅ **Sync status dashboard:** Online/offline, pending counts, last error
+- ✅ **Images:** Upload to Firebase Storage
+- ✅ **GitHub Actions:** APK builds automatically on every push
 
 ## Tech Stack
 
 - **Flutter** (Dart)
 - **sqflite** — local SQLite database
 - **connectivity_plus** — network state detection
-- **http** — REST API sync
+- **firebase_core / cloud_firestore / firebase_auth / firebase_storage** — backend sync
 - **provider** — state management
 
 ## Project Structure
 
 ```
 lib/
-  main.dart                 # App entry + routing
+  main.dart                 # App entry + Firebase init + auth wrapper
+  firebase_options.dart     # Firebase config (replace with your project values)
   models/
-    child.dart              # Child profile model
-    health_record.dart      # Health record model
-    sync_record.dart        # Sync queue model
+    child.dart
+    health_record.dart
+    sync_record.dart
   database/
-    database_helper.dart    # SQLite helper (children, health_records, sync_queue)
+    database_helper.dart    # SQLite: children, health_records, sync_queue
   services/
     connectivity_service.dart
-    sync_service.dart       # Sync orchestration + offline queue
+    sync_service.dart       # Firebase sync + offline queue
   screens/
+    login_screen.dart
     dashboard_screen.dart
     record_screen.dart
     records_screen.dart
     sync_status_screen.dart
+.github/workflows/flutter.yml  # CI/CD: builds APK on push
 ```
 
-## Setup & Build APK
+## Firebase Setup
 
-1. **Install Flutter** (if not already): https://docs.flutter.dev/get-started/install
+1. Create a Firebase project at https://console.firebase.google.com
+2. Add an Android app (package: `com.example.caretrack_mobile`)
+3. Download `google-services.json` and place it in `flutter_app/android/app/`
+4. Enable **Authentication** (Anonymous sign-in) and **Firestore**
+5. Open `lib/firebase_options.dart` and replace the `REPLACE_WITH_*` values with your project config from Firebase Console → Project Settings → Your apps → Flutter
 
-2. **Get dependencies**
-   ```bash
-   cd flutter_app
-   flutter pub get
-   ```
+## Build APK
 
-3. **Enable Android SDK licenses**
-   ```bash
-   flutter doctor --android-licenses
-   ```
+### Locally
+```bash
+cd flutter_app
+flutter pub get
+flutter doctor --android-licenses
+flutter build apk --release
+```
+Output: `build/app/outputs/flutter-apk/app-release.apk`
 
-4. **Build APK**
-   ```bash
-   flutter build apk --release
-   ```
+### Via GitHub Actions
+Push to `arena/9e042fa3-caretrack` or `main` — the APK is built automatically and uploaded as a workflow artifact (`caretrack-apk`).
 
-   Output: `build/app/outputs/flutter-apk/app-release.apk`
+## Sync Behavior
 
-5. **Install on device**
-   ```bash
-   flutter install
-   ```
-
-## Backend Sync Endpoints
-
-The sync service posts to these example endpoints (update URLs in `lib/services/sync_service.dart`):
-
-- `POST https://api.caretrack.example.com/sync/children`
-- `POST https://api.caretrack.example.com/sync/health_records`
-
-Each request body includes `{ action, record_id, data }`. The server should respond with `{ server_id: "..." }` for newly created records.
-
-## Notes
-
-- Data is saved locally first. When the device is offline, records sit in the `sync_queue` table and retry automatically once connectivity is restored.
-- The app uses `usesCleartextTraffic="true"` for local/dev testing. For production, use HTTPS only.
+- Data is saved locally first (SQLite)
+- When offline, records wait in the `sync_queue` table
+- On reconnect, items are pushed to Firestore under `users/{uid}/{collection}`
+- Anonymous auth means no email/password needed — each device gets its own user ID
