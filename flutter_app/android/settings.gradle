@@ -1,0 +1,17 @@
+include ':app'
+
+def localPropertiesFile = new File(rootDir, 'local.properties')
+def properties = new Properties()
+
+if (localPropertiesFile.exists()) {
+    properties.load(localPropertiesFile.newDataInputStream())
+}
+
+def flutterSdkPath = properties.getProperty('flutter.sdk') ?: 'flutter'
+def flutterBuildPath = properties.getProperty('flutter.build') ?: 'flutter'
+def dartSdkPath = properties.getProperty('dart.sdk') ?: 'dart'
+
+include ':flutter'
+project(':flutter').projectDir = new File(flutterSdkPath, 'packages/flutter_tools/gradle')
+apply from: new File(flutterSdkPath, 'packages/flutter_tools/gradle/container.gradle')
+apply from: new File(flutterSdkPath, 'packages/flutter_tools/gradle/plugin.properties')
