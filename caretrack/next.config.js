@@ -1,12 +1,7 @@
-const withBundleAnalyzer = require("@next/bundle-analyzer")({
-  enabled: process.env.ANALYZE === "true",
-});
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["@react-pdf/renderer"],
   turbopack: {
-    root: __dirname,
     resolveAlias: {
       canvas: "./lib/empty.js",
     },
@@ -87,11 +82,6 @@ const nextConfig = {
       },
     ];
   },
-  async redirects() {
-    return [
-      { source: "/", destination: "/login", permanent: false },
-    ];
-  },
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.alias = {
@@ -103,4 +93,4 @@ const nextConfig = {
   },
 };
 
-module.exports = withBundleAnalyzer(nextConfig);
+module.exports = nextConfig;
