@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import barba from "@barba/core";
 import Nav from "@/app/components/landing/Nav";
+import Marquee from "@/app/components/landing/Marquee";
 
 const HeroSection = dynamic(
   () => import("@/app/components/landing/HeroSection"),
@@ -80,38 +81,48 @@ export default function LandingPage() {
     });
   }, []);
 
+  const marqueeItems = [
+    "Neema Children's Home",
+    "Tumaini Center",
+    "Hope Children's Home",
+    "Light Care Centre",
+    "Grace Care Home",
+    "Star Kids Centre",
+  ];
+
   return (
-    <div className="min-h-screen bg-white text-gray-900">
+    <div className="min-h-screen bg-white text-slate-900">
       <Nav />
 
       <div data-barba="wrapper" className="barba-wrapper">
         <div data-barba="container" data-barba-namespace="landing">
           <HeroSection />
+          <Marquee items={marqueeItems} />
           <FeaturesSection />
           <ReviewsSection />
           <CtaSection />
         </div>
       </div>
 
-      <footer className="border-t border-gray-100 bg-gray-50 py-12">
+      <footer className="border-t border-slate-100 bg-slate-50 py-16">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-blue-500/40">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-lg shadow-blue-500/40">
               CT
             </div>
-            <span className="font-bold text-gray-900">CareTrack</span>
+            <span className="font-bold text-slate-900 text-lg">CareTrack</span>
           </div>
-          <p className="text-gray-500 text-sm">
+          <p className="text-slate-500 text-sm">
             © 2026 CareTrack — Premium Healthcare Management. All rights reserved.
           </p>
-          <div className="flex items-center gap-4 text-gray-500 text-sm">
-            <a href="#" className="hover:text-gray-900 transition-colors">
+          <div className="flex items-center gap-6 text-slate-500 text-sm">
+            <a href="#" className="hover:text-slate-900 transition-colors">
               Privacy
             </a>
-            <a href="#" className="hover:text-gray-900 transition-colors">
+            <a href="#" className="hover:text-slate-900 transition-colors">
               Terms
             </a>
-            <a href="#" className="hover:text-gray-900 transition-colors">
+            <a href="#" className="hover:text-slate-900 transition-colors">
               Contact
             </a>
           </div>
@@ -129,9 +140,9 @@ export default function LandingPage() {
         .hero-particle {
           position: fixed;
           border-radius: 50%;
-          background: rgba(255, 255, 255, 0.6);
+          background: rgba(255, 255, 255, 0.55);
           pointer-events: none;
-          z-index: 30;
+          z-index: 40;
         }
       `}</style>
     </div>
