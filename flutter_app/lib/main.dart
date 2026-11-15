@@ -8,6 +8,8 @@ import 'package:caretrack_mobile/screens/login_screen.dart';
 import 'package:caretrack_mobile/screens/record_screen.dart';
 import 'package:caretrack_mobile/screens/records_screen.dart';
 import 'package:caretrack_mobile/screens/sync_status_screen.dart';
+import 'package:caretrack_mobile/screens/settings_screen.dart';
+import 'package:caretrack_mobile/screens/export_screen.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -40,6 +42,8 @@ class CareTrackApp extends StatelessWidget {
           '/record': (context) => const RecordScreen(),
           '/records': (context) => const RecordsScreen(),
           '/sync': (context) => const SyncStatusScreen(),
+          '/settings': (context) => const SettingsScreen(),
+          '/export': (context) => const ExportScreen(),
         },
       ),
     );
@@ -78,6 +82,14 @@ class HomeScreen extends StatelessWidget {
         title: const Text('CareTrack'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () => Navigator.pushNamed(context, '/settings'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.backup),
+            onPressed: () => Navigator.pushNamed(context, '/export'),
+          ),
+          IconButton(
             icon: const Icon(Icons.sync),
             onPressed: () => Navigator.pushNamed(context, '/sync'),
           ),
@@ -107,12 +119,16 @@ class HomeScreen extends StatelessWidget {
             case 2:
               Navigator.pushNamed(context, '/sync');
               break;
+            case 3:
+              Navigator.pushNamed(context, '/export');
+              break;
           }
         },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Dashboard'),
           BottomNavigationBarItem(icon: Icon(Icons.list), label: 'Records'),
           BottomNavigationBarItem(icon: Icon(Icons.cloud_sync), label: 'Sync'),
+          BottomNavigationBarItem(icon: Icon(Icons.backup), label: 'Export'),
         ],
       ),
     );
