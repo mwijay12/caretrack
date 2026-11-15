@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
+import barba from "@barba/core";
 import Nav from "@/app/components/landing/Nav";
 
 const HeroSection = dynamic(
@@ -26,13 +27,6 @@ const CtaSection = dynamic(
 );
 
 export default function LandingPage() {
-  // SSR guard — Element/window haitawezi kutumika wakati ya prerender
-  if (typeof window === "undefined") {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
-  }
-
-  const router = useRouter();
-  const pathname = usePathname();
   const barbaRef = useRef<boolean>(false);
 
   // ── GSAP + ScrollTrigger (client only) ──
@@ -49,40 +43,40 @@ export default function LandingPage() {
 
     import("@barba/core").then(({ default: barba }) => {
       barba.init({
-      timeout: 4000,
-      preventRunning: true,
-      sync: true,
+        timeout: 4000,
+        preventRunning: true,
+        sync: true,
 
-      transitions: [
-        {
-          name: "fade-transition",
-          leave(data: any) {
-            const { gsap } = require("gsap");
-            return gsap.to(data.current.container, {
-              opacity: 0,
-              duration: 0.4,
-              ease: "power2.in",
-            });
+        transitions: [
+          {
+            name: "fade-transition",
+            leave(data: any) {
+              const { gsap } = require("gsap");
+              return gsap.to(data.current.container, {
+                opacity: 0,
+                duration: 0.4,
+                ease: "power2.in",
+              });
+            },
+            enter(data: any) {
+              const { gsap } = require("gsap");
+              return gsap.from(data.next.container, {
+                opacity: 0,
+                duration: 0.6,
+                ease: "power2.out",
+              });
+            },
+            once(data: any) {
+              const { gsap } = require("gsap");
+              gsap.from(data.next.container, {
+                opacity: 0,
+                duration: 0.8,
+                ease: "power2.out",
+              });
+            },
           },
-          enter(data: any) {
-            const { gsap } = require("gsap");
-            return gsap.from(data.next.container, {
-              opacity: 0,
-              duration: 0.6,
-              ease: "power2.out",
-            });
-          },
-          once(data: any) {
-            const { gsap } = require("gsap");
-            gsap.from(data.next.container, {
-              opacity: 0,
-              duration: 0.8,
-              ease: "power2.out",
-            });
-          },
-        },
-      ],
-    });
+        ],
+      });
     });
   }, []);
 
@@ -102,7 +96,7 @@ export default function LandingPage() {
       <footer className="border-t border-gray-100 bg-gray-50 py-12">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-xs">
+            <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-blue-500/40">
               CT
             </div>
             <span className="font-bold text-gray-900">CareTrack</span>

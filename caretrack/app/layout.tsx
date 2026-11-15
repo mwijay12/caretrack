@@ -2,28 +2,28 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "@/lib/dom-guards";
 import { Toaster } from "sonner";
-import { AuthProvider } from "@/context/AuthContext";
 import GlobalErrorBoundary from "@/components/GlobalErrorBoundary";
 
 export const metadata: Metadata = {
   title: {
-    default: "CareTrack — Children's Home Management System",
+    default: "CareTrack — Premium Healthcare Management",
     template: "%s | CareTrack",
   },
   description:
-    "Professional management system for children's home centers. Manage children profiles, staff records, and generate official reports.",
+    "CareTrack is a modern healthcare management system for children's homes. Offline-first data recording, real-time analytics, and premium digital experience built with GSAP, Anime.js, Barba.js, and WebGL/GLSL.",
   keywords: [
+    "healthcare management",
     "children home",
-    "management system",
     "care track",
-    "child welfare",
-    "staff management",
-    "report generation",
+    "offline first",
+    "GSAP",
+    "WebGL",
+    "premium website",
   ],
   authors: [{ name: "CareTrack" }],
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
   },
   manifest: "/manifest.json",
   appleWebApp: {
@@ -32,13 +32,17 @@ export const metadata: Metadata = {
     title: "CareTrack",
   },
   openGraph: {
-    title: "CareTrack — Children's Home Management System",
-    description: "Professional management system for children's home centers.",
+    title: "CareTrack — Premium Healthcare Management",
+    description:
+      "Modern healthcare management system for children's homes with offline-first data recording and real-time analytics.",
     type: "website",
     locale: "en_US",
+    siteName: "CareTrack",
   },
-  other: {
-    google: "notranslate",
+  twitter: {
+    card: "summary_large_image",
+    title: "CareTrack — Premium Healthcare Management",
+    description: "Offline-first healthcare data recording with Firebase sync.",
   },
 };
 
@@ -64,15 +68,13 @@ export default function RootLayout({
     <html lang="en" className="notranslate" translate="no" suppressHydrationWarning>
       <body className="notranslate" translate="no" suppressHydrationWarning>
         <GlobalErrorBoundary>
-          <AuthProvider>
-            <LanguageProvider>
-              <OfflineBanner />
-              <ServiceWorkerRegistration />
-              <PWAInstallPrompt />
-              {children}
-              <Toaster position="top-right" richColors closeButton />
-            </LanguageProvider>
-          </AuthProvider>
+          <LanguageProvider>
+            <OfflineBanner />
+            <ServiceWorkerRegistration />
+            <PWAInstallPrompt />
+            {children}
+            <Toaster position="top-right" richColors closeButton />
+          </LanguageProvider>
         </GlobalErrorBoundary>
       </body>
     </html>

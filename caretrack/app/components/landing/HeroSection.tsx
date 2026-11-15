@@ -1,39 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import * as THREE from "three";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { animate, random } from "animejs";
 import Link from "next/link";
+import TypingEffect from "@/app/components/landing/TypingEffect";
+import AnimatedCounter from "@/app/components/landing/AnimatedCounter";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function HeroSection() {
-  // SSR guard — browser APIs tuu
-  if (typeof window === "undefined") {
-    return null;
-  }
-
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isReady, setIsReady] = useState(false);
 
-  // ── WebGL / GLSL background with Three.js ──
+  // ── WebGL / GLSL background ──
   useEffect(() => {
     if (!canvasRef.current) return;
 
     const canvas = canvasRef.current;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      75,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      1000
-    );
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.z = 5;
 
-    // Custom GLSL shader material — flowing gradient field
     const vertexShader = `
       varying vec2 vUv;
       varying vec3 vPosition;
@@ -48,9 +39,7 @@ export default function HeroSection() {
       uniform float uTime;
       uniform vec2 uResolution;
       varying vec2 vUv;
-      varying vec3 vPosition;
 
-      // Classic 2D Perlin Noise (GLSL)
       float random(vec2 st) {
         return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
       }
@@ -70,19 +59,18 @@ export default function HeroSection() {
         vec2 uv = vUv;
         float n = noise(uv * 3.0 + uTime * 0.2);
         float n2 = noise(uv * 6.0 - uTime * 0.15);
-        vec3 color1 = vec3(0.12, 0.18, 0.35); // deep blue
-        vec3 color2 = vec3(0.20, 0.35, 0.65); // soft blue
-        vec3 color3 = vec3(0.35, 0.55, 0.85); // light blue
+        vec3 color1 = vec3(0.08, 0.12, 0.25);
+        vec3 color2 = vec3(0.15, 0.25, 0.55);
+        vec3 color3 = vec3(0.25, 0.40, 0.75);
 
         float layer1 = smoothstep(0.3, 0.7, n);
         float layer2 = smoothstep(0.2, 0.6, n2);
 
         vec3 color = mix(color1, color2, layer1);
-        color = mix(color, color3, layer2 * 0.5);
+        color = mix(color, color3, layer2 * 0.4);
 
-        // Add subtle vignette
         float dist = distance(uv, vec2(0.5));
-        color *= 1.0 - dist * 0.3;
+        color *= 1.0 - dist * 0.25;
 
         gl_FragColor = vec4(color, 1.0);
       }
@@ -96,6 +84,7 @@ export default function HeroSection() {
         uTime: { value: 0 },
         uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
       },
+      transparent: true,
     });
 
     const mesh = new THREE.Mesh(geometry, material);
@@ -106,12 +95,12 @@ export default function HeroSection() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     let frameId: number;
-    const animate = (time: number) => {
+    const tick = (time: number) => {
       material.uniforms.uTime.value = time * 0.001;
       renderer.render(scene, camera);
-      frameId = requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(tick);
     };
-    animate(0);
+    tick(0);
 
     const handleResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -136,7 +125,8 @@ export default function HeroSection() {
   useEffect(() => {
     if (!isReady) return undefined;
 
-    const tl = gsap.timeline();
+    let tl: gsap.core.Timeline | null = null;
+    tl = gsap.timeline();
 
     tl.from(".hero-badge", {
       y: 20,
@@ -148,7 +138,7 @@ export default function HeroSection() {
         y: 40,
         opacity: 0,
         duration: 0.5,
-        stagger: 0.03,
+        stagger: 0.04,
         ease: "back.out(1.7)",
       })
       .from(".hero-subtitle", {
@@ -172,14 +162,13 @@ export default function HeroSection() {
       }, "-=0.5");
 
     return () => {
-      tl.kill();
+      if (tl) tl.kill();
     };
   }, [isReady]);
 
   // ── Anime.js floating cursor particles ──
   useEffect(() => {
     const particles: HTMLElement[] = [];
-    const particleCount = 12;
 
     const createParticle = (x: number, y: number) => {
       const p = document.createElement("div");
@@ -190,56 +179,37 @@ export default function HeroSection() {
       particles.push(p);
 
       animate(p, {
-        translateX: () => random(-80, 80),
-        translateY: () => random(-80, 80),
+        translateX: () => random(-100, 100),
+        translateY: () => random(-100, 100),
         opacity: [1, 0],
         scale: [0, 1, 0],
-        duration: 1200,
+        duration: 1400,
         easing: "cubicBezier(0.19, 1, 0.22, 1)",
         complete: () => p.remove(),
       });
     };
 
     const handleMove = (e: MouseEvent) => {
-      if (Math.random() > 0.7) createParticle(e.clientX, e.clientY);
+      if (Math.random() > 0.75) createParticle(e.clientX, e.clientY);
     };
 
     window.addEventListener("mousemove", handleMove);
     return () => window.removeEventListener("mousemove", handleMove);
   }, []);
 
-  // ── Tween.js counter for stats ──
-  const [stats, setStats] = useState([
-    { label: "Watoto walihosajiliwa", value: 0, target: 2847 },
-    { label: "Mafanyakazi walihasirika", value: 0, target: 156 },
-    { label: "Mipango ya matibabu", value: 0, target: 1240 },
-    { label: "Vifurushi vya usalama", value: 0, target: 89 },
-  ]);
-
-  useEffect(() => {
-    const { Tween, Easing } = require("@tweenjs/tween.js");
-
-    stats.forEach((stat, i) => {
-      const tween = new Tween({ value: 0 })
-        .to({ value: stat.target }, 1800)
-        .easing(Easing.Quartic.Out)
-        .onUpdate((obj: any) => {
-          const next = [...stats];
-          next[i].value = Math.floor(obj.value);
-          setStats(next);
-        })
-        .start();
-
-      return () => tween.stop();
-    });
-  }, []);
-
   const heroTitle = "CareTrack";
   const titleChars = heroTitle.split("").map((char, i) => (
-    <span key={i} className="hero-title-char inline-block">
+    <span key={i} className="hero-title-char inline-block relative">
       {char}
     </span>
   ));
+
+  const stats = [
+    { label: "Watoto walihosajiliwa", target: 2847 },
+    { label: "Mafanyakazi walihasirika", target: 156 },
+    { label: "Mipango ya matibabu", target: 1240 },
+    { label: "Vifurushi vya usalama", target: 89 },
+  ];
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
@@ -248,48 +218,60 @@ export default function HeroSection() {
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
+      {/* Glow orbs */}
+      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none" />
+
       {/* Overlay gradient */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/70 via-transparent to-black/80" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/75 via-transparent to-black/85" />
 
       {/* Content */}
       <div className="relative z-20 mx-auto px-6 max-w-7xl text-center">
-        <div className="hero-badge inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs font-medium tracking-wide mb-8">
-          <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-          Premium healthcare management
+        <div className="hero-badge inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-sm font-medium tracking-wide mb-10">
+          <span className="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse" />
+          <span className="text-xs font-bold tracking-widest uppercase">Premium Healthcare Platform</span>
         </div>
 
-        <h1 className="text-5xl md:text-7xl font-bold text-white tracking-tight mb-6 leading-tight">
+        <h1 className="text-6xl md:text-8xl font-extrabold text-white tracking-tight mb-8 leading-tight">
           {titleChars}
         </h1>
 
-        <p className="hero-subtitle text-lg md:text-xl text-white/90 max-w-2xl mx-auto mb-10 leading-relaxed">
-          Mfumo wa kisasa wa kuendesha vituo vya watoto — yenye recordings za mtandao-chini,
-          analytics za Real-time, na usambazaji waReports. Jenga uzoefu bora kwa wateja wako.
-        </p>
+        <div className="max-w-2xl mx-auto mb-12">
+          <TypingEffect
+            text="Mfumo wa kisasa wa kuendesha vituo vya watoto — yenye recordings za mtandao-chini, analytics za real-time, na usambazaji wa reports."
+            speed={40}
+            className="text-xl md:text-2xl text-white/90 font-light leading-relaxed"
+            color="#ffffff"
+          />
+        </div>
 
-        <div className="hero-cta-group flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link href="/dashboard" className="px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold transition-all shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transform hover:-translate-y-1">
+        <div className="hero-cta-group flex flex-col sm:flex-row items-center justify-center gap-5">
+          <Link href="/dashboard" className="px-10 py-5 bg-gradient-to-br from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-2xl transition-all shadow-2xl shadow-blue-500/30 hover:shadow-blue-500/50 transform hover:-translate-y-1 group">
             Onyesha Dashboard
+            <svg className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
           </Link>
-          <Link href="#features" className="px-8 py-4 bg-white/10 hover:bg-white/20 text-white rounded-xl font-semibold transition-all border border-white/20 backdrop-blur-sm">
+          <Link href="#features" className="px-10 py-5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl transition-all border border-white/20 backdrop-blur-sm transform hover:-translate-y-1">
             Tazama Features
           </Link>
         </div>
 
-        {/* Stats row */}
-        <div className="mt-16 flex flex-col sm:flex-row justify-center gap-8 items-start sm:items-center">
+        {/* Animated counters row */}
+        <div className="mt-20 flex flex-col sm:flex-row justify-center gap-10 items-start sm:items-center">
           {stats.map((stat, i) => (
-            <div key={i} className="hero-stat text-center">
-              <div className="text-3xl md:text-4xl font-bold text-white font-mono">{stat.value}</div>
-              <div className="text-sm text-white/70 mt-1">{stat.label}</div>
-            </div>
+            <AnimatedCounter key={i} target={stat.target} label={stat.label} className="hero-stat" duration={2200} />
           ))}
         </div>
-      </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 animate-bounce">
-        <span className="text-white/60 text-sm">Scroll kuangalia zaidi ↓</span>
+        {/* Scroll indicator */}
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 animate-bounce">
+          <motion.div
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            className="text-white/60 text-sm"
+          >
+            Scroll kuangalia zaidi ↓
+          </motion.div>
+        </div>
       </div>
     </section>
   );
