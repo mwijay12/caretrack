@@ -29,6 +29,12 @@ jobs:
           channel: 'stable'
           flutter-version: '3.19.0'
 
+      - name: Flutter doctor
+        run: flutter doctor
+
+      - name: Accept Android SDK licenses
+        run: flutter doctor --android-licenses
+
       - name: Get dependencies
         run: flutter pub get
 
@@ -42,7 +48,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: caretrack-apk
-          path: flutter_app/build/app/outputs/flutter-apk/app-release*.apk
+          path: build/app/outputs/flutter-apk/app-release*.apk
           retention-days: 30
 
       - name: Get APK size
