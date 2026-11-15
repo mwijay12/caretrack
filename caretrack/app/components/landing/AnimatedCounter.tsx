@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Tween, Easing } from "@tweenjs/tween.js";
 
@@ -11,24 +11,39 @@ type AnimatedCounterProps = {
   duration?: number;
   prefix?: string;
   suffix?: string;
-  icon?: React.ReactNode;
 };
 
 export default function AnimatedCounter({
   target,
   label,
   className,
-  duration = 2000,
+  duration = 2400,
   prefix = "",
   suffix = "",
-  icon,
 }: AnimatedCounterProps) {
   const [value, setValue] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
+  // Start counting when the counter scrolls into view
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !isVisible) setIsVisible(true);
+        });
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isVisible]);
+
+  // Tween the number once visible
   useEffect(() => {
     if (!isVisible) return undefined;
-
     let tween: Tween | null = null;
     tween = new Tween({ value: 0 })
       .to({ value: target }, duration)
@@ -45,24 +60,18 @@ export default function AnimatedCounter({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      ref={ref}
+      initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2, duration: 0.6 }}
+      transition={{ duration: 0.7 }}
+      whileHover={{ y: -6 }}
       className={className}
-      whileHover={{ y: -5 }}
     >
-      {icon && <div className="mb-3">{icon}</div>}
-      <div className="text-4xl md:text-5xl font-bold text-white font-mono tracking-tight">
+      <div className="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 font-mono tracking-tight">
         {prefix}{value}{suffix}
       </div>
-      <div className="text-sm text-white/70 mt-1 tracking-wide uppercase text-xs md:text-sm">{label}</div>
-      <style jsx>{`
-        @keyframes tween-update {
-          0% { transform: scale(1); }
-          50% { transform: scale(1.05); }
-          100% { transform: scale(1); }
-        }
-      `}</style>
+      <div className="text-sm text-gray-500 mt-2 tracking-widest uppercase font-semibold">{label}</div>
+      <div className="w-[40px] h-[3px] mt-4 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full" />
     </motion.div>
   );
 }

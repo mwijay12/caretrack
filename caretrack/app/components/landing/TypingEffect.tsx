@@ -8,33 +8,58 @@ type TypingEffectProps = {
   speed?: number;
   className?: string;
   color?: string;
+  loop?: boolean;
 };
 
-export default function TypingEffect({ text, speed = 50, className, color }: TypingEffectProps) {
+export default function TypingEffect({
+  text,
+  speed = 45,
+  className,
+  color,
+  loop = false,
+}: TypingEffectProps) {
   const [displayText, setDisplayText] = useState("");
   const [cursor, setCursor] = useState(true);
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
     let i = 0;
+    let deleting = false;
     const interval = setInterval(() => {
-      if (i < text.length) {
-        setDisplayText(text.slice(0, i + 1));
-        i++;
+      if (loop) {
+        if (!deleting && i < text.length) {
+          setDisplayText(text.slice(0, i + 1));
+          i++;
+        } else if (!deleting && i === text.length) {
+          deleting = true;
+        } else if (deleting && i > 0) {
+          i--;
+          setDisplayText(text.slice(0, i));
+          setIsDone(false);
+        } else {
+          deleting = false;
+          i = 0;
+          setDisplayText("");
+          setIsDone(true);
+        }
       } else {
-        setIsDone(true);
-        clearInterval(interval);
+        if (i < text.length) {
+          setDisplayText(text.slice(0, i + 1));
+          i++;
+        } else {
+          setIsDone(true);
+          clearInterval(interval);
+        }
       }
-    }, speed);
+    }, loop ? speed * 0.5 : speed);
 
-    // Cursor blink
     const cursorInterval = setInterval(() => setCursor((c) => !c), 500);
 
     return () => {
       clearInterval(interval);
       clearInterval(cursorInterval);
     };
-  }, [text, speed]);
+  }, [text, speed, loop]);
 
   return (
     <motion.span
@@ -45,17 +70,18 @@ export default function TypingEffect({ text, speed = 50, className, color }: Typ
       style={{ color, position: "relative", display: "inline-block" }}
     >
       {displayText}
-      {!isDone && (
+      {!isDone || loop ? (
         <span
-          className="ml-1"
+          className="ml-0.5"
           style={{
-            animation: cursor ? "blink 1s step-end infinite" : "blink 1s step-end infinite",
+            animation: "blink 1s step-end infinite",
             fontWeight: "bold",
+            fontSize: "1.1em",
           }}
         >
           |
         </span>
-      )}
+      ) : null}
       <style jsx>{`
         @keyframes blink {
           0%, 100% { opacity: 1; }

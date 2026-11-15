@@ -26,37 +26,35 @@ export default function AnimatedSVG({
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
-    if (!svgRef.current) return;
+    if (!svgRef.current) return undefined;
 
-    const paths = svgRef.current.querySelectorAll("path, circle, rect, line, polygon, polyline");
+    const paths = svgRef.current.querySelectorAll<SVGPathElement>(
+      "path, circle, rect, line, polygon, polyline"
+    );
 
     paths.forEach((el) => {
-      const path = el as SVGPathElement;
-      const length = path.getTotalLength();
-      path.style.strokeDasharray = `${length} ${length}`;
-      path.style.strokeDashoffset = String(length);
+      const length = el.getTotalLength();
+      el.style.strokeDasharray = `${length} ${length}`;
+      el.style.strokeDashoffset = `${length}`;
     });
 
-    if (animateOnScroll) {
-      gsap.to(paths, {
-        scrollTrigger: {
-          trigger: svgRef.current,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-        strokeDashoffset: 0,
-        duration: 1.2,
-        stagger: 0.05,
-        ease: "power3.out",
-      });
-    } else {
-      gsap.to(paths, {
-        strokeDashoffset: 0,
-        duration: 1.2,
-        stagger: 0.05,
-        ease: "power3.out",
-      });
-    }
+    const anim = gsap.to(paths, {
+      scrollTrigger: animateOnScroll
+        ? {
+            trigger: svgRef.current,
+            start: "top 85%",
+            toggleActions: "play none none reverse",
+          }
+        : undefined,
+      strokeDashoffset: 0,
+      duration: 1.2,
+      stagger: 0.05,
+      ease: "power3.out",
+    });
+
+    return () => {
+      anim.kill();
+    };
   }, [animateOnScroll, color]);
 
   return (
