@@ -203,7 +203,7 @@ export const VIEWER_BLOCKED_ROUTES = [
 
 // ─── Public routes (no auth needed) ───────────────────────────────────────────
 
-export const PUBLIC_ROUTES = ["/login", "/preview"];
+export const PUBLIC_ROUTES = ["/", "/landing", "/login", "/preview"];
 
 // ─── Auth-required routes ──────────────────────────────────────────────────────
 
