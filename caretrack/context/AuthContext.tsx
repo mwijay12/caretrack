@@ -301,6 +301,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthChange(async (firebaseUser) => {
       const { storedRole } = readStoredDemo();
       if (firebaseUser) {
+        // Wait for verified claims before redirecting an already-mounted login form.
+        setLoading(true);
         setUser(firebaseUser);
         const userEmail = firebaseUser.email || "";
 

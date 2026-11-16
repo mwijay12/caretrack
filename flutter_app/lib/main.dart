@@ -1,135 +1,85 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:caretrack_mobile/services/sync_service.dart';
-import 'package:caretrack_mobile/screens/dashboard_screen.dart';
-import 'package:caretrack_mobile/screens/login_screen.dart';
-import 'package:caretrack_mobile/screens/record_screen.dart';
-import 'package:caretrack_mobile/screens/records_screen.dart';
-import 'package:caretrack_mobile/screens/sync_status_screen.dart';
-import 'package:caretrack_mobile/screens/settings_screen.dart';
-import 'package:caretrack_mobile/screens/export_screen.dart';
-import 'firebase_options.dart';
+import 'screens/dashboard_screen.dart';
+import 'screens/record_screen.dart';
+import 'screens/records_screen.dart';
+import 'screens/sync_status_screen.dart';
+import 'screens/settings_screen.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await FirebaseOptions.current.initializeApp();
   runApp(const CareTrackApp());
 }
 
+/// Local prototype only. Cloud sign-in and sync are intentionally not started
+/// until the app has account-scoped storage and a verified security model.
 class CareTrackApp extends StatelessWidget {
   const CareTrackApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => SyncService()),
-      ],
-      child: MaterialApp(
-        title: 'CareTrack',
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
-          appBarTheme: const AppBarTheme(
-            centerTitle: true,
-            elevation: 0,
-          ),
+    const ink = Color(0xFF24483B);
+    return MaterialApp(
+      title: 'CareTrack',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: ink, surface: const Color(0xFFF8F8F1)),
+        scaffoldBackgroundColor: const Color(0xFFF8F8F1),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF8F8F1), foregroundColor: ink),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         ),
-        home: const AuthWrapper(),
-        routes: {
-          '/record': (context) => const RecordScreen(),
-          '/records': (context) => const RecordsScreen(),
-          '/sync': (context) => const SyncStatusScreen(),
-          '/settings': (context) => const SettingsScreen(),
-          '/export': (context) => const ExportScreen(),
-        },
       ),
-    );
-  }
-}
-
-class AuthWrapper extends StatelessWidget {
-  const AuthWrapper({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        if (snapshot.hasData) {
-          return const HomeScreen();
-        }
-        return const LoginScreen();
+      home: const HomeScreen(),
+      routes: {
+        '/record': (_) => const RecordScreen(),
+        '/records': (_) => const RecordsScreen(),
+        '/sync': (_) => const SyncStatusScreen(),
+        '/settings': (_) => const SettingsScreen(),
       },
     );
   }
 }
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _refresh = 0;
+
+  Future<void> _open(String route) async {
+    await Navigator.pushNamed(context, route);
+    if (mounted) setState(() => _refresh++);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CareTrack'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () => Navigator.pushNamed(context, '/settings'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.backup),
-            onPressed: () => Navigator.pushNamed(context, '/export'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.sync),
-            onPressed: () => Navigator.pushNamed(context, '/sync'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await context.read<SyncService>().signOut();
-            },
-          ),
-        ],
+        title: const Row(children: [
+          CircleAvatar(radius: 16, backgroundColor: Color(0xFF24483B), child: Icon(Icons.favorite, size: 16, color: Colors.white)),
+          SizedBox(width: 9),
+          Text('caretrack.', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.8)),
+        ]),
+        actions: [IconButton(tooltip: 'Settings', onPressed: () => _open('/settings'), icon: const Icon(Icons.settings_outlined))],
       ),
-      body: const DashboardScreen(),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.pushNamed(context, '/record'),
-        icon: const Icon(Icons.add),
-        label: const Text('Record Data'),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 0,
-        onTap: (index) {
-          switch (index) {
-            case 0:
-              break;
-            case 1:
-              Navigator.pushNamed(context, '/records');
-              break;
-            case 2:
-              Navigator.pushNamed(context, '/sync');
-              break;
-            case 3:
-              Navigator.pushNamed(context, '/export');
-              break;
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Dashboard'),
-          BottomNavigationBarItem(icon: Icon(Icons.list), label: 'Records'),
-          BottomNavigationBarItem(icon: Icon(Icons.cloud_sync), label: 'Sync'),
-          BottomNavigationBarItem(icon: Icon(Icons.backup), label: 'Export'),
-        ],
+      body: DashboardScreen(key: ValueKey(_refresh)),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: FilledButton.icon(
+            onPressed: () => _open('/record'),
+            icon: const Icon(Icons.add),
+            label: const Text('Add a record'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+          ),
+        ),
       ),
     );
   }

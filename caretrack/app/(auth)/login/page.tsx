@@ -166,15 +166,6 @@ function LoginFormContent() {
     }
   };
 
-  // ── Show loading while checking auth state ─────────────────────
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-brand-900">
-        <div className="w-8 h-8 rounded-full border-2 border-brand-400 border-t-white animate-spin" />
-      </div>
-    );
-  }
-
   // ── Login UI ───────────────────────────────────────────────────
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">

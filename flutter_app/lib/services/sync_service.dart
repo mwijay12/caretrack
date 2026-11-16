@@ -23,6 +23,7 @@ class SyncService extends ChangeNotifier {
   DateTime? _lastSyncTime;
   bool _isAuthenticated = false;
 
+  bool get isConnected => _connectivity.isConnected;
   bool get isSyncing => _isSyncing;
   int get pendingCount => _pendingCount;
   String? get lastSyncError => _lastSyncError;
