@@ -10,7 +10,9 @@ import { motion } from "framer-motion";
 import TypingEffect from "@/app/components/landing/TypingEffect";
 import AnimatedCounter from "@/app/components/landing/AnimatedCounter";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export default function HeroSection() {
   const canvasRef = useRef<HTMLCanvasElement>(null);

@@ -317,25 +317,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
           clearDemoStorage();
 
-          await syncUserProfile(firebaseUser.uid, {
+          // UI is ready — stop loading spinner immediately,
+          // then populate profile in the background.
+          setLoading(false);
+
+          syncUserProfile(firebaseUser.uid, {
             email: userEmail,
             name: firebaseUser.displayName || userEmail.split("@")[0],
             role: "manager",
             photoURL: firebaseUser.photoURL || "",
           }).catch((err) => console.warn("Profile sync warning:", err));
 
-          let adminProfile: UserProfile | null = null;
-          try {
-            adminProfile = await getUserProfile(firebaseUser.uid);
-          } catch (profileErr) {
-            console.warn("Profile read warning:", profileErr);
-          }
-          setProfile(
-            adminProfile
-              ? ({ ...adminProfile, role: "manager", isActive: true } as UserProfile)
-              : buildFallbackProfile(firebaseUser, userEmail, "manager")
-          );
-          setLoading(false);
+          getUserProfile(firebaseUser.uid)
+            .then((adminProfile) => {
+              setProfile(
+                adminProfile
+                  ? ({ ...adminProfile, role: "manager", isActive: true } as UserProfile)
+                  : buildFallbackProfile(firebaseUser, userEmail, "manager")
+              );
+            })
+            .catch((profileErr) => {
+              console.warn("Profile read warning:", profileErr);
+              setProfile(buildFallbackProfile(firebaseUser, userEmail, "manager"));
+            });
           return;
         }
 
@@ -352,18 +356,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         if (claimRole) {
-          let existingProfile: UserProfile | null = null;
-          try {
-            existingProfile = await getUserProfile(firebaseUser.uid);
-          } catch (profileErr) {
-            console.warn("Profile read warning (using claims fallback):", profileErr);
-          }
-
-          if (existingProfile && existingProfile.isActive === false) {
-            enterEvaluatorDemo(firebaseUser, userEmail, "viewer");
-            return;
-          }
-
           setIsDemo(false);
           setIsGoogleEvaluator(false);
           setRole(claimRole);
@@ -373,12 +365,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // ignore server-side cookie errors
           }
           clearDemoStorage();
-          setProfile(
-            existingProfile
-              ? ({ ...existingProfile, role: claimRole } as UserProfile)
-              : buildFallbackProfile(firebaseUser, userEmail, claimRole)
-          );
+
+          // UI is ready — stop loading spinner immediately,
+          // then populate profile in the background.
           setLoading(false);
+
+          getUserProfile(firebaseUser.uid)
+            .then((existingProfile) => {
+              if (existingProfile && existingProfile.isActive === false) {
+                enterEvaluatorDemo(firebaseUser, userEmail, "viewer");
+                return;
+              }
+              setProfile(
+                existingProfile
+                  ? ({ ...existingProfile, role: claimRole } as UserProfile)
+                  : buildFallbackProfile(firebaseUser, userEmail, claimRole)
+              );
+            })
+            .catch((profileErr) => {
+              console.warn("Profile read warning (using claims fallback):", profileErr);
+              setProfile(buildFallbackProfile(firebaseUser, userEmail, claimRole));
+            });
           return;
         }
 
