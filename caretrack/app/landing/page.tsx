@@ -16,7 +16,7 @@ const marqueeItems = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-white text-slate-900 overflow-x-hidden">
       <Nav />
 
       <HeroSection />
