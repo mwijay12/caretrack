@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -7,20 +6,28 @@ import '../models/health_record.dart';
 import '../models/sync_record.dart';
 
 class DatabaseHelper {
+  DatabaseHelper({Database? database}) : _override = database;
+
+  final Database? _override;
   static Database? _db;
 
   Future<Database> get db async {
+    if (_override != null) return _override!;
     _db ??= await _initDb();
     return _db!;
   }
 
   Future<Database> _initDb() async {
     final dir = await getApplicationDocumentsDirectory();
-    final path = join(dir.path, 'caretrack.db');
+    final path = join(dir.path, 'caretrack_prototype.db');
     return await openDatabase(
       path,
       version: 1,
-      onCreate: (db, version) async {
+      onCreate: createSchema,
+    );
+  }
+
+  static Future<void> createSchema(Database db, int version) async {
         await db.execute('''
           CREATE TABLE children (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -63,8 +70,15 @@ class DatabaseHelper {
             synced_at TEXT
           )
         ''');
-      },
-    );
+  }
+
+  /// Both local rows succeed or neither does; there is no partial care record.
+  Future<void> saveChildAndRecord(Child child, HealthRecord record) async {
+    final database = await db;
+    await database.transaction((txn) async {
+      await txn.insert('children', child.toMap());
+      await txn.insert('health_records', record.toMap());
+    });
   }
 
   // ── Children ──

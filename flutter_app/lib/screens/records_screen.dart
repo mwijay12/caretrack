@@ -23,6 +23,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
 
   Future<void> _loadChildren() async {
     final children = await _db.getChildren();
+    if (!mounted) return;
     setState(() {
       _children = children;
       _loading = false;
@@ -50,8 +51,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
                         title: Text(child.name),
                         subtitle: Text('${child.age} • ${child.gender} • ${child.healthCenter}'),
                         trailing: Icon(
-                          child.isSynced ? Icons.check_circle : Icons.cloud_off,
-                          color: child.isSynced ? Colors.green : Colors.orange,
+                          Icons.phone_android_outlined,
+                          color: const Color(0xFF517460),
                         ),
                         onTap: () => _showRecordDetail(context, child),
                       ),
@@ -69,7 +70,13 @@ class _RecordsScreenState extends State<RecordsScreen> {
         return FutureBuilder<List<HealthRecord>>(
           future: _db.getHealthRecords(childLocalId: child.localId!),
           builder: (context, snapshot) {
-            final records = snapshot.data ?? [];
+            if (snapshot.hasError) {
+              return const Padding(padding: EdgeInsets.all(24), child: Text('Could not load health records.'));
+            }
+            if (!snapshot.hasData) {
+              return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
+            }
+            final records = snapshot.data!;
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -84,7 +91,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
                   Text(child.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Text('ID: ${child.localId}'),
-                  Text('Synced: ${child.isSynced ? "Yes" : "Pending"}'),
+                  const Text('Saved on this device'),
                   const Divider(height: 24),
                   const Text('Health Records', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
@@ -101,8 +108,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
                             title: Text(r.title),
                             subtitle: Text('${r.recordType} • ${r.status}'),
                             trailing: Icon(
-                              r.isSynced ? Icons.check_circle : Icons.cloud_off,
-                              color: r.isSynced ? Colors.green : Colors.orange,
+                              Icons.phone_android_outlined,
+                              color: const Color(0xFF517460),
                             ),
                           );
                         },

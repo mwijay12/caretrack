@@ -6,11 +6,11 @@ import GlobalErrorBoundary from "@/components/GlobalErrorBoundary";
 
 export const metadata: Metadata = {
   title: {
-    default: "CareTrack — Premium Healthcare Management",
+    default: "CareTrack — More room for care",
     template: "%s | CareTrack",
   },
   description:
-    "CareTrack is a modern healthcare management system for children's homes. Offline-first data recording, real-time analytics, and premium digital experience built with GSAP, Anime.js, Barba.js, and WebGL/GLSL.",
+    "CareTrack brings records, care plans, healthcare and reporting together for children’s care teams.",
   keywords: [
     "healthcare management",
     "children home",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     title: "CareTrack",
   },
   openGraph: {
-    title: "CareTrack — Premium Healthcare Management",
+    title: "CareTrack — More room for care",
     description:
       "Modern healthcare management system for children's homes with offline-first data recording and real-time analytics.",
     type: "website",
@@ -53,23 +53,22 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CareTrack — Premium Healthcare Management",
+    title: "CareTrack — More room for care",
     description: "Offline-first healthcare data recording with Firebase sync.",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1d4ed8",
+  themeColor: "#294e40",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 import OfflineBanner from "@/components/pwa/OfflineBanner";
 import ServiceWorkerRegistration from "@/components/pwa/ServiceWorkerRegistration";
 import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { AuthProvider } from "@/context/AuthContext";
 
 export default function RootLayout({
   children,
@@ -81,11 +80,13 @@ export default function RootLayout({
       <body className="notranslate" translate="no" suppressHydrationWarning>
         <GlobalErrorBoundary>
           <LanguageProvider>
-            <OfflineBanner />
-            <ServiceWorkerRegistration />
-            <PWAInstallPrompt />
-            {children}
-            <Toaster position="top-right" richColors closeButton />
+            <AuthProvider>
+              <OfflineBanner />
+              <ServiceWorkerRegistration />
+              <PWAInstallPrompt />
+              {children}
+              <Toaster position="top-right" richColors closeButton />
+            </AuthProvider>
           </LanguageProvider>
         </GlobalErrorBoundary>
       </body>

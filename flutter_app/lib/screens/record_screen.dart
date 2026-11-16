@@ -4,8 +4,6 @@ import 'package:intl/intl.dart';
 import '../database/database_helper.dart';
 import '../models/child.dart';
 import '../models/health_record.dart';
-import '../services/sync_service.dart';
-import 'package:provider/provider.dart';
 
 class RecordScreen extends StatefulWidget {
   const RecordScreen({super.key});
@@ -18,9 +16,7 @@ class _RecordScreenState extends State<RecordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _ageController = TextEditingController();
-  final _genderController = TextEditingController();
   final _centerController = TextEditingController();
-  final _recordTypeController = TextEditingController();
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   final _db = DatabaseHelper();
@@ -59,16 +55,6 @@ class _RecordScreenState extends State<RecordScreen> {
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
-      final childDbId = await _db.insertChild(child);
-
-      // Queue for sync
-      final syncService = context.read<SyncService>();
-      await syncService.markForSync(
-        table: 'children',
-        recordId: childDbId.toString(),
-        data: child.toMap()..remove('id'),
-      );
-
       // Save health record linked to child
       final healthRecord = HealthRecord(
         childLocalId: localId,
@@ -79,17 +65,11 @@ class _RecordScreenState extends State<RecordScreen> {
         status: _selectedStatus,
         createdAt: DateTime.now(),
       );
-      await _db.insertHealthRecord(healthRecord);
-
-      await syncService.markForSync(
-        table: 'health_records',
-        recordId: healthRecord.toMap()['id'].toString(),
-        data: healthRecord.toMap()..remove('id'),
-      );
+      await _db.saveChildAndRecord(child, healthRecord);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Data saved locally. Will sync when online.')),
+          const SnackBar(content: Text('Saved on this device. Cloud sync is not available.')),
         );
         Navigator.pop(context);
       }
@@ -102,6 +82,16 @@ class _RecordScreenState extends State<RecordScreen> {
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _ageController.dispose();
+    _centerController.dispose();
+    _titleController.dispose();
+    _descController.dispose();
+    super.dispose();
   }
 
   @override
@@ -118,13 +108,13 @@ class _RecordScreenState extends State<RecordScreen> {
             TextFormField(
               controller: _nameController,
               decoration: const InputDecoration(labelText: 'Child Name', border: OutlineInputBorder()),
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _ageController,
               decoration: const InputDecoration(labelText: 'Age', border: OutlineInputBorder()),
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
@@ -137,7 +127,7 @@ class _RecordScreenState extends State<RecordScreen> {
             TextFormField(
               controller: _centerController,
               decoration: const InputDecoration(labelText: 'Health Center', border: OutlineInputBorder()),
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
             ),
             const SizedBox(height: 24),
             const Text('Health Record', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -152,7 +142,7 @@ class _RecordScreenState extends State<RecordScreen> {
             TextFormField(
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -179,7 +169,7 @@ class _RecordScreenState extends State<RecordScreen> {
                   firstDate: DateTime(2020),
                   lastDate: DateTime(2030),
                 );
-                if (picked != null) setState(() => _selectedDate = picked);
+                if (mounted && picked != null) setState(() => _selectedDate = picked);
               },
             ),
             const SizedBox(height: 24),

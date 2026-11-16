@@ -48,7 +48,9 @@ export function middleware(request: NextRequest) {
     pathname.startsWith("/icons") ||
     pathname.startsWith("/sw.js") ||
     pathname === "/manifest.json" ||
-    pathname === "/favicon.ico";
+    pathname === "/favicon.ico" ||
+    pathname === "/favicon.svg" || pathname === "/icon.svg" ||
+    pathname === "/caretrack-hero.jpg";
 
   if (isStaticAsset) {
     return addSecurityHeaders(response);
@@ -66,14 +68,6 @@ export function middleware(request: NextRequest) {
   );
 
   if (isPublicRoute) {
-    // If already logged in, redirect away from login/preview entry points
-    const sessionCookie = request.cookies.get(SESSION_COOKIE);
-    if (sessionCookie && (pathname === "/login" || pathname === "/preview")) {
-      const redirectResp = NextResponse.redirect(
-        new URL("/dashboard", request.url)
-      );
-      return addSecurityHeaders(redirectResp);
-    }
     return addSecurityHeaders(response);
   }
 

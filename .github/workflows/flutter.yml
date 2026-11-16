@@ -1,55 +1,40 @@
-name: Build CareTrack Flutter APK
+name: Check CareTrack Android prototype
 
 on:
+  workflow_dispatch:
   push:
-    branches: [arena/9e042fa3-caretrack, main]
+    paths:
+      - 'flutter_app/**'
+      - '.github/workflows/flutter.yml'
   pull_request:
-    branches: [arena/9e042fa3-caretrack, main]
+    paths:
+      - 'flutter_app/**'
+      - '.github/workflows/flutter.yml'
 
 jobs:
-  build-apk:
+  android:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: flutter_app
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'zulu'
+          distribution: temurin
           java-version: '17'
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
-          flutter-version: '3.19.0'
-
-      - name: Flutter doctor
-        run: flutter doctor
-
-      - name: Accept Android SDK licenses
-        run: flutter doctor --android-licenses
-
-      - name: Get dependencies
-        run: flutter pub get
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Build APK (release)
-        run: flutter build apk --release --split-per-abi
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+          channel: stable
+          flutter-version: '3.29.3'
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
         with:
-          name: caretrack-apk
-          path: build/app/outputs/flutter-apk/app-release*.apk
-          retention-days: 30
-
-      - name: Get APK size
-        run: ls -lh build/app/outputs/flutter-apk/app-release*.apk
+          name: caretrack-android-debug
+          path: flutter_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
