@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -17,32 +16,32 @@ export default function Nav() {
   const links = [
     { name: "Home", href: "/" },
     { name: "Features", href: "#features" },
+    { name: "Coming Soon", href: "#coming-soon" },
     { name: "Reviews", href: "#reviews" },
-    { name: "About", href: "#about" },
   ];
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-[60] transition-all duration-300 ${
         scrolled
-          ? "bg-white/90 backdrop-blur-md border-b border-white/60 shadow-sm"
+          ? "bg-white/92 backdrop-blur-md border-b border-white/70 shadow-sm"
           : "bg-transparent"
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-11 h-11 rounded-[1rem] bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/40 group-hover:rotate-6 transition-transform duration-500">
+          <div className="w-10 h-10 rounded-[1.2rem] bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/40 group-hover:rotate-3 transition-transform duration-500">
             CT
           </div>
           <span className="font-black text-xl tracking-tight text-white">CareTrack</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-9">
+        <div className="hidden md:flex items-center gap-10">
           {links.map((link) => (
             <Link
               key={link.name}
               href={link.href}
-              className="relative text-white/90 hover:text-white text-sm font-semibold transition-colors"
+              className="relative text-white/90 hover:text-white text-sm font-medium transition-colors"
             >
               <span className="relative">
                 {link.name}
@@ -55,7 +54,7 @@ export default function Nav() {
         </div>
 
         <div className="hidden md:flex items-center gap-4">
-          <Link href="/login" className="text-sm font-semibold text-white/90 hover:text-white transition-colors">
+          <Link href="/login" className="text-sm font-medium text-white/90 hover:text-white transition-colors">
             Login
           </Link>
           <Link
@@ -72,35 +71,6 @@ export default function Nav() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={open ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
           </svg>
         </button>
-
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="md:hidden absolute top-20 left-0 right-0 bg-white/98 backdrop-blur-md border-b border-black/10 py-6 px-6 flex flex-col gap-4 z-40"
-            >
-              {links.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="text-slate-900 text-lg font-bold block py-2"
-                >
-                  {link.name}
-                </Link>
-              ))}
-              <Link
-                href="/dashboard"
-                onClick={() => setOpen(false)}
-                className="px-6 py-3 bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-lg font-bold rounded-xl text-center shadow-xl shadow-blue-600/30"
-              >
-                Get Started
-              </Link>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
     </nav>
   );

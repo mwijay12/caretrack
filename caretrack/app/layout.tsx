@@ -25,6 +25,18 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  icons: [
+    {
+      rel: "icon",
+      type: "image/svg+xml",
+      url: "/favicon.svg",
+    },
+    {
+      rel: "apple-touch-icon",
+      type: "image/svg+xml",
+      url: "/favicon.svg",
+    },
+  ],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

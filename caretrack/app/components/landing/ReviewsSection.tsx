@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AnimatedSVG from "@/app/components/landing/AnimatedSVG";
+import Sticker from "@/app/components/landing/Sticker";
+import { stickers } from "@/app/components/landing/Sticker";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -15,29 +17,33 @@ const reviews = [
     name: "Mwajuma S.",
     role: "Msimamizi, Mtoto wa Neema Home",
     rating: 5,
-    text: "CareTrack imetuboresha kutoka kwenye siku ya kwanza. Tunaweza kuona matibabu yote ya watoto kwenye screen moja, na hivi kuwa vipi.",
+    text: "CareTrack imetuboresha kutoka kwenye siku ya kwanza. Tunaweza kuona matibabu yote ya watoto kwenye screen moja.",
     avatar: "MS",
+    sticker: stickers.sparkle,
   },
   {
     name: "David K.",
     role: "Afisa wa Afya, Tumaini Center",
     rating: 5,
-    text: "Nilikubali kuwa mtandao ukiwa chini si tatizo tena — APK inarekodi data na kusync baada ya kujiunga tena. Inawezekana!",
+    text: "Mtandao ukiwa chini si tatizo tena — APK inarekodi data na kusync baada ya kujiunga tena.",
     avatar: "DK",
+    sticker: stickers.clock,
   },
   {
     name: "Grace M.",
     role: "Director, Hope Children's Home",
     rating: 5,
-    text: "Zanazo za animated, landing page ya nyumbani, na design yenye class. Wafanyakazi wote wanafurahia kutumia CareTrack.",
+    text: "Design yenye class na animations zenye nguvu. Wafanyakazi wote wanafurahia kutumia CareTrack.",
     avatar: "GM",
+    sticker: stickers.shield,
   },
   {
     name: "Peter J.",
     role: "Caregiver, Neema Care Centre",
     rating: 4,
-    text: "Records za watoto zinaangukia haraka, na reports zinategemea kila wiki. Nimependa sana offline mode.",
+    text: "Records za watoto zinaangukia haraka na reports zinategemea kila wiki. Nimependa offline mode.",
     avatar: "PJ",
+    sticker: stickers.graph,
   },
 ];
 
@@ -54,8 +60,8 @@ export default function ReviewsSection() {
         },
         y: 60,
         opacity: 0,
-        duration: 0.75,
-        stagger: 0.16,
+        duration: 0.8,
+        stagger: 0.18,
         ease: "power3.out",
       });
     });
@@ -70,9 +76,11 @@ export default function ReviewsSection() {
   }, []);
 
   return (
-    <section id="reviews" className="py-32 bg-white relative overflow-hidden">
-      <div className="absolute top-0 left-1/6 w-[500px] h-[500px] rounded-full bg-blue-500/20 blur-[120px]" />
-      <div className="absolute bottom-0 right-1/6 w-[500px] h-[500px] rounded-full bg-indigo-500/20 blur-[120px]" />
+    <section id="reviews" className="py-32 bg-slate-50 relative overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 left-1/6 w-[500px] h-[500px] rounded-full bg-blue-500/15 blur-[120px]" />
+        <div className="absolute bottom-0 right-1/6 w-[500px] h-[500px] rounded-full bg-indigo-500/15 blur-[120px]" />
+      </div>
 
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-24">
@@ -98,6 +106,9 @@ export default function ReviewsSection() {
               whileHover={{ y: -6 }}
               layout
             >
+              <Sticker className="sticker-corner" style={{ top: "-10px", right: "-10px" }}>
+                {review.sticker}
+              </Sticker>
               <div className="flex items-center gap-4 mb-8">
                 <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-xl shadow-lg shadow-blue-200">
                   {review.avatar}
