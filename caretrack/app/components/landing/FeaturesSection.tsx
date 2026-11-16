@@ -8,7 +8,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AnimatedSVG from "@/app/components/landing/AnimatedSVG";
 import { ShieldCheck, CloudOff, Activity, BarChart3, Users, Smartphone } from "lucide-react";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const features = [
   {

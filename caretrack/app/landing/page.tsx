@@ -1,108 +1,29 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import dynamic from "next/dynamic";
-import barba from "@barba/core";
 import Nav from "@/app/components/landing/Nav";
+import HeroSection from "@/app/components/landing/HeroSection";
 import Marquee from "@/app/components/landing/Marquee";
+import FeaturesSection from "@/app/components/landing/FeaturesSection";
+import ReviewsSection from "@/app/components/landing/ReviewsSection";
+import CtaSection from "@/app/components/landing/CtaSection";
 
-const HeroSection = dynamic(
-  () => import("@/app/components/landing/HeroSection"),
-  { ssr: false, loading: () => null }
-);
-
-const FeaturesSection = dynamic(
-  () => import("@/app/components/landing/FeaturesSection"),
-  { ssr: false, loading: () => null }
-);
-
-const ReviewsSection = dynamic(
-  () => import("@/app/components/landing/ReviewsSection"),
-  { ssr: false, loading: () => null }
-);
-
-const CtaSection = dynamic(
-  () => import("@/app/components/landing/CtaSection"),
-  { ssr: false, loading: () => null }
-);
+const marqueeItems = [
+  "Neema Children's Home",
+  "Tumaini Center",
+  "Hope Children's Home",
+  "Light Care Centre",
+  "Grace Care Home",
+  "Star Kids Centre",
+];
 
 export default function LandingPage() {
-  const barbaRef = useRef<boolean>(false);
-
-  // ── GSAP + ScrollTrigger (client only) ──
-  useEffect(() => {
-    const { gsap } = require("gsap");
-    const { ScrollTrigger } = require("gsap/ScrollTrigger");
-    gsap.registerPlugin(ScrollTrigger);
-  }, []);
-
-  // ── Barba.js page transitions ──
-  useEffect(() => {
-    if (barbaRef.current) return;
-    barbaRef.current = true;
-
-    import("@barba/core").then(({ default: barba }) => {
-      barba.init({
-        timeout: 4000,
-        preventRunning: true,
-        sync: true,
-
-        transitions: [
-          {
-            name: "fade-transition",
-            leave(data: any) {
-              const { gsap } = require("gsap");
-              return gsap.to(data.current.container, {
-                opacity: 0,
-                duration: 0.4,
-                ease: "power2.in",
-              });
-            },
-            enter(data: any) {
-              const { gsap } = require("gsap");
-              return gsap.from(data.next.container, {
-                opacity: 0,
-                duration: 0.6,
-                ease: "power2.out",
-              });
-            },
-            once(data: any) {
-              const { gsap } = require("gsap");
-              gsap.from(data.next.container, {
-                opacity: 0,
-                duration: 0.8,
-                ease: "power2.out",
-              });
-            },
-          },
-        ],
-      });
-    });
-  }, []);
-
-  const marqueeItems = [
-    "Neema Children's Home",
-    "Tumaini Center",
-    "Hope Children's Home",
-    "Light Care Centre",
-    "Grace Care Home",
-    "Star Kids Centre",
-  ];
-
   return (
     <div className="min-h-screen bg-white text-slate-900">
       <Nav />
 
-      <div data-barba="wrapper" className="barba-wrapper">
-        <div data-barba="container" data-barba-namespace="landing">
-          <HeroSection />
-          <Marquee items={marqueeItems} />
-          <FeaturesSection />
-          <ReviewsSection />
-          <CtaSection />
-        </div>
-      </div>
+      <HeroSection />
+      <Marquee items={marqueeItems} />
+      <FeaturesSection />
+      <ReviewsSection />
+      <CtaSection />
 
       <footer className="border-t border-slate-100 bg-slate-50 py-16">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
@@ -128,23 +49,6 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
-
-      <style jsx>{`
-        .barba-wrapper {
-          min-height: calc(100vh - 80px);
-        }
-        [data-barba="container"] {
-          position: relative;
-          opacity: 1;
-        }
-        .hero-particle {
-          position: fixed;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.55);
-          pointer-events: none;
-          z-index: 40;
-        }
-      `}</style>
     </div>
   );
 }
