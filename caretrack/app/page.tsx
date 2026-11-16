@@ -1,12 +1,9 @@
 import Nav from "@/app/components/landing/Nav";
-import ProgressScroll from "@/app/components/landing/ProgressScroll";
 import HeroSection from "@/app/components/landing/HeroSection";
 import Marquee from "@/app/components/landing/Marquee";
 import FeaturesSection from "@/app/components/landing/FeaturesSection";
-import ComingSoonSection from "@/app/components/landing/ComingSoonSection";
 import ReviewsSection from "@/app/components/landing/ReviewsSection";
 import CtaSection from "@/app/components/landing/CtaSection";
-import FloatingChatbot from "@/app/components/landing/FloatingChatbot";
 
 const marqueeItems = [
   "Neema Children's Home",
@@ -20,14 +17,11 @@ const marqueeItems = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-slate-900 overflow-x-hidden">
-      <ProgressScroll />
       <Nav />
-      <FloatingChatbot />
 
       <HeroSection />
       <Marquee items={marqueeItems} />
       <FeaturesSection />
-      <ComingSoonSection />
       <ReviewsSection />
       <CtaSection />
 
