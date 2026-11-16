@@ -46,11 +46,12 @@ export function middleware(request: NextRequest) {
   const isStaticAsset =
     pathname.startsWith("/_next") ||
     pathname.startsWith("/icons") ||
+    pathname.startsWith("/fonts/") ||
     pathname.startsWith("/sw.js") ||
     pathname === "/manifest.json" ||
     pathname === "/favicon.ico" ||
     pathname === "/favicon.svg" || pathname === "/icon.svg" ||
-    pathname === "/caretrack-hero.jpg";
+    pathname === "/caretrack-hero.jpg" || pathname === "/caretrack-hero-blue.jpg";
 
   if (isStaticAsset) {
     return addSecurityHeaders(response);
