@@ -5,8 +5,9 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import AnimatedSVG from "@/app/components/landing/AnimatedSVG";
 import { ShieldCheck, CloudOff, Activity, BarChart3, Users, Smartphone } from "lucide-react";
+import Sticker from "@/app/components/landing/Sticker";
+import { stickers } from "@/app/components/landing/Sticker";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -20,14 +21,16 @@ const features = [
       "Data yote inaelekezwa kutoka kwenye mtoa huduma na inahifadhiwa kwa usalama. End-to-end encryption kwa kila record.",
     color: "#3b82f6",
     icon: ShieldCheck,
+    sticker: stickers.shield,
   },
   {
     number: "02",
     title: "Mtandao-chini (Offline)",
     description:
-      "Rekordi data hata ambapo siyo mtandoni. APK itasave kwenye kifedha na kusync automatically baada ya kujiunga tena.",
+      "Rekordi data hata ambapo siyo mtandoni. APK itasave na kusync automatically baada ya kujiunga tena.",
     color: "#a855f7",
     icon: CloudOff,
+    sticker: stickers.sparkle,
   },
   {
     number: "03",
@@ -36,6 +39,7 @@ const features = [
       "Pata taarifa za haraka kuhusu matibabu, updates, na matatizo ya afya kwa wakati uliotoka.",
     color: "#10b981",
     icon: Activity,
+    sticker: stickers.heart,
   },
   {
     number: "04",
@@ -44,6 +48,7 @@ const features = [
       "Ona chama cha maeneo, charts za mafanikio, na undanifu wa PDF kila wiki na mwezi.",
     color: "#f59e0b",
     icon: BarChart3,
+    sticker: stickers.graph,
   },
   {
     number: "05",
@@ -52,6 +57,7 @@ const features = [
       "Hifadhi profiles za watoto, staff, na maelezo yote ya mahali pa karne kwenye dashboard moja.",
     color: "#f43f5e",
     icon: Users,
+    sticker: stickers.chat,
   },
   {
     number: "06",
@@ -60,6 +66,7 @@ const features = [
       "App ya Android inayopangiliwa vizuri kwa watu wenye simu zaidi - rahisi, haraka, na taimu.",
     color: "#6366f1",
     icon: Smartphone,
+    sticker: stickers.clock,
   },
 ];
 
@@ -74,8 +81,8 @@ export default function FeaturesSection() {
         },
         y: 60,
         opacity: 0,
-        duration: 0.75,
-        stagger: 0.14,
+        duration: 0.8,
+        stagger: 0.16,
         ease: "power3.out",
       });
     });
@@ -85,8 +92,8 @@ export default function FeaturesSection() {
   return (
     <section id="features" className="py-32 bg-slate-50 relative overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-6%] w-[700px] h-[700px] rounded-full bg-blue-500/6 blur-[170px]" />
-        <div className="absolute bottom-[-10%] right-[-6%] w-[700px] h-[700px] rounded-full bg-indigo-500/6 blur-[170px]" />
+        <div className="absolute top-[-10%] left-[-6%] w-[700px] h-[700px] rounded-full bg-blue-500/8 blur-[180px]" />
+        <div className="absolute bottom-[-10%] right-[-6%] w-[700px] h-[700px] rounded-full bg-indigo-500/8 blur-[180px]" />
       </div>
 
       <div className="max-w-7xl mx-auto px-6">
@@ -96,7 +103,7 @@ export default function FeaturesSection() {
             Premium Features
           </div>
           <h2 className="text-5xl md:text-7xl font-black text-slate-900 mb-8 tracking-tight leading-tight">
-            Zinazoitajiliwa zaidi
+            Nguvu inayopatikana zaidi
           </h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
             CareTrack ina nguvu zaidi, rahisi kutumia, na inayofanya kazi kwa watu wote — hata huko ambako mtandao husika.
@@ -111,6 +118,9 @@ export default function FeaturesSection() {
               whileHover={{ y: -10 }}
               whileTap={{ scale: 0.97 }}
             >
+              <Sticker className="sticker-corner" style={{ top: "-10px", right: "-10px", animation: "float 4s ease-in-out infinite" }}>
+                {feature.sticker}
+              </Sticker>
               <div className="relative w-18 h-18 rounded-[1.5rem] bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center mb-10 group-hover:scale-110 transition-transform duration-500 overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <feature.icon className="w-9 h-9" color={feature.color} style={{ position: "relative", zIndex: 10 }} />

@@ -25,7 +25,6 @@ export default function AnimatedCounter({
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  // Start counting when the counter scrolls into view
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
@@ -41,7 +40,6 @@ export default function AnimatedCounter({
     return () => observer.disconnect();
   }, [isVisible]);
 
-  // Tween the number once visible
   useEffect(() => {
     if (!isVisible) return undefined;
     let tween: Tween | null = null;
@@ -70,7 +68,7 @@ export default function AnimatedCounter({
       <div className="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 font-mono tracking-tight">
         {prefix}{value}{suffix}
       </div>
-      <div className="text-sm text-gray-500 mt-2 tracking-widest uppercase font-semibold">{label}</div>
+      <div className="text-sm text-slate-500 mt-2 tracking-widest uppercase font-semibold">{label}</div>
       <div className="w-[40px] h-[3px] mt-4 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full" />
     </motion.div>
   );

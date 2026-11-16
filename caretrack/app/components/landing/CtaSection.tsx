@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import Sticker from "@/app/components/landing/Sticker";
+import { stickers } from "@/app/components/landing/Sticker";
 
 export default function CtaSection() {
   return (
@@ -9,6 +11,14 @@ export default function CtaSection() {
       <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700" />
       <div className="absolute top-0 left-1/4 w-80 h-80 rounded-full bg-blue-500/25 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-0 right-1/5 w-[120px] h-[120px] rounded-full bg-purple-600/35 blur-[120px] pointer-events-none" />
+
+      {/* Stickers */}
+      <Sticker className="sticker-corner" style={{ top: "10%", left: "8%", animation: "float 5s ease-in-out infinite" }}>
+        {stickers.sparkle}
+      </Sticker>
+      <Sticker className="sticker-corner" style={{ bottom: "10%", right: "8%", animation: "float 6s ease-in-out infinite reverse" }}>
+        {stickers.heart}
+      </Sticker>
 
       <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
         <motion.div
