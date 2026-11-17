@@ -187,3 +187,75 @@
 @media (prefers-reduced-motion: reduce) {
   .ct-site *, .ct-site *::before, .ct-site *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Motion layers are decorative; content remains readable without WebGL or JS. */
+.ct-contour { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ct-hero-copy, .ct-hero-visual { position: relative; z-index: 1; }
+.ct-product { background: #fff; }
+.ct-product-layout { display: grid; grid-template-columns: .83fr 1.17fr; gap: 8%; align-items: center; margin-top: 76px; }
+.ct-product-copy h2 { margin: 28px 0 0; }
+.ct-product-copy > p { color: var(--muted); max-width: 390px; line-height: 1.8; margin: 22px 0 28px; }
+.ct-workspace { background: #fff; border: 1px solid #d8e5f7; border-radius: 24px; box-shadow: 0 22px 60px #1e3a8a1c; overflow: hidden; }
+.ct-workspace-bar { display: flex; align-items: center; gap: 13px; padding: 16px 20px; color: #617492; background: #f8faff; border-bottom: 1px solid #e4ecf8; font-size: 9px; font-weight: 800; letter-spacing: .11em; }
+.ct-workspace-dots { display: flex; gap: 5px; }
+.ct-workspace-dots i { width: 6px; height: 6px; border-radius: 50%; background: #b8cbe8; }
+.ct-workspace-badge { margin-left: auto; color: #496a9b; }
+.ct-workspace-body { padding: 24px; }
+.ct-workspace-tabs { display: flex; gap: 4px; background: #f1f6ff; padding: 5px; border-radius: 12px; }
+.ct-workspace-tabs button { position: relative; flex: 1; border: 0; padding: 11px 6px; background: transparent; color: #4b6281; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ct-workspace-tabs button[aria-selected="true"] { color: #1d4ed8; }
+.ct-workspace-tabs button > span:not(.ct-tab-indicator) { position: relative; z-index: 1; }
+.ct-tab-indicator { position: absolute; inset: 0; background: #fff; border-radius: 9px; box-shadow: 0 2px 8px #1e3a8a14; }
+.ct-workspace-panel { padding: 26px 4px 2px; min-height: 290px; }
+.ct-workspace-panel-top { display: flex; align-items: center; gap: 12px; font-size: 10px; letter-spacing: .1em; font-weight: 800; color: #536c91; }
+.ct-workspace-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #e9f1ff; color: #2563eb; }
+.ct-workspace-panel h3 { font-size: 23px; letter-spacing: -.04em; font-weight: 750; margin: 22px 0 8px; }
+.ct-workspace-panel > p { color: #52647e; font-size: 13px; line-height: 1.65; max-width: 400px; }
+.ct-workspace-list { display: grid; gap: 8px; margin-top: 21px; }
+.ct-workspace-list > div { display: flex; align-items: center; gap: 10px; background: #f8faff; border: 1px solid #e6eef9; border-radius: 10px; padding: 11px 13px; font-size: 12px; font-weight: 650; color: #334d70; }
+.ct-workspace-list > div > span { color: #2563eb; }
+.ct-workspace-list > div > svg:last-child { margin-left: auto; color: #7a91b1; }
+@media (max-width: 800px) {
+  .ct-product-layout { grid-template-columns: 1fr; gap: 36px; margin-top: 55px; }
+}
+@media (max-width: 420px) {
+  .ct-workspace-body { padding: 15px; }
+  .ct-workspace-bar { padding: 14px; font-size: 8px; }
+  .ct-workspace-tabs button { font-size: 11px; }
+  .ct-workspace-panel { min-height: 305px; }
+}
+@media (prefers-reduced-motion: reduce) { .ct-contour { display: none; } }
+
+/* A care-centred Three.js scene with an always-present CSS fallback. */
+.ct-intro-grid { grid-template-columns: 1fr 1fr; gap: 7%; align-items: center; }
+.ct-intro-copy h2 { margin: 26px 0 0; }
+.ct-intro-aside { max-width: 420px; }
+.ct-care-stage { position: relative; min-height: 530px; border-radius: 30px; overflow: hidden; background: radial-gradient(circle at 50% 48%, #ffffff 0%, #e5f0ff 47%, #dceaff 100%); border: 1px solid #d8e7fa; box-shadow: 0 20px 60px #31558917; }
+.ct-care-stage::before { content: ""; position: absolute; inset: 18px; border: 1px solid #c6dbf660; border-radius: 22px; pointer-events: none; }
+.ct-care-stage-top, .ct-care-stage-bottom { position: absolute; left: 24px; right: 24px; z-index: 2; display: flex; justify-content: space-between; align-items: center; color: #43658d; font-size: 9px; font-weight: 800; letter-spacing: .12em; pointer-events: none; }
+.ct-care-stage-top { top: 23px; }
+.ct-care-stage-top svg { color: #2563eb; }
+.ct-care-stage-bottom { bottom: 24px; }
+.ct-care-interaction { color: #1d4ed8; }
+.ct-care-canvas, .ct-care-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ct-care-canvas { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.ct-care-stage[data-scene-ready="true"] .ct-care-canvas { opacity: 1; }
+.ct-care-stage[data-scene-ready="true"] .ct-care-fallback { opacity: 0; }
+.ct-care-fallback { display: grid; place-items: center; transition: opacity .35s ease; }
+.ct-care-fallback-ring { width: min(55%, 280px); aspect-ratio: 1; border: 1px solid #a8c8f3; border-radius: 50%; display: grid; place-items: center; position: relative; }
+.ct-care-fallback-ring::before, .ct-care-fallback-ring::after { content: ""; position: absolute; inset: 22px; border: 1px solid #bdd4f4; border-radius: 50%; }
+.ct-care-fallback-ring::after { inset: -26px; }
+.ct-care-fallback-ring span { width: 110px; height: 110px; display: grid; place-items: center; border-radius: 50%; color: white; background: #2563eb; box-shadow: 0 18px 35px #2563eb40; }
+.ct-care-fallback-card { position: absolute; background: #fff; border-radius: 13px; width: 108px; padding: 12px; box-shadow: 0 15px 32px #28558d20; color: #2563eb; }
+.ct-care-fallback-card i { display: block; height: 4px; margin-top: 7px; background: #c8dafa; border-radius: 2px; }
+.ct-care-fallback-card i:last-child { width: 65%; }
+.ct-care-fallback-card-one { left: 9%; top: 25%; transform: rotate(-10deg); }
+.ct-care-fallback-card-two { right: 8%; bottom: 23%; transform: rotate(10deg); }
+@media (max-width: 800px) { .ct-intro-grid { grid-template-columns: 1fr; gap: 38px; } .ct-care-stage { min-height: 460px; } }
+@media (max-width: 420px) { .ct-care-stage { min-height: 370px; border-radius: 24px; } .ct-care-stage-top, .ct-care-stage-bottom { left: 18px; right: 18px; font-size: 8px; } }
+@media (hover: none), (prefers-reduced-motion: reduce) { .ct-care-interaction { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-care-stage[data-scene-ready="true"] .ct-care-canvas { opacity: 0; }
+  .ct-care-stage[data-scene-ready="true"] .ct-care-fallback { opacity: 1; }
+}
