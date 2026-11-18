@@ -25,19 +25,14 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  icons: [
-    {
-      rel: "icon",
-      type: "image/svg+xml",
-      url: "/favicon.svg",
-    },
-    {
-      rel: "apple-touch-icon",
-      type: "image/svg+xml",
-      url: "/favicon.svg",
-    },
-  ],
-  manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/icons/caretrack-v2-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/icons/caretrack-v2.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/icons/caretrack-v2-180.png", type: "image/png", sizes: "180x180" }],
+  },
+  manifest: "/manifest.json?v=2",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
